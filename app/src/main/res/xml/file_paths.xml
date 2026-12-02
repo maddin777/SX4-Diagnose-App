@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ordner, die die App über FileProvider teilen darf: Protokolldateien, Wartungsbuch-Export (Mail-Anhang) -->
+<!-- Ordner, die die App über FileProvider teilen darf: Protokolldateien, CSV-Aufzeichnungen, Wartungsbuch-Export (Mail-Anhang) -->
 <paths>
     <external-files-path name="logs" path="logs/" />
     <files-path name="logs_intern" path="logs/" />
     <cache-path name="export" path="export/" />
+    <external-files-path name="recordings" path="recordings/" />
+    <files-path name="recordings_intern" path="recordings/" />
 </paths>

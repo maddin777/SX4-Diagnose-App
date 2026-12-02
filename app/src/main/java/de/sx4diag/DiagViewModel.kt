@@ -13,6 +13,10 @@ import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.AdapterCheck
 import de.sx4diag.elm.ClearDtcConfirmation
 import de.sx4diag.elm.ElmTransport
+import de.sx4diag.rec.CsvRecording
+import de.sx4diag.rec.Fuel
+import de.sx4diag.rec.FuelRate
+import de.sx4diag.rec.Recordings
 import de.sx4diag.sim.AdapterProfile
 import de.sx4diag.sim.SimulatedElm327
 import de.sx4diag.sim.SimulatedSx4
@@ -54,7 +58,14 @@ data class UiState(
     val liveRateHz: Double = 0.0,
     val adapterReport: AdapterCheck.Report? = null,
     val rawTrace: Boolean = true,
+    /** Laufende CSV-Aufnahme; `null` = keine. */
+    val recording: RecordingStatus? = null,
+    /** Berechneter Verbrauch des letzten Durchlaufs (wenn die Luftmasse gelesen wird). */
+    val fuel: FuelRate? = null,
 )
+
+/** Stand einer laufenden Aufnahme für die Anzeige. */
+data class RecordingStatus(val startedAtMs: Long, val rows: Int)
 
 /**
  * Steuert die Diagnose. Jeder Zugriff auf den Adapter läuft über [SingleThreadBus] ("elm-bus"):
@@ -67,6 +78,19 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Protokolldateien unter Android/data/de.sx4diag/files/logs (per USB vom PC erreichbar). */
     val traceFiles = TraceFileStore(app.getExternalFilesDir("logs") ?: File(app.filesDir, "logs"))
+
+    /** CSV-Aufzeichnungen unter Android/data/de.sx4diag/files/recordings (getrennt von den Protokollen). */
+    val recordFiles = Recordings.store(app.getExternalFilesDir("recordings") ?: File(app.filesDir, "recordings"))
+
+    private val _recordings = MutableStateFlow<List<File>>(emptyList())
+    val recordings: StateFlow<List<File>> = _recordings.asStateFlow()
+
+    /** Nur im Bus-Thread anfassen: so gerät kein Durchlauf nach dem Ende noch in die Datei. */
+    private var recording: CsvRecording? = null
+
+    /** PIDs der laufenden Live-Abfrage (für die Spalten einer Aufnahme). */
+    @Volatile
+    private var liveSelection: Set<Int> = emptySet()
 
     private val _sessionFiles = MutableStateFlow<List<File>>(emptyList())
     val sessionFiles: StateFlow<List<File>> = _sessionFiles.asStateFlow()
@@ -88,6 +112,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     init {
         trace.sink = traceFiles::append
         refreshSessions()
+        refreshRecordings()
         refreshBluetooth()
         viewModelScope.launch {
             var seen = -1L
@@ -312,17 +337,25 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         val selection = pids ?: s.vehicle?.livePids.orEmpty()
         if (!BusRules.canStartLive(s.connection, s.busy, s.live, selection)) return
-        _state.update { it.copy(live = true, error = null) }
+        liveSelection = selection
+        _state.update { it.copy(live = true, error = null, fuel = null) }
         liveJob = viewModelScope.launch {
             try {
                 while (isActive && _state.value.live) {
                     val t0 = System.nanoTime()
-                    val values = bus.run {
+                    val (values, rows) = bus.run {
                         val sess = session ?: throw IOException("Nicht verbunden")
-                        sess.readLive(selection)
+                        val v = sess.readLive(selection)
+                        recording?.add(v, System.currentTimeMillis())
+                        v to recording?.rows
                     }
                     val sec = (System.nanoTime() - t0) / 1e9
-                    _state.update { it.copy(liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else 0.0) }
+                    _state.update {
+                        it.copy(
+                            liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else 0.0, fuel = Fuel.fromRound(values),
+                            recording = it.recording?.let { r -> if (rows != null) r.copy(rows = rows) else r },
+                        )
+                    }
                     delay(LIVE_PAUSE_MS)
                 }
             } catch (e: CancellationException) {
@@ -330,8 +363,61 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 fail(e)
             } finally {
-                _state.update { it.copy(live = false) }
+                // Ohne Live keine Aufnahme: Anhalten, Trennen und Fehler beenden auch die Datei
+                withContext(NonCancellable) {
+                    bus.run { endRecording() }
+                    _state.update { it.copy(live = false, recording = null) }
+                    refreshRecordings()
+                }
             }
+        }
+    }
+
+    // ---------------------------------------------------------------- CSV-Aufnahme
+
+    /** Beginnt eine Aufnahme der laufenden Live-Abfrage (Spalten = gewählte Werte). */
+    fun startRecording() {
+        val s = _state.value
+        if (!s.live || s.recording != null) return
+        val label = if (s.demoMode) "demo" else "bt"
+        val pids = liveSelection
+        val now = System.currentTimeMillis()
+        _state.update { it.copy(recording = RecordingStatus(now, 0)) }
+        viewModelScope.launch {
+            // Live kann inzwischen beendet sein: dann keine Datei mehr öffnen
+            bus.run { if (recording == null && _state.value.live) recording = CsvRecording(recordFiles, pids, label, now) }
+            refreshRecordings()
+        }
+    }
+
+    fun stopRecording() {
+        _state.update { it.copy(recording = null) }
+        viewModelScope.launch {
+            bus.run { endRecording() }
+            refreshRecordings()
+        }
+    }
+
+    /** Nur im Bus-Thread. */
+    private fun endRecording() {
+        recording?.stop()
+        recording = null
+    }
+
+    /** Löscht eine Aufzeichnung; nicht während einer Aufnahme (die neueste Datei wäre die laufende). */
+    fun deleteRecording(file: File) {
+        if (_state.value.recording != null) return
+        viewModelScope.launch(Dispatchers.IO) {
+            recordFiles.flush()
+            if (file.parentFile == recordFiles.dir) file.delete()
+            _recordings.value = recordFiles.sessions()
+        }
+    }
+
+    private fun refreshRecordings() {
+        viewModelScope.launch(Dispatchers.IO) {
+            recordFiles.flush()
+            _recordings.value = recordFiles.sessions()
         }
     }
 
@@ -348,6 +434,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         }
         traceFiles.endSession()
         traceFiles.shutdown()
+        // Eine laufende Aufnahme schließt der Schreib-Thread beim Beenden (Datei bleibt)
+        recordFiles.shutdown()
         bus.close()
         super.onCleared()
     }

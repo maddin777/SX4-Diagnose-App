@@ -27,12 +27,20 @@
 ### Vertrag 4: CSV-Aufzeichnung
 - [x] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
 - [x] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
-- [ ] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
+- [x] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
 - [ ] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 3: rec/Recording.kt - Recordings.store (TraceFileStore "SX4-Aufzeichnung_"/".csv",
+  ohne Kopfzeile des Protokolls, letzte 30, 50 MB je Datei) und CsvRecording (Datei je Aufnahme, ohne Datenzeile
+  verworfen). DiagViewModel: recordFiles in Android/data/de.sx4diag/files/recordings, recording nur im Bus-Thread
+  angefasst (Start, add im selben bus.run wie readLive, Ende), Ende im finally des Live-Durchlaufs (Anhalten, Trennen,
+  Fehler); startRecording nur bei laufendem Live, deleteRecording nicht waehrend einer Aufnahme; UiState.recording
+  (Beginn, Zeilen) und UiState.fuel. FileProvider-Pfad recordings. RecordingTest 3 (Demo-Aufnahme als Datei: Name,
+  BOM, 32 Spalten, nur erwartbar leere Zellen; leere Aufnahme ohne Datei; letzte 30), RealSx4ReplayTest schreibt die
+  7 echten Durchlaeufe als CSV (Drehzahl 1287, Lambda 1,003, 1,31 l/h). Beleg: Check Exit 0, 120 Tests.
 - 2026-12-02 Vertrag 4, Einheit 2: Paket `rec` - CsvFormat (BOM, Semikolon, Dezimalkomma, Escaping, Uhrzeit mit Zone),
   LiveRecorder (Kopfzeile aus festen PidDef.columns der gewaehlten PIDs in Leserichtung + Verbrauch l/h und l/100 km,
   wenn PID 10 dabei; Zeile je Durchlauf, leere Zelle bei fehlendem Wert, Zustaende als Text), Fuel (Super E5:

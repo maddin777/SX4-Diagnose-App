@@ -3,6 +3,8 @@ package de.sx4diag
 import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.AdapterCheck
 import de.sx4diag.obd.Readiness
+import de.sx4diag.rec.CsvFormat
+import de.sx4diag.rec.LiveRecorder
 import de.sx4diag.sim.AdapterProfile
 import de.sx4diag.sim.SimulatedElm327
 import de.sx4diag.sim.SimulatedSx4
@@ -11,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.ZoneOffset
 
 /**
  * Erster echter Lauf am SX4 (02.12.2026, Pixel 7 Pro, blauer "OBD II Mini"-Adapter, nur lesend):
@@ -26,11 +29,11 @@ class RealSx4ReplayTest {
     private val replay = ReplayElmTransport.fromResource("/real/SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt", clock)
     private val session = DiagSession(replay, clock, TraceLog(clock))
 
-    /** Gemeldete PIDs aus 41 00 BE 1F A8 13 / 41 20 80 05 B0 01 / 41 40 6A D0 00 00 (ohne Ketten-Bits 20, 40). */
     /** Live-PIDs, die die App beim Mitschnitt (02.12.2026) gelesen hat. */
     private val loggedLivePids =
         listOf(0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x15, 0x1F, 0x21, 0x30, 0x31, 0x33, 0x34, 0x42)
 
+    /** Gemeldete PIDs aus 41 00 BE 1F A8 13 / 41 20 80 05 B0 01 / 41 40 6A D0 00 00 (ohne Ketten-Bits 20, 40). */
     private val sx4Pids = setOf(
         0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x15, 0x1C, 0x1F,
         0x21, 0x2E, 0x30, 0x31, 0x33, 0x34,
@@ -139,6 +142,24 @@ class RealSx4ReplayTest {
         assertEquals(1262.5, last.getValue(0x0C)[0].value, d) // 13BAh = 5050 / 4
         assertEquals(32872 * 2.0 / 65536, last.getValue(0x34)[0].value, d) // 8068h
         assertEquals(0.0, last.getValue(0x34)[1].value, d) // 8000h
+
+        // ---- Dieselben 7 Durchläufe als CSV (Vertrag 4)
+        val lines = mutableListOf<String>()
+        val rec = LiveRecorder(loggedLivePids.toSet(), 0, { lines += it }, ZoneOffset.UTC)
+        cycles.forEachIndexed { i, c -> rec.add(c, 2000L * (i + 1)) }
+        assertEquals(8, lines.size)
+        val head = lines[0].removePrefix(CsvFormat.BOM).split(";")
+        val row = lines[1].split(";")
+        assertEquals(head.size, row.size)
+        fun cell(col: String) = row[head.indexOf(col).also { assertTrue(col, it >= 0) }]
+        assertEquals("1287", cell("Drehzahl [1/min]"))
+        assertEquals("29", cell("Kühlmitteltemperatur [°C]"))
+        assertEquals("3,99", cell("Luftmasse [g/s]"))
+        assertEquals("1,003", cell("Lambda Bank 1 Sonde 1"))
+        assertEquals("", cell("Lambdasonde Bank 1 Sonde 2 Kurzzeit-Korrektur [%]")) // 5E FF
+        // 3,99 g/s / (14,7 × 1,0029) = 0,2706 g/s; × 3600 / 745 = 1,31 l/h (kalter Leerlauf)
+        assertEquals("1,31", cell("Verbrauch berechnet [l/h]"))
+        assertEquals("", cell("Verbrauch berechnet [l/100 km]")) // Stand
 
         // Der ganze Mitschnitt wurde abgespielt, kein Befehl fehlt oder ist zu viel
         assertTrue("abgespielt bis ${replay.position}", replay.finished)
