@@ -62,7 +62,8 @@ object Pids {
     }
 
     val all: Map<Int, PidDef> = listOf(
-        PidDef(0x03, "Regelkreisstatus", 2, listOf(PidColumn("Regelkreisstatus", ""))) { d ->
+        // J1979: 2 Bytes (System 1 und 2); gelesen wird nur Byte A, deshalb reicht auch eine verkürzte Antwort
+        PidDef(0x03, "Regelkreisstatus", 1, listOf(PidColumn("Regelkreisstatus", ""))) { d ->
             listOf(Reading("Regelkreisstatus", d[0].toDouble(), "", 0, fuelSystemText(d[0])))
         },
         one(0x04, "Motorlast (berechnet)", "%", 1, 1) { it[0] * 100.0 / 255.0 },

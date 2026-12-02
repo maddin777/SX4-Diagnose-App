@@ -20,8 +20,11 @@ data class FuelRate(
  * Kraftstoffdichte und Lambda haben je einige Prozent Toleranz, zusammen grob ±10 %.
  */
 object Fuel {
-    /** kg Luft je kg Super E5 bei Lambda 1. */
-    const val AFR_STOICH = 14.7
+    /**
+     * kg Luft je kg Super E5 bei Lambda 1: Benzin 14,7, Ethanol 9,0; bis 5 Vol.-% Ethanol sind etwa 5,3 Massen-%
+     * -> 0,947 × 14,7 + 0,053 × 9,0 = 14,4.
+     */
+    const val AFR_STOICH = 14.4
 
     /** Dichte Super E5 in kg/l (DIN EN 228: 0,720–0,775, typisch 0,745). */
     const val DENSITY_KG_PER_L = 0.745

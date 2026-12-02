@@ -4,8 +4,9 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C) am 2026-12-02 vom Nutzer freigegeben ("Nimm E5 und Freigabe"),
-  aktiv. Haltepunkte nach 2 und 4. Danach Vertrag 5 Dashboard (Skizze unter Material).
+- Kein aktiver Vertrag. Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
+  abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
+  Naechster Vertrag: 5 Dashboard (Skizze unter Material, vom Nutzer gewuenscht).
 - Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
   (Durchgang 1 DURCHGEFALLEN, Befunde behoben), 107 Tests. Drive am Pixel gespeichert und wiederhergestellt; Verknuepfung
   zur Datei SX4-Wartungsbuch.md (googlemail-Drive, Meine Ablage) bleibt als Sicherung. Mail-Versand am Geraet nie ausgefuehrt.
@@ -24,15 +25,16 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 4: CSV-Aufzeichnung
-- [x] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
-- [x] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
-- [x] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
-- [x] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
-- [x] 5. README und Funktionsbaum | Beleg: Checks Exit 0
-- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 6 (Abschluss): Pruefer BESTANDEN (120 Tests, Checks mit --rerun-tasks). Niedrige Befunde
+  behoben: Wettlauf startRecording/Live-Ende (live=false vor dem Bus-Block im finally), stopRecording gibt die Datei in
+  der Liste erst nach dem Schliessen frei, onCleared beendet die Aufnahme noch im Bus-Thread (runBlocking, max. 2 s),
+  damit eine leere Datei auch beim App-Ende verworfen wird; E5 mit 14,4 statt 14,7 (Tests neu gerechnet: 0,87 l/h,
+  5,03 l/h, 22,37 l/h, echter Leerlauf 1,34 l/h); PID 03 reicht 1 Byte; README: Sondenfehler-Deutung, Schub und l/100 km
+  nie mit echten Daten gesehen, seltene "#"-Hinweiszeilen in der CSV. Bewusst gelassen: Pruefer-Hinweis, dass der
+  adb-Inhalt der Pixel-Datei nur im Sitzungsverlauf steht (Datei danach geloescht). Beleg: Check Exit 0, 120 Tests.
+  Commits Vertrag 4: fe748ac..(Abschluss-Commit).
 - 2026-12-02 Vertrag 4, Einheit 5: README (Stand Vertraege 1-4, Live-Werte-Zeile mit den 8 neuen PIDs und "am Auto
   nie gelesen", Zeilen CSV-Aufzeichnung und Verbrauch mit Formel, Genauigkeit und Stand, Paket rec) und Funktionsbaum
   (2.4.3-2.4.6, Ausbaustufe 2). Beleg: Check Exit 0.
@@ -55,7 +57,7 @@
 - 2026-12-02 Vertrag 4, Einheit 2: Paket `rec` - CsvFormat (BOM, Semikolon, Dezimalkomma, Escaping, Uhrzeit mit Zone),
   LiveRecorder (Kopfzeile aus festen PidDef.columns der gewaehlten PIDs in Leserichtung + Verbrauch l/h und l/100 km,
   wenn PID 10 dabei; Zeile je Durchlauf, leere Zelle bei fehlendem Wert, Zustaende als Text), Fuel (Super E5:
-  14,7 / 0,745 kg/l; Lambda aus PID 34, sonst 1,0; Lambda >= 1,8 = Schubabschaltung 0 l/h; l/100 km ab 5 km/h).
+  14,7 (spaeter 14,4, siehe Einheit 6) / 0,745 kg/l; Lambda aus PID 34, sonst 1,0; Lambda >= 1,8 = Schubabschaltung 0 l/h; l/100 km ab 5 km/h).
   PidDef hat jetzt feste Spalten (PidColumn), Pids.LAMBDA_LABEL. CsvRecordingTest 5 (u. a. jede decode-Ausgabe hat
   ihre Spalte), FuelTest 4 gegen Handrechnung. Beleg: Check Exit 0, 117 Tests.
 - 2026-12-02 Vertrag 4, Einheit 1: Pids um 03 Regelkreisstatus (Reading.text mit Deutung: geregelt warm / Kaltstart /
@@ -221,7 +223,8 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
-- Vertrag 4, 2026-12-02: Verbrauchsrechnung mit Super E5 (Nutzer): stoechiometrisch 14,7 kg Luft je kg Kraftstoff,
+- Vertrag 4, 2026-12-02: Verbrauchsrechnung mit Super E5 (Nutzer): stoechiometrisch 14,4 kg Luft je kg Kraftstoff
+  (zuerst 14,7 = reines Benzin; nach Pruefer-Befund auf E5 mit ~5,3 Massen-% Ethanol korrigiert, etwa 2 % mehr Verbrauch),
   Dichte 0,745 kg/l. Dashboard nicht in Vertrag 4, sondern als Vertrag 5 danach.
 - Vertrag 3, 2026-12-02 nach Pruefer-Befund, Nutzer: "der Wagen hat einen km Stand von ca 117000km, also alles was davor
   war kann abgehakt werden". Daher: einmalige Neuwagen-Pruefungen (Handbremse 5-4, Getriebeoel Ü*1 nach 15 000 km)
@@ -322,6 +325,13 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 4: CSV-Aufzeichnung (abgeschlossen 2026-12-02, Pruefer BESTANDEN; Commits fe748ac..)
+- 1. Weitere PIDs 03 (mit Deutung), 2E, 43, 45, 47, 49, 4A, 4C | ObdTest
+- 2. CSV-Format, LiveRecorder, Verbrauch | CsvRecordingTest, FuelTest
+- 3. Aufnahme im Live-Durchlauf, Ablage SX4-Aufzeichnung_*.csv | RecordingTest, RealSx4ReplayTest
+- 4. Reiter Werte, Pixel im Demo | Screenshots 44-49
+- 5. README, Funktionsbaum | Checks
+- 6. Abschluss, Pruefer-Befunde | Pruefer BESTANDEN
 ### Vertrag 3: Wartungsbuch (abgeschlossen 2026-12-02, Pruefer BESTANDEN im 2. Durchgang; Commits 25ec712..)
 - 1. Wartungsmodell nach Bordbuch S. 8-3 bis 8-6, A-H, HU/AU, Faelligkeiten | MaintenancePlanTest
 - 2. Historie und JSON-Speicher | MaintenanceStoreTest

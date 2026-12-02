@@ -39,9 +39,9 @@ class CsvRecordingTest {
             lines[0].removePrefix(CsvFormat.BOM),
         )
         // 1,234 s nach Start; Uhrzeit (UTC) 00:00:02,234; 0BB8 = 3000 / 4 = 750; 8C FF: 0,700 V, Sonde ohne Regelung -> leer;
-        // Lambda 1,000; Verbrauch 2,6 g/s -> 0,85 l/h, im Stand kein l/100 km
+        // Lambda 1,000; Verbrauch 2,6 g/s -> 0,87 l/h, im Stand kein l/100 km
         assertEquals(
-            "1,234;00:00:02,234;geregelt – warm, Lambdaregelung aktiv;750;0;2,60;0,700;;1,000;0,00;0,85;",
+            "1,234;00:00:02,234;geregelt – warm, Lambdaregelung aktiv;750;0;2,60;0,700;;1,000;0,00;0,87;",
             lines[1],
         )
         assertTrue(lines[2], lines[2].startsWith("3,000;00:00:04,000;"))
@@ -53,8 +53,8 @@ class CsvRecordingTest {
         val lines = record(
             2_000L to listOf(lv(0x03, "01 00"), LiveValue(0x0C, null, "NO DATA"), lv(0x0D, "64"), lv(0x10, "05 DC"), lv(0x15, "5A 83")),
         )
-        // 05DC = 15,00 g/s -> 4,93 l/h, bei 100 km/h 4,9 l/100 km; 5A 83: 0,450 V, Kurzzeit +2,3 %
-        assertEquals("1,000;00:00:02,000;ungeregelt – Kaltstart/Warmlauf;;100;15,00;0,450;2,3;;;4,93;4,9", lines[1])
+        // 05DC = 15,00 g/s -> 5,03 l/h, bei 100 km/h 5,0 l/100 km; 5A 83: 0,450 V, Kurzzeit +2,3 %
+        assertEquals("1,000;00:00:02,000;ungeregelt – Kaltstart/Warmlauf;;100;15,00;0,450;2,3;;;5,03;5,0", lines[1])
         assertEquals(lines[0].split(";").size, lines[1].split(";").size)
     }
 

@@ -157,8 +157,8 @@ class RealSx4ReplayTest {
         assertEquals("3,99", cell("Luftmasse [g/s]"))
         assertEquals("1,003", cell("Lambda Bank 1 Sonde 1"))
         assertEquals("", cell("Lambdasonde Bank 1 Sonde 2 Kurzzeit-Korrektur [%]")) // 5E FF
-        // 3,99 g/s / (14,7 × 1,0029) = 0,2706 g/s; × 3600 / 745 = 1,31 l/h (kalter Leerlauf)
-        assertEquals("1,31", cell("Verbrauch berechnet [l/h]"))
+        // 3,99 g/s / (14,4 × 1,0029) = 0,2763 g/s; × 3600 / 745 = 1,34 l/h (kalter Leerlauf)
+        assertEquals("1,34", cell("Verbrauch berechnet [l/h]"))
         assertEquals("", cell("Verbrauch berechnet [l/100 km]")) // Stand
 
         // Der ganze Mitschnitt wurde abgespielt, kein Befehl fehlt oder ist zu viel

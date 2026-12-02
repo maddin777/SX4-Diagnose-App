@@ -139,7 +139,7 @@ class ObdTest {
         assertEquals("geregelt, aber Sondenfehler – Fehlerspeicher lesen", status("10 00").formatted())
         assertEquals("kein Status (Motor aus?)", status("00 00").formatted())
         assertEquals("unbekannt (03)", status("03 00").formatted())
-        assertNull("03 braucht 2 Bytes", Pids.decode(0x03, ints("02")))
+        assertEquals("nur Byte A zählt", "geregelt – warm, Lambdaregelung aktiv", Pids.decode(0x03, ints("02"))!!.readings[0].formatted())
         // Prozentwerte aus einem Byte: A * 100 / 255
         assertEquals(20 * 100.0 / 255, value(0x2E, "14"), d) // 7,8 %
         assertEquals(100.0, value(0x45, "FF"), d)

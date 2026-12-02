@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -366,10 +368,12 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 fail(e)
             } finally {
-                // Ohne Live keine Aufnahme: Anhalten, Trennen und Fehler beenden auch die Datei
+                // Ohne Live keine Aufnahme: Anhalten, Trennen und Fehler beenden auch die Datei.
+                // live = false VOR dem Bus-Block: ein danach laufender startRecording-Block öffnet dann keine Datei mehr
+                _state.update { it.copy(live = false) }
                 withContext(NonCancellable) {
                     bus.run { endRecording() }
-                    _state.update { it.copy(live = false, recording = null) }
+                    _state.update { it.copy(recording = null) }
                     refreshRecordings()
                 }
             }
@@ -394,9 +398,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stopRecording() {
-        _state.update { it.copy(recording = null) }
         viewModelScope.launch {
             bus.run { endRecording() }
+            // Erst wenn die Datei zu ist: sonst wären Teilen/Löschen der noch offenen Datei kurz freigegeben
+            _state.update { it.copy(recording = null) }
             refreshRecordings()
         }
     }
@@ -437,7 +442,9 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         }
         traceFiles.endSession()
         traceFiles.shutdown()
-        // Eine laufende Aufnahme schließt der Schreib-Thread beim Beenden (Datei bleibt)
+        // Laufende Aufnahme im Bus-Thread beenden, bevor der Speicher schließt (leere Datei wird so noch verworfen).
+        // viewModelScope ist hier schon abgebrochen, das finally der Live-Abfrage käme womöglich zu spät.
+        runBlocking { withTimeoutOrNull(2000) { bus.run { endRecording() } } }
         recordFiles.shutdown()
         bus.close()
         super.onCleared()
