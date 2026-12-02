@@ -4,8 +4,8 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 3 (Wartungsbuch) im ENTWURF seit 2026-12-02, wartet auf Freigabe und Antworten des Nutzers
-  (unklare Kaestchen in der Anleitung, Historie, Zuendkerzen/Kuehlmittel, Drive/Mail).
+- Vertrag 3 (Wartungsbuch) am 2026-12-02 vom Nutzer freigegeben ("Passt, freigeben"), aktiv. Haltepunkte nach 1 und 3.
+  Offene Fragen ohne Antwort -> Vorschlaege gelten (siehe Entscheidungen, Vertrag 3).
 - Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
   Vertrag 1 (OBD-II-Grundversion) ebenfalls abgeschlossen. Stand: App lief am SX4 lesend, Abspieltest vorhanden.
 - Offen fuer spaeter: Fehler loeschen am Auto nie gesendet; Freeze Frame mit echtem Fehler nie gesehen; Fahrt mit
@@ -21,7 +21,7 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 3: Wartungsbuch (Entwurf)
+### Vertrag 3: Wartungsbuch
 - [ ] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
 - [ ] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
 - [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
@@ -136,6 +136,11 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 3, Annahmen nach Freigabe ohne Einzelantworten (2026-12-02): Zeilen 6-10 Verriegelungen "- Ue - Ue - Ue" und
+  6-11 Klimafilter "- Ue A - Ue A" wie abgelesen; Manschetten (6-3) auch fuer 2WD aufgenommen; verbaut: Iridiumkerzen,
+  Kuehlmittel blau (LLC Super), Original-Getriebeoel 75W-80 - als Auswahl in der App umstellbar (Nickel, gruen, nicht
+  original); Trommelbremsen als "falls vorhanden"; keine extreme Fahrbedingung vorgewaehlt; keine Historie vorbelegt
+  (Nutzer traegt ein); Drive-Datei und Mail-Export wie T4 (Mail-Empfaenger wie in der T4-App vorbelegt, aenderbar).
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,
   Simulator), obd (J1979-Dienste). Abhaken einer Einheit im selben Commit wie ihr Code und PROGRESS.
 - Planabweichung: SimulatedSx4 (laut Plan Einheit 4, Demo-Modus) schon in Einheit 3 gebaut, weil ObdTest und

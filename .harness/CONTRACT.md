@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: entwurf
+status: aktiv
 ziel: Reiter "Wartung" fuer den SX4 - Wartungsplan nach dem Bordbuch des Nutzers (S. 8-3 bis 8-6, Klasse 1 Benziner, Takt 15 000 km / 12 Monate, extreme Fahrbedingungen A-H einzeln waehlbar) mit Faelligkeiten nach km oder Monaten (was zuerst kommt), Wartungshistorie zum Pflegen, Sicherung als Datei in Google Drive und Export per Mail - nach dem Muster der T4-App
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
