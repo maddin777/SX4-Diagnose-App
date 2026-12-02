@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ordner, die die App über FileProvider teilen darf: Protokolldateien -->
+<paths>
+    <external-files-path name="logs" path="logs/" />
+    <files-path name="logs_intern" path="logs/" />
+</paths>
