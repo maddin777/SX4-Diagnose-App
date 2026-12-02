@@ -141,7 +141,8 @@ private fun BluetoothSection(
 private fun AdapterReportCard(r: AdapterCheck.Report) {
     val color = when (r.verdict) {
         AdapterCheck.Verdict.GOOD -> MaterialTheme.colorScheme.primaryContainer
-        AdapterCheck.Verdict.USABLE -> MaterialTheme.colorScheme.tertiaryContainer
+        // nicht tertiary: das ist im Standardschema rosa und wirkt wie ein Fehler
+        AdapterCheck.Verdict.USABLE -> MaterialTheme.colorScheme.secondaryContainer
         AdapterCheck.Verdict.UNSUITABLE -> MaterialTheme.colorScheme.errorContainer
     }
     SectionCard("Ergebnis Selbsttest", container = color) {

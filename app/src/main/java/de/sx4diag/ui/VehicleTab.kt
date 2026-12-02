@@ -38,10 +38,11 @@ fun VehicleTab(state: UiState, vm: DiagViewModel) {
 
 @Composable
 fun ReadinessCard(rd: Readiness) {
-    val ok = rd.allComplete
+    // Für die AU zählen beide: alle Prüfprogramme fertig UND Motorkontrollleuchte aus
+    val ok = rd.allComplete && !rd.milOn
     SectionCard(
         "Bereitschaft (AU)",
-        container = if (ok) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer,
+        container = if (ok) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
     ) {
         InfoRow(
             "Motorkontrollleuchte", if (rd.milOn) "AN" else "aus",
@@ -50,10 +51,17 @@ fun ReadinessCard(rd: Readiness) {
         InfoRow("Bestätigte Fehler", rd.dtcCount.toString())
         InfoRow("Motorart", if (rd.sparkIgnition) "Benziner" else "Diesel")
         Text(
-            if (ok) "Alle unterstützten Prüfprogramme abgeschlossen."
+            if (rd.allComplete) "Alle unterstützten Prüfprogramme abgeschlossen."
             else "Noch nicht abgeschlossen: ${rd.incomplete.joinToString(", ") { it.name }}",
             style = MaterialTheme.typography.titleSmall,
         )
+        if (rd.milOn) {
+            Text(
+                "Motorkontrollleuchte an: Damit besteht der Wagen die AU nicht, auch wenn alles abgeschlossen ist.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         rd.supported.forEach { m -> InfoRow(m.name, if (m.complete) "✓ fertig" else "✗ offen") }
         val unsupported = rd.monitors.filter { !it.supported }
         if (unsupported.isNotEmpty()) Hint("Nicht vorhanden: ${unsupported.joinToString(", ") { it.name }}")

@@ -44,7 +44,6 @@ fun LiveTab(state: UiState, vm: DiagViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (state.live) {
                 OutlinedButton(onClick = vm::stopLive) { Text("Anhalten") }
-                Text(String.format(java.util.Locale.GERMANY, "%.1f Durchläufe/s", state.liveRateHz))
             } else {
                 Button(
                     onClick = { vm.startLive(selection) },
@@ -55,6 +54,8 @@ fun LiveTab(state: UiState, vm: DiagViewModel) {
                 Text("Auswahl (${selection.size}/${available.size}) " + if (showSelection) "▲" else "▼", maxLines = 1)
             }
         }
+        // Eigene Zeile: neben den Knöpfen drückte die Rate bei großer Schrift "Auswahl" aus dem Bild
+        if (state.live) Text(String.format(java.util.Locale.GERMANY, "%.1f Durchläufe/s", state.liveRateHz))
         Hint("Angezeigt wird nur, was der Wagen als unterstützt meldet. Weniger Werte = schnellere Anzeige.")
 
         if (showSelection) {

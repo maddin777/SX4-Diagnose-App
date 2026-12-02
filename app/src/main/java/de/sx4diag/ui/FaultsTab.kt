@@ -46,7 +46,7 @@ fun FaultsTab(state: UiState, vm: DiagViewModel) {
                 // Erst lesen, dann löschen: der Nutzer soll sehen, was verloren geht
                 enabled = canAct && state.faults != null,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Fehler löschen …") }
+            ) { Text("Löschen …", maxLines = 1) }
         }
         if (state.live) Hint("Live-Werte laufen – zum Lesen erst im Reiter Werte anhalten.")
         state.clearMessage?.let { msg ->

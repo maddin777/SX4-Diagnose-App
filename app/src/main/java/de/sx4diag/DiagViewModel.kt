@@ -198,8 +198,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                     trace.log("Adapter: ${t.description}")
                     val sess = DiagSession(t, RealClock, trace)
                     session = sess
-                    val a = sess.open()
-                    a to sess.readVehicle()
+                    sess.open()
+                    val vehicle = sess.readVehicle()
+                    // Eigenheiten erst nach den ersten OBD-Antworten erfassen (Leerzeichen trotz ATS0 usw.)
+                    sess.adapterInfo() to vehicle
                 }
                 _state.update {
                     it.copy(connection = ConnState.CONNECTED, adapter = adapter, vehicle = vehicle, busy = null,

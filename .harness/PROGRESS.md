@@ -4,9 +4,11 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-5 fertig (Haltepunkt 3 am 2026-12-02 freigegeben). Naechster Schritt: Einheit 6
-  (Pixel-Durchlauf im Demo-Modus) - braucht das Pixel per USB (adb devices war am 2026-12-02 leer);
-  am echten SX4 mit dem Mini-Adapter nur lesend und nur, wenn der Nutzer dabei ist.
+- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-6 fertig. HALTEPUNKT nach Einheit 6: Nutzer muss mit "weiter" freigeben, dann Einheit 7
+  (README, Funktionsbaum, /harness-abschluss). OFFEN: Test mit dem Mini-Adapter am echten SX4 (nur lesend, kein
+  Mode 04, nur wenn der Nutzer dabei ist) - bisher nur Demo/Simulation; Bluetooth-Berechtigung und -Verbindung
+  auf dem Pixel noch nie ausgefuehrt. Wenn der Nutzer am Auto ist: vor Einheit 7 nachholen, Protokolldatei sichern
+  und daraus den Abspieltest bauen.
   Alles bisher nur gegen den simulierten Adapter geprueft, nicht am Auto.
   Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
@@ -26,7 +28,7 @@
 - [x] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
 - [x] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
 - [x] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
-- [ ] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
+- [x] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
 - [ ] 7. README und Funktionsbaum, Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
@@ -77,6 +79,18 @@
   ClearDtcConfirmation), LiveTab (nur gemeldete PIDs, Auswahl, Durchlaeufe/s), LogTab (Teilen per FileProvider,
   gespeicherte Sitzungen, Rohzeilen an/aus). MainActivity: refreshBluetooth in onResume. Demo-Adapter antwortet mit
   40 ms je OBD-Anfrage (wie Bluetooth). Beleg: Check Exit 0, 66 Tests. Auf dem Geraet noch nicht gesehen (Einheit 6).
+- 2026-12-02 Einheit 6: Pixel 7 Pro (Android 17, WLAN-ADB, grosse Systemschrift), Demo-Modus durchgeklickt:
+  Verbinden (sauber und Nachbau), Fahrzeug (VIN, CAN 11/500, 29 PIDs/18 anzeigbar, Bereitschaft), Fehler lesen
+  (P0420 gesp./perm., P0301 anstehend, Freeze Frame), Loeschen-Dialog (ohne Haken gesperrt, mit Haken geloescht,
+  danach Kat/Sonde/Heizung offen, PID 30/31 = 0), Live (1,2 Durchlaeufe/s bei 18 PIDs, Lambda 0,995), Log, Selbsttest
+  Nachbau (USABLE, AT@1/ATIGN/ATCS/ATPPS/ATL0 abgelehnt). Protokolldatei: genau ein "TX 04" direkt nach
+  "Fehler loeschen (Mode 04) nach Bestaetigung". Befunde behoben (efa9bb1): Statuszeile abgeschnitten -> Kurzname +
+  1 Zeile; Bezeichnungen brachen mitten im Wort -> Wert hoechstens 170 dp; Bereitschaft "gruen" trotz MIL -> Hinweis
+  AU nicht bestanden; Knopftext; Live-Rate verdraengte "Auswahl"; Eigenheiten erst nach OBD-Antworten erfassen
+  (+Test); "brauchbar" nicht mehr rosa. Nachher erneut am Geraet geprueft. Beleg: 18 Screenshots + Protokolldatei
+  im Notizordner der Sitzungsgruppe (side-session-notes/local_5673e0de-.../sx4-screens, ausserhalb des Repos),
+  Check Exit 0, 66 Tests. Bluetooth-Berechtigungsdialog nicht ausgeloest (erteilt der Nutzer selbst).
+  Echter Adapter am SX4: OFFEN (Nutzer war nicht am Auto).
 
 ## Entscheidungen
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,

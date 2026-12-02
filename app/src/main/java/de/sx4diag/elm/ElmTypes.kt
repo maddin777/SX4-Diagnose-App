@@ -69,6 +69,19 @@ object ObdProtocols {
         else -> "Protokoll $n"
     }
 
+    /** Kurzform für die Titelleiste. */
+    fun shortName(n: Int?): String = when (n) {
+        1 -> "J1850 PWM"
+        2 -> "J1850 VPW"
+        3 -> "ISO 9141"
+        4, 5 -> "KWP2000"
+        6 -> "CAN 11 Bit/500k"
+        7 -> "CAN 29 Bit/500k"
+        8 -> "CAN 11 Bit/250k"
+        9 -> "CAN 29 Bit/250k"
+        else -> name(n)
+    }
+
     fun family(n: Int?): ProtocolFamily? = when (n) {
         6, 8 -> ProtocolFamily.CAN_11
         7, 9 -> ProtocolFamily.CAN_29

@@ -51,6 +51,11 @@ class DiagSessionTest {
             assertTrue(rd.allComplete)
         }
         assertTrue(ElmQuirk.ECHO_DESPITE_E0 in rig(AdapterProfile.CHEAP_CLONE).session.open().quirks)
+        // Manche Eigenheiten zeigen sich erst in OBD-Antworten: deshalb Adapterdaten nach readVehicle erfassen
+        val clone = rig(AdapterProfile.CHEAP_CLONE)
+        assertFalse(ElmQuirk.SPACES_DESPITE_S0 in clone.session.open().quirks)
+        clone.session.readVehicle()
+        assertTrue(ElmQuirk.SPACES_DESPITE_S0 in clone.session.adapterInfo().quirks)
     }
 
     @Test
