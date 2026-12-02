@@ -6,7 +6,8 @@
 ## Aktuell
 - Kein aktiver Vertrag. Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
-  Naechster Vertrag: 5 Dashboard (Skizze unter Material, vom Nutzer gewuenscht).
+- Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 vom Nutzer freigegeben ("Passt, freigeben"), aktiv.
+  Haltepunkte nach 1 (Deutungen) und 4 (Bildschirm).
 - Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
   (Durchgang 1 DURCHGEFALLEN, Befunde behoben), 107 Tests. Drive am Pixel gespeichert und wiederhergestellt; Verknuepfung
   zur Datei SX4-Wartungsbuch.md (googlemail-Drive, Meine Ablage) bleibt als Sicherung. Mail-Versand am Geraet nie ausgefuehrt.
@@ -25,6 +26,13 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
+### Vertrag 5: Dashboard
+- [ ] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
+- [ ] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
+- [ ] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
+- [ ] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
+- [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
+- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 4, Einheit 6 (Abschluss): Pruefer BESTANDEN (120 Tests, Checks mit --rerun-tasks). Niedrige Befunde
@@ -223,6 +231,8 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 5, 2026-12-02: eingelegter Gang bleibt weg (Frage nach Uebersetzungen/Reifengroesse unbeantwortet,
+  Vorschlag galt). Spaeter moeglich mit Daten aus dem Bordbuch oder aus Aufzeichnungen gelernt.
 - Vertrag 4, 2026-12-02: Verbrauchsrechnung mit Super E5 (Nutzer): stoechiometrisch 14,4 kg Luft je kg Kraftstoff
   (zuerst 14,7 = reines Benzin; nach Pruefer-Befund auf E5 mit ~5,3 Massen-% Ethanol korrigiert, etwa 2 % mehr Verbrauch),
   Dichte 0,745 kg/l. Dashboard nicht in Vertrag 4, sondern als Vertrag 5 danach.

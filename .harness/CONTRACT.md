@@ -10,8 +10,8 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: erledigt
-ziel: Die App rechnet zusaetzlich die vom SX4 gemeldeten PIDs 03, 2E, 43, 45, 47, 49, 4A, 4C um, und die Live-Werte im Reiter "Werte" lassen sich als CSV-Datei aufzeichnen (eine Zeile je Durchlauf, Spalten wie in der App, deutsches Excel), dazu berechneter Momentanverbrauch aus der Luftmasse; Aufzeichnungen werden im Reiter gelistet, geteilt und geloescht - nach dem Muster der T4-App
+status: aktiv
+ziel: Neuer Bildschirm "Dashboard" fuer die Fahrt - Seiten mit je 4-6 grossen Werten des SX4, zu JEDEM Wert eine Deutung im Klartext (z. B. Regelkreis "warm / Kaltstart", Kuehlmittel "kalt / Betriebstemperatur / heiss", Langzeit-Korrektur "unauffaellig / Falschluft? / zu fett?"), Fahrtwerte (Maximum, Durchschnitt, Durchschnittsverbrauch) und Aufnahme als CSV vom Dashboard aus - nach dem Muster der T4-App
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
   - app/**
@@ -21,16 +21,15 @@ nie:
   - local.properties
   - "**/build/**"
 fertig_wenn:
-  - Umrechnung nach SAE J1979 fuer 03 Regelkreisstatus als Text mit Deutung ("geregelt - warm, Lambdaregelung aktiv", "ungeregelt - Kaltstart/Warmlauf", "ungeregelt - Schub (Einspritzung aus) oder Volllast", "ungeregelt - Fehler, Fehlerspeicher lesen", "geregelt, aber Sondenfehler"), 2E Tankentlueftung soll %, 43 absolute Last %, 45 relative Drosselklappe %, 47 Drosselklappe B %, 49/4A Gaspedal D/E %, 4C Drosselklappe soll %; Test gegen von Hand gerechnete Rohbytes (jetzt rot - werden nicht umgerechnet); im Reiter Werte waehlbar und in der CSV; am echten SX4 unbestaetigt, bis der Adapter wieder dran ist
-  - CsvRecordingTest prueft das Format - UTF-8 mit BOM, Semikolon, Dezimalkomma, Kopfzeile "Zeit [s];Uhrzeit;<Wert> [Einheit];...", eine Zeile je Durchlauf, Spalten ab Start fest (PID 34 ergibt zwei Spalten Lambda und Sondenstrom), leere Zelle wenn ein Wert in einem Durchlauf fehlt, Felder mit Semikolon/Anfuehrungszeichen escaped (jetzt rot - Test fehlt)
-  - Berechneter Verbrauch (l/h, bei Fahrt auch l/100 km) aus Luftmasse (PID 10) und Lambda (PID 34, sonst 1,0) mit Kraftstoff-Kennwerten als Konstanten im Code; Test gegen von Hand gerechnete Beispiele (Stand, Fahrt, Schubabschaltung, Luftmasse fehlt) (jetzt rot)
-  - Aufzeichnung laeuft nur zusammen mit "Live" und ueber den Bus-Thread; Dateien "SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt|demo>.csv" in einem eigenen Ordner, die letzten 30 bleiben, Datei ohne Datenzeile wird verworfen; Test mit dem simulierten SX4 und mit dem echten Mitschnitt (RealSx4ReplayTest-Daten) ergibt eine lesbare CSV
-  - Reiter Werte: Aufnahme starten/stoppen, Anzeige Dauer und Zeilen, Bildschirm bleibt waehrend der Aufnahme an, Liste der Aufzeichnungen mit Teilen und Loeschen (Rueckfrage)
-  - Am Pixel im Demo-Modus gesehen (Screenshots): Aufnahme, Liste, Datei geteilt bzw. Inhalt per adb geprueft
-  - README und Funktionsbaum beschreiben Aufzeichnung, Spalten, Verbrauchsrechnung und ihre Genauigkeit
+  - Deutung fuer jeden Wert, den der SX4 meldet und die App umrechnet (26 PIDs + berechneter Verbrauch): Stufe (gut / Hinweis / Warnung / neutral) und Satz; Grenzwerte als Konstanten mit Quelle, als "allgemeines OBD-Wissen, fuer den SX4 unverifiziert" gekennzeichnet; InterpretationTest prueft jede Grenze von beiden Seiten (jetzt rot - es gibt keine Deutungen)
+  - Seiten-Modell: Motor, Verbrauch, Gemisch und Abgas, Last und Zuendung, Elektrik und Umgebung, AU-Bereitschaft; jede Seite fragt nur ihre eigenen PIDs ab (plus was die Rechnung braucht), PIDs, die der Wagen nicht meldet, fallen weg; Test mit dem simulierten SX4 (jetzt rot)
+  - Fahrtwerte ab Start des Dashboards: Maximum/Minimum je Wert, Durchschnittsverbrauch l/100 km aus Liter (Integral l/h ueber die Zeit) und Strecke (Integral Geschwindigkeit), Fahrzeit; Test gegen von Hand gerechnete Beispiele (jetzt rot)
+  - Bildschirm: Vollbild, Seiten wischen, Kacheln mit grosser Zahl, Einheit, Deutung und Farbe der Stufe, Hoch- und Querformat, Bildschirm bleibt an, Aufnahme-Knopf (CSV aus Vertrag 4), Hinweis "nicht waehrend der Fahrt bedienen"; Aktualisierung je Seite gemessen und angezeigt
+  - Am Pixel im Demo-Modus gesehen (Screenshots jeder Seite, Hoch- und Querformat)
+  - README und Funktionsbaum beschreiben Seiten, Deutungen mit Grenzwerten und Herkunft, und was das Dashboard nicht kann (Oeltemperatur, Oeldruck, Tank, Aussentemperatur, km-Stand)
 checks:
   - set "JAVA_HOME=D:\Tools\jdk-17.0.21+9" && set "ANDROID_HOME=D:\Android\Sdk" && .\gradlew.bat testDebugUnitTest assembleDebug --console=plain
-haltepunkte: 2, 4
+haltepunkte: 1, 4
 ```
 
 `haltepunkte`: `keine` | `jede_einheit` | Einheitsnummern (`2, 4`). Nach einer
@@ -58,6 +57,9 @@ haltepunkte: jede_einheit
 
 ## Notizen
 
+- Vertrag 5 (Entwurf 2026-12-02): Dashboard mit Deutung jedes Werts (Nutzerwunsch). Vertraege 1-4 erledigt.
+  Vorbild: T4-App de.t4diag.dash (Dashboard.kt: Seiten, Grenzwerte, Kacheln) und ui/DashboardScreen, ui/DashGauges.
+  Skizze in PROGRESS unter Material.
 - Vertrag 4 (Entwurf 2026-12-02): CSV-Aufzeichnung der Live-Werte. Vertraege 1-3 erledigt. Vorbild: T4-App
   de.t4diag.rec.CsvRecording (CsvFormat, LiveRecorder) und TraceFileStore mit prefix/suffix/header=null.
   Dashboard: als eigener Vertrag 5 nach diesem (Nutzer 02.12.2026, Skizze in PROGRESS unter Material). Dafuer die bisher nicht umgerechneten PIDs 03, 2E, 43, 45, 47,
