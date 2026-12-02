@@ -35,6 +35,8 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 6 (laeuft): Gesamt-Checks mit --rerun gruen (BUILD SUCCESSFUL, 140 Tests),
+  Arbeitsstand sauber; harness-pruefer gestartet, Urteil steht aus. Danach Befunde einarbeiten und Vertrag schliessen.
 - 2026-12-02 Vertrag 5, Einheit 5: README (Dashboard-Zeile, Abschnitt "Dashboard: Seiten, Abfrage und Deutungen" mit
   Grenzwert-Tabelle, Quelle "allgemeines OBD-Wissen, fuer den SX4 nicht geprueft", was nicht geht; Paket dash) und
   Funktionsbaum (2.4.6-2.4.9, Ausbaustufe 2). Beleg: Check Exit 0.
