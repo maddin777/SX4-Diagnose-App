@@ -4,7 +4,9 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-2 fertig, naechster Schritt: Einheit 3 (OBD-II-Dienste, Adapter-Selbsttest).
+- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-3 fertig. HALTEPUNKT nach Einheit 3: Nutzer muss mit "weiter" freigeben,
+  dann Einheit 4 (Bluetooth SPP, Bus-Thread im ViewModel, Demo-Modus mit SimulatedSx4).
+  Alles bisher nur gegen den simulierten Adapter geprueft, nicht am Auto.
   Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
   aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49).
@@ -20,7 +22,7 @@
 ### Vertrag 1: OBD-II-Grundversion (Entwurf)
 - [x] 1. Gradle-Projekt de.sx4diag (Versionen wie T4-App, Compose), App-Geruest, Trace-Log und Protokolldateien aus der T4-App uebernommen | Beleg: Checks Exit 0, TraceFileStoreTest
 - [x] 2. ELM327-Schicht: Transport-Schnittstelle, Befehl/Antwort bis '>', Init-Folge, Fehlermeldungen, Mehrfachrahmen; simulierter ELM327 (sauber und billiger Nachbau) | Beleg: Elm327Test
-- [ ] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
+- [x] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
 - [ ] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
 - [ ] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
 - [ ] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
@@ -42,10 +44,26 @@
   Echo trotz E0, Leerzeichen trotz S0, Leerzeilen, Muell nach ATZ, Fuellbytes) und SimVehicle-Schnittstelle.
   Elm327Test 20/20; Gegenprobe: Resync abgeschaltet -> lateTail-Test rot (deshalb Fall "Rest liegt schon im Puffer" ergaenzt).
   Beleg: Check Exit 0.
+- 2026-12-02 Einheit 3: Paket `de.sx4diag.obd` - Pids (Mode-01-Umrechnung 04,05,06-09,0B-11,14-1B mit FF=ohne Trim,
+  1F,2F,33,42,46; Bitmasken MSB zuerst), Dtc (P/C/B/U, Einordnung nur aus Codestruktur), Readiness (PID 01, Benziner
+  und Diesel-Belegung, 1 = nicht abgeschlossen), ObdClient (Kette 0100/0120/0140/0160..., Vereinigung ueber Steuergeraete,
+  readLive nur unterstuetzte PIDs, 03/07/0A mit Anzahl-Byte bei CAN bzw. ohne und mit 0000 bei K-Line, NO DATA =
+  "nicht beantwortet", Freeze Frame 02 PP 00, VIN CAN und K-Line mit Zaehler, clearDtcs nur mit Bestaetigung).
+  `de.sx4diag.elm.AdapterCheck` (ATI, AT@1, ATDP, ATDPN, ATRV, ATIGN, ATCS, ATPPS, ATAT1, ATCAF1, dann 0100;
+  Urteil GOOD/USABLE/UNSUITABLE, Hinweise; am Ende erneute Init). `de.sx4diag.sim.SimulatedSx4` (7E8, CAN 6,
+  P0420 gespeichert mit Freeze Frame, P0301 anstehend, Mode 04 setzt Monitore zurueck).
+  Nach Gegenpruefung: leerer Befehl verboten (ELM327 wiederholt bei nur CR den letzten Befehl -> haette ein
+  zweites 04 ohne Rueckfrage senden koennen), Simulator bildet das nach; 0160-Kette getestet; Hinweis "v1.5 = Nachbau".
+  Tests: Elm327Test 21, ObdTest 17, AdapterCheckTest 6, TraceFileStoreTest 9 = 53. Beleg: Check Exit 0.
 
 ## Entscheidungen
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,
   Simulator), obd (J1979-Dienste). Abhaken einer Einheit im selben Commit wie ihr Code und PROGRESS.
+- Planabweichung: SimulatedSx4 (laut Plan Einheit 4, Demo-Modus) schon in Einheit 3 gebaut, weil ObdTest und
+  AdapterCheckTest ein realistisches Fahrzeug brauchen. Einheit 4 haengt ihn nur noch an den Demo-Modus (ggf. lebendigere Werte).
+- Kein Parser fuer Antworten ohne Kopfzeilen (ATH0): Adapter, die ATH1 ablehnen, werden in Init/Selbsttest klar als
+  ungeeignet gemeldet. Der Simulator kann ATH0-Ausgabe, die App nutzt sie nicht.
+- Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
 

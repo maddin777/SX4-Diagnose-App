@@ -23,7 +23,8 @@ interface SimVehicle {
 /** Verhalten des simulierten Adapters: echter ELM327 oder billiger Nachbau. */
 data class AdapterProfile(
     val name: String,
-    val version: String = "ELM327 v1.5",
+    /** Echte Chips von ELM Electronics: v1.0 … v1.4b, v2.x; "v1.5" gab es nie (nur bei Nachbauten). */
+    val version: String = "ELM327 v1.4b",
     val deviceDescription: String = "OBDII to RS232 Interpreter",
     /** AT-Befehle (ohne Leerzeichen, groß), die mit '?' abgelehnt werden. */
     val rejected: Set<String> = emptySet(),
@@ -135,9 +136,16 @@ class SimulatedElm327(
 
     // ---------------------------------------------------------------- Verarbeitung
 
+    private var lastCmd: String? = null
+
     private fun process(rawCmd: String) {
         val cmd = rawCmd.uppercase().filter { it != ' ' }
-        if (cmd.isEmpty()) return
+        if (cmd.isEmpty()) {
+            // Wie der echte Chip: nur CR wiederholt den letzten Befehl
+            lastCmd?.let { process(it) }
+            return
+        }
+        lastCmd = rawCmd
         received += cmd
         if (cmd in silent) return
         val now = clock.nowMs()

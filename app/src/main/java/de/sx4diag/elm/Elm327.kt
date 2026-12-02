@@ -128,6 +128,9 @@ class Elm327(
     }
 
     private fun refuseClear(c: String) {
+        // Ein leerer Befehl (nur CR) lässt den ELM327 den letzten Befehl wiederholen – nach einem
+        // bestätigten Mode 04 wäre das ein zweites Löschen ohne Rückfrage
+        require(c.isNotEmpty()) { "leerer Befehl wiederholt beim ELM327 den letzten Befehl – nicht erlaubt" }
         // "04" = Mode 04 (OBD), "14" = UDS ClearDiagnosticInformation – beides nur mit Bestätigung
         require(!(c.startsWith("04") || c.startsWith("14"))) {
             "Fehler löschen nur über clearDtcs() mit Bestätigung des Nutzers"

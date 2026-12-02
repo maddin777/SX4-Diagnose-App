@@ -55,7 +55,7 @@ class Elm327Test {
         val init = r.elm.init()
         assertTrue(init.message, init.ok)
         assertEquals(listOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH1", "ATSP0"), r.sim.received)
-        assertEquals("ELM327 v1.5", r.elm.version)
+        assertEquals("ELM327 v1.4b", r.elm.version)
         // Echo nach ATZ ist normal (Echo ist nach dem Reset an) und keine Eigenheit
         assertTrue(r.elm.quirks.toString(), r.elm.quirks.isEmpty())
     }
@@ -65,7 +65,7 @@ class Elm327Test {
         val r = rig()
         r.elm.init()
         val resp = r.elm.command("ATI")
-        assertEquals(ElmResponse.Ok(listOf("ELM327 v1.5")), resp)
+        assertEquals(ElmResponse.Ok(listOf("ELM327 v1.4b")), resp)
         assertEquals(ElmResponse.Ok(listOf("12.4V")), r.elm.command("AT RV"))
     }
 
@@ -333,6 +333,21 @@ class Elm327Test {
         assertEquals(1, r.sim.received.count { it == "04" })
         // Eine Bestätigung gilt genau einmal
         assertThrows(IllegalStateException::class.java) { r.elm.clearDtcs(confirmation) }
+        // Leerer Befehl = "letzten Befehl wiederholen" beim ELM327 -> wäre ein zweites 04 ohne Rückfrage
+        assertThrows(IllegalArgumentException::class.java) { r.elm.command("") }
+        assertThrows(IllegalArgumentException::class.java) { r.elm.command("  ") }
+        assertThrows(IllegalArgumentException::class.java) { r.elm.obd("") }
         assertEquals(1, r.sim.received.count { it == "04" })
+    }
+
+    @Test
+    fun simulatorRepeatsLastCommandOnBareCr() {
+        // Gegenprobe, dass der Simulator die Gefahr überhaupt abbildet
+        val r = rig()
+        r.elm.init()
+        ok(r.elm.obd("0100")) // Suche + ATDPN
+        ok(r.elm.obd("0105"))
+        r.sim.write("\r".toByteArray())
+        assertEquals(2, r.sim.received.count { it == "0105" })
     }
 }
