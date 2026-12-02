@@ -29,12 +29,17 @@
 ### Vertrag 5: Dashboard
 - [x] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
 - [x] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
-- [ ] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
+- [x] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
 - [ ] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 3: dash/Trip.kt - Fahrzeit, Strecke (Trapez ueber Geschwindigkeit), Liter (Trapez ueber
+  l/h), Durchschnitt nur ueber Abschnitte mit Luftmasse (ab 0,5 km), Luecken > 10 s nicht ueberbrueckt, Min/Max je Wert
+  (ohne Zustaende). TripTest 6 gegen Handrechnung (1,0 km / 0,0503 l / 5,03 l/100 km bei 36 s mit 100 km/h). Plan-
+  Aenderung Einheit 2: jede Seite liest Luftmasse und Lambda mit (sonst stockt der Fahrtschnitt beim Blaettern),
+  7-11 PIDs je Seite. Beleg: Check Exit 0, 140 Tests.
 - 2026-12-02 Vertrag 5, Einheit 2: dash/DashPages.kt - 6 Seiten (Motor, Verbrauch, Gemisch und Abgas, Last und
   Zuendung, Elektrik und Umgebung, AU-Bereitschaft) mit 4-6 Kacheln; TileSource Pid/FuelPerHour/FuelPer100/TripAverage/
   ReadinessMonitors; forVehicle laesst nicht gemeldete Kacheln und leere Seiten weg; queryPids = Kachel-PIDs + 05/0C/0D
@@ -247,6 +252,8 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 5, Einheit 3: jede Dashboard-Seite liest Luftmasse (10) und Lambda (34) mit, damit der Fahrtschnitt beim
+  Blaettern weiterlaeuft (~0,2 s mehr je Durchlauf). Faellt unter "plus was die Rechnung braucht" im Vertrag.
 - Vertrag 5, 2026-12-02: eingelegter Gang bleibt weg (Frage nach Uebersetzungen/Reifengroesse unbeantwortet,
   Vorschlag galt). Spaeter moeglich mit Daten aus dem Bordbuch oder aus Aufzeichnungen gelernt.
 - Vertrag 4, 2026-12-02: Verbrauchsrechnung mit Super E5 (Nutzer): stoechiometrisch 14,4 kg Luft je kg Kraftstoff

@@ -42,13 +42,14 @@ class DashboardTest {
         val (s, v) = demo()
         val pages = DashPages.forVehicle(v.supportedPids, true)
         val motor = DashPages.queryPids(pages[0], v.supportedPids)
-        // Kühlmittel, Regelkreis, Drehzahl, Ansaugluft, Laufzeit + Geschwindigkeit für die Deutung
-        assertEquals(setOf(0x03, 0x05, 0x0C, 0x0D, 0x0F, 0x1F), motor)
+        // Kühlmittel, Regelkreis, Drehzahl, Ansaugluft, Laufzeit + Geschwindigkeit (Deutung), Luftmasse und Lambda (Fahrtschnitt)
+        assertEquals(setOf(0x03, 0x05, 0x0C, 0x0D, 0x0F, 0x10, 0x1F, 0x34), motor)
         // Verbrauch: Luftmasse, Lambda, Geschwindigkeit + Kühlmittel, Drehzahl für die Deutung
         assertEquals(setOf(0x05, 0x0C, 0x0D, 0x10, 0x34), DashPages.queryPids(pages[1], v.supportedPids))
         for (p in pages) {
             val pids = DashPages.queryPids(p, v.supportedPids)
-            assertTrue("${p.title}: ${pids.size} PIDs", pids.size <= 9)
+            assertTrue("${p.title}: ${pids.size} PIDs", pids.size <= 11)
+            assertTrue(p.title, pids.containsAll(DashPages.FUEL_PIDS))
             assertTrue(p.title, pids.size < v.livePids.size)
             // Alle Kacheln bekommen aus genau dieser Abfrage ihren Wert
             val values = s.readLive(pids)

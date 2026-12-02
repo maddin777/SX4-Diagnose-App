@@ -33,7 +33,7 @@ data class TileValue(val value: String, val unit: String, val verdict: Verdict?)
 
 /**
  * Die Dashboard-Seiten. Jede Seite fragt nur ihre eigenen PIDs ab (plus Drehzahl, Geschwindigkeit, Kühlmittel für
- * die Deutung und Luftmasse/Lambda für den Verbrauch) – so wird eine Seite etwa zwei- bis dreimal je Sekunde neu.
+ * die Deutung und Luftmasse/Lambda für Verbrauch und Fahrtschnitt) – 7 bis 11 statt 26 PIDs je Durchlauf.
  */
 object DashPages {
     private fun pid(title: String, pid: Int, label: String = Pids.all.getValue(pid).name) = Tile(title, TileSource.Pid(pid, label))
@@ -85,11 +85,8 @@ object DashPages {
     /** Für die Deutung ([Context]) immer mitlesen. */
     val CONTEXT_PIDS = setOf(0x05, 0x0C, 0x0D)
 
-    /** Für den Verbrauch. */
+    /** Für den Verbrauch – auf jeder Seite, damit der Fahrtschnitt ([Trip]) beim Blättern weiterläuft. */
     val FUEL_PIDS = setOf(0x10, 0x34, 0x0D)
-
-    private fun needsFuel(t: Tile) = t.source is TileSource.FuelPerHour || t.source is TileSource.FuelPer100 ||
-        t.source is TileSource.TripAverage
 
     /**
      * Seiten für diesen Wagen: Kacheln mit PIDs, die er nicht meldet (oder die App nicht umrechnet), fallen weg,
@@ -112,7 +109,7 @@ object DashPages {
     fun queryPids(page: DashPage, supported: Set<Int>): Set<Int> {
         val pids = page.tiles.mapNotNull { (it.source as? TileSource.Pid)?.pid }.toMutableSet()
         pids += CONTEXT_PIDS
-        if (page.tiles.any(::needsFuel)) pids += FUEL_PIDS
+        pids += FUEL_PIDS
         return pids.filter { it in supported && it in Pids.all }.toSortedSet()
     }
 
