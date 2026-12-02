@@ -5,7 +5,7 @@ Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M1
 SAE J1979. Funktionsumfang und Ausbaustufen: siehe [SX4-Diagnose-App_Funktionsbaum.md](SX4-Diagnose-App_Funktionsbaum.md).
 Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (KW1281 über KKL-Kabel).
 
-## Stand 0.1.0 (Verträge 1 und 2)
+## Stand 0.1.0 (Verträge 1 bis 3)
 
 > **Erster echter Lauf am SX4 am 02.12.2026** – Pixel 7 Pro, blauer „OBD II Mini“-Adapter, nur gelesen:
 > Verbinden, Fahrzeug lesen, Adapter-Selbsttest, Fehler lesen, Live-Werte. Der Mitschnitt liegt als
@@ -28,7 +28,11 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Ein Bus-Thread für alle Adapterzugriffe (Live, Knöpfe, Selbsttest überlappen nie); Adapter-Ausfall trennt, „Zündung aus“ nicht | fertig; `BusRulesTest` prüft den Bus-Thread selbst, dass das ViewModel jeden Zugriff darüber leitet, ist nur durch Lesen des Codes belegt (Ausnahme: beim Beenden der App wird der Socket direkt geschlossen) |
 | Protokoll jeder Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt\|demo>.txt` (Zeit ab Verbindungsbeginn, letzte 20, je max. 20 MB), Rohzeilen an/aus, als Datei teilbar; ältere `log_…`-Dateien bleiben sichtbar | **am SX4 gelaufen** (damals noch `log_…`) |
 | Demo-Modus: simulierter SX4 mit PIDs, Prüfprogrammen und fehlender VIN wie beim echten Wagen, Adapter wie der Mini (`OBD_II_MINI`, ~90 ms je Anfrage), erfundene Fehler P0420 (gespeichert, MIL an, Freeze Frame) und P0301 (anstehend); wahlweise schlechter Nachbau | fertig, am Pixel durchgeklickt |
-| CSV-Aufzeichnung, Dashboard, Wartungsbuch, Fehlerklartexte | später, eigene Verträge |
+| Reiter **Wartung**: Wartungsplan nach dem **Bordbuch des SX4** (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate; 28 Punkte mit Prüfen/Wechseln und Seitenangabe, dazu HU/AU 3 Jahre, dann 2), es gilt was zuerst kommt; ein Wechsel zählt auch als Prüfung; Kühlmittel blau erstmals 150.000 km / 96 Monate, dann 75.000 / 48; extreme Fahrbedingungen A–H einzeln wählbar (nur Punkte mit passendem Code werden kürzer, Radlager nur bei B/C/D/H); Ausstattung wählbar (Iridium/Nickel, Kühlmittel blau/grün, Getriebeöl original/anderes, Trommelbremsen); Status überfällig / noch nie eingetragen / bald (≤ 1.500 km oder ≤ 60 Tage) / ok; Intervalle änderbar | fertig; `MaintenancePlanTest` spielt alle 24 Rasterzeilen des Hefts mit der echten Rechnung nach; am Pixel durchgeklickt |
+| Historie: Einträge (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, löschen mit Rückfrage; km-Stand von Hand (der SX4 meldet keinen über OBD); Hauptkopie `files/wartung/wartungsbuch.json`, kaputte Datei sperrt Änderungen statt sie zu überschreiben | fertig, am Pixel gesehen; keine Vorbelegung – frühere Wartungen trägt der Nutzer ein |
+| Sicherung **`SX4-Wartungsbuch.md` in Google Drive** über den Android-Dateidialog (keine Google-Anmeldung in der App): nach jeder Änderung überschrieben, oben lesbar, unten die Daten als JSON-Block; „Aus Drive laden“ / vorhandene Datei wählen stellt den Stand wieder her; nur ein echtes SX4-Wartungsbuch mit Einträgen wird geladen (nie ein leeres, fremdes oder das des T4) | Logik getestet (`MaintenanceExportTest`); siehe PROGRESS, ob am Pixel mit Drive ausgeführt |
+| Export per Mail: nur Mail-Apps, Empfänger vorbelegt (änderbar), Fälligkeiten und Historie als Text, CSV `SX4-Wartungsbuch_<Datum>.csv` (Semikolon, Dezimalkomma, UTF-8 mit BOM) | Logik getestet; am Pixel nicht gesendet |
+| CSV-Aufzeichnung der Live-Werte, Dashboard, Fehlerklartexte | später, eigene Verträge |
 
 ### Was über den echten SX4 bekannt ist
 
@@ -98,6 +102,7 @@ Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekan
 | `bt` | `BluetoothAccess`, `BluetoothElmTransport` |
 | `sim` | `SimulatedElm327`, `AdapterProfile` (sauber, OBD II Mini, Nachbau), `SimulatedSx4` (Tests und Demo) |
 | Wurzel | `DiagSession` (Abläufe, ohne Android testbar), `DiagViewModel`, `BusRules`, `MainActivity` |
-| `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log |
+| `wartung` | `MaintenanceItems` (Plan laut Bordbuch), `MaintenancePlan` (Fälligkeiten), `Model`/`PartDate`, `MaintenanceJson`, `MaintenanceStore`, `MaintenanceExport` (CSV, Mail, Drive-Markdown), `WartungViewModel` (lokal + Drive) |
+| `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log, Wartung (`WartungTab`, `WartungSync`) |
 
 `elm`, `obd`, `sim` und `DiagSession` haben keine Android-Abhängigkeit und laufen in reinen JVM-Tests.

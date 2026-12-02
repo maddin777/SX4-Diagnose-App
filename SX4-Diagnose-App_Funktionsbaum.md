@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Verträge 1 und 2) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -58,7 +58,12 @@ Legende: ✅ fertig (Verträge 1 und 2) · 🧪 nur gegen Simulation geprüft ·
 - 2.5.1 ✅ 📱 🚗 Jede Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt` (TX/RX, Zeit ab Verbindungsbeginn), teilen, gespeicherte Sitzungen
 
 ### 2.6 Wartung
-- 2.6.1 ⏳ Wartungsbuch mit Suzuki-Intervallen aus der Bedienungsanleitung (Normal- und Extremplan, Klasse 1 Benziner) – eigener Vertrag
+- 2.6.1 ✅ 🧪 📱 Wartungsplan nach dem Bordbuch (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate), 28 Punkte + HU/AU
+- 2.6.2 ✅ 🧪 📱 Extreme Fahrbedingungen A–H einzeln, Ausstattung (Zündkerzen, Kühlmittel, Getriebeöl, Trommelbremsen)
+- 2.6.3 ✅ 🧪 📱 Fälligkeiten (km oder Monate, Wechsel zählt als Prüfung, Erstintervalle), Intervalle änderbar
+- 2.6.4 ✅ 🧪 📱 Historie, km-Stand von Hand, lokal gespeichert
+- 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`), Export per Mail mit CSV
+- 2.6.6 ⏳ Befund aus der Fehlerkarte ins Wartungsbuch (mit der Fehlerhilfe)
 
 ### 2.7 Nicht geplant
 - ⛔ Komfortfunktionen, Codierung, schreibende Zugriffe auf Suzuki-Steuergeräte
@@ -69,6 +74,6 @@ Legende: ✅ fertig (Verträge 1 und 2) · 🧪 nur gegen Simulation geprüft ·
 |---|---|---|
 | 1 | OBD-II-Grundversion (Verträge 1 und 2) | fertig; am SX4 lesend gelaufen (02.12.2026), Löschen am Auto nie |
 | 2 | CSV-Aufzeichnung, Dashboard | geplant |
-| 3 | Wartungsbuch (Suzuki-Intervalle) | geplant |
+| 3 | Wartungsbuch (Suzuki-Intervalle aus dem Bordbuch) | fertig (Vertrag 3) |
 | 4 | Fehlerhilfe mit Klartexten | geplant |
 | 5 | Suzuki-eigene Steuergeräte nur lesend erkunden | Idee |
