@@ -189,6 +189,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                 clearMessage = null, liveValues = emptyList(), adapterReport = null, busy = "Verbinde …",
             )
         }
+        // Neue Datei "SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt", Zeit darin ab 0
+        trace.restartClock()
         traceFiles.startSession(if (s.demoMode) "demo" else "bt")
         refreshSessions()
         viewModelScope.launch {

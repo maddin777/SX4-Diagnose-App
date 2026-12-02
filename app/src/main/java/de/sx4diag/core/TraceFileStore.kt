@@ -36,6 +36,8 @@ class TraceFileStore(
     /** Dateinamen "<prefix>2026-11-26_14-03-05-123_<label><suffix>"; z. B. "rec_" + ".csv" für Aufzeichnungen. */
     private val prefix: String = PREFIX,
     private val suffix: String = SUFFIX,
+    /** Ältere Namensanfänge, deren Dateien weiter gelistet, geteilt und mit aufgeräumt werden. */
+    private val legacyPrefixes: List<String> = if (prefix == PREFIX) LEGACY_PREFIXES else emptyList(),
     /** Erste Zeile jeder Datei; `null` = keine (z. B. CSV, dessen Kopfzeile der Aufrufer schreibt). */
     private val header: ((atMs: Long, label: String) -> String)? = ::defaultHeader,
     /** Ende der Hinweiszeile beim Größenlimit. */
@@ -106,9 +108,13 @@ class TraceFileStore(
     }
 
     /** Gespeicherte Sitzungen, neueste zuerst. */
-    fun sessions(): List<File> =
-        (dir.listFiles { f -> f.isFile && f.name.startsWith(prefix) && f.name.endsWith(suffix) } ?: emptyArray())
-            .sortedByDescending { it.name }
+    fun sessions(): List<File> {
+        val prefixes = listOf(prefix) + legacyPrefixes
+        fun timeKey(f: File) = f.name.removePrefix(prefixes.first { f.name.startsWith(it) })
+        return (dir.listFiles { f -> f.isFile && prefixes.any { f.name.startsWith(it) } && f.name.endsWith(suffix) } ?: emptyArray())
+            // nach dem Zeitstempel, nicht nach dem ganzen Namen: alte "log_"- und neue "SX4-Diagnose_"-Dateien gemischt
+            .sortedByDescending { timeKey(it) }
+    }
 
     /** Beendet den Schreib-Thread (nach dem Schreiben aller wartenden Zeilen). */
     fun shutdown() {
@@ -211,19 +217,23 @@ class TraceFileStore(
     }
 
     companion object {
-        const val PREFIX = "log_"
+        /** Jede Protokolldatei trägt das Auto im Namen (Wunsch des Nutzers, 02.12.2026). */
+        const val PREFIX = "SX4-Diagnose_"
         const val SUFFIX = ".txt"
+
+        /** Bis Vertrag 1 hießen die Dateien "log_…". */
+        val LEGACY_PREFIXES = listOf("log_")
 
         // Feste Breite bis auf Millisekunden: Sortieren nach Name = Sortieren nach Zeit
         private val NAME_FORMAT = ThreadLocal.withInitial { SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.ROOT) }
         private val HEADER_FORMAT = ThreadLocal.withInitial { SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.GERMANY) }
 
-        private val NAME_REGEX = Regex("""[a-z]+_(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})-\d{3}(?:_(.+))?\.[a-z]+""")
+        private val NAME_REGEX = Regex("""[A-Za-z0-9-]+_(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})-\d{3}(?:_(.+))?\.[a-z]+""")
 
         fun defaultHeader(atMs: Long, label: String): String =
             "# SX4 Diagnose Protokoll · Beginn ${HEADER_FORMAT.get()!!.format(Date(atMs))} · $label"
 
-        /** "log_2026-11-26_14-03-05-123_demo.txt" (oder "rec_….csv") → "26.11.2026 14:03:05 · demo" für die Anzeige. */
+        /** "SX4-Diagnose_2026-11-26_14-03-05-123_demo.txt" (auch alt "log_…", "rec_….csv") → "26.11.2026 14:03:05 · demo". */
         fun displayName(fileName: String): String {
             val m = NAME_REGEX.matchEntire(fileName) ?: return fileName
             val (y, mo, d, h, mi, s) = m.destructured

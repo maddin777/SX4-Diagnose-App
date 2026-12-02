@@ -2,12 +2,14 @@ package de.sx4diag
 
 import de.sx4diag.core.TraceFileStore
 import de.sx4diag.core.TraceLog
+import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
 import java.io.Writer
 import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -187,5 +189,49 @@ class TraceFileStoreTest {
         assertTrue(s.flush())
         assertEquals(1, s.sessions().size)
         assertTrue(other.exists())
+    }
+
+    @Test
+    fun newFilesCarrySx4InTheName() {
+        val s = store()
+        s.sessionWith("bt", "TX ATZ")
+        assertTrue(s.flush())
+        val name = s.sessions().single().name
+        assertTrue(name, name.startsWith("SX4-Diagnose_"))
+        assertTrue(name, Regex("""SX4-Diagnose_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}_bt\.txt""").matches(name))
+        assertEquals("02.12.2026 12:08:54 · bt", TraceFileStore.displayName("SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt"))
+    }
+
+    @Test
+    fun oldLogFilesStayVisibleSortedByTime() {
+        // Datei aus Vertrag 1 (vor der Umbenennung) liegt noch im Ordner
+        val old = File(tmp.root, "log_2025-11-24_10-00-00-000_bt.txt").apply { writeText("# alt\n") }
+        val s = store() // Uhr ab 2025-11-24 ~16:00, also neuer als die alte Datei
+        s.sessionWith("demo", "neu")
+        assertTrue(s.flush())
+        val files = s.sessions()
+        assertEquals(2, files.size)
+        assertTrue(files[0].name.startsWith("SX4-Diagnose_"))
+        assertEquals(old, files[1])
+        assertEquals("24.11.2025 10:00:00 · bt", TraceFileStore.displayName(old.name))
+        // Aufräumen zählt alte Dateien mit
+        val s1 = store(keep = 1)
+        s1.sessionWith("x", "1")
+        assertTrue(s1.flush())
+        assertFalse(old.exists())
+    }
+
+    @Test
+    fun timestampsRestartAtConnection() {
+        val clock = FakeClock()
+        val log = TraceLog(clock)
+        clock.t = 3_269_902 // App läuft schon fast eine Stunde
+        log.log("vorher")
+        log.restartClock()
+        clock.t += 497
+        log.log("Bluetooth: verbunden über SPP")
+        val lines = log.snapshot()
+        assertTrue(lines[0], lines[0].trim().startsWith("3269.902"))
+        assertEquals("    0.497  Bluetooth: verbunden über SPP", lines[1])
     }
 }

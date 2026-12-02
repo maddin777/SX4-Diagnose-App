@@ -42,6 +42,15 @@ class TraceLog(private val clock: Clock = RealClock, private val capacity: Int =
     @Synchronized
     fun snapshot(): List<String> = lines.toList()
 
+    /**
+     * Zeitstempel ab jetzt wieder bei 0 beginnen (bei jedem Verbindungsaufbau), damit die Protokolldatei
+     * nicht mit "3269.902" – Sekunden seit App-Start – anfängt. Die Zeilen im Speicher bleiben.
+     */
+    @Synchronized
+    fun restartClock() {
+        t0 = clock.nowMs()
+    }
+
     @Synchronized
     fun clear() {
         lines.clear()
