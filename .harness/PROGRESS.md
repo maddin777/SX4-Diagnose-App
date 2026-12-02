@@ -26,7 +26,7 @@
 - [x] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
 - [x] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
 - [x] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
-- [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
+- [x] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
@@ -62,6 +62,13 @@
   Rueckfrage laden-oder-ueberschreiben, Aus Drive laden, Trennen) und CSV-Export nach cacheDir/export; ui/WartungSync
   (Karten Google Drive und Export per Mail, aus T4); file_paths cache export. MaintenanceExportTest 8.
   Beleg: Check Exit 0, 104 Tests. Drive und Mail am Geraet noch nicht ausgefuehrt (Einheit 5).
+- 2026-12-02 Vertrag 3, Einheit 5: README und Funktionsbaum (Commit 230b0be). Pixel-Durchlauf Drive (Nutzer: "Entsperrt,
+  mach du", Konto googlemail): Testeintrag angelegt, "Neue Datei anlegen" -> SX4-Wartungsbuch.md in Meine Ablage,
+  Karte zeigt "Zuletzt in Drive gespeichert 02.12.2026 14:46"; App beendet, lokale wartungsbuch.json per run-as geloescht,
+  App neu: Historie leer, Drive-Verknuepfung erhalten; "Aus Drive laden" mit Rueckfrage (0 Eintraege werden ersetzt)
+  -> Testeintrag wieder da, lokal wieder geschrieben. Testeintrag danach per UI mit Rueckfrage geloescht (auch in Drive).
+  Verknuepfung bleibt als Sicherung des Nutzers bestehen. Screenshots 39-43 im Notizordner (keine privaten Ordnerlisten).
+  Mail-Export am Geraet nicht gesendet (braucht Zustimmung), nur logisch getestet.
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden

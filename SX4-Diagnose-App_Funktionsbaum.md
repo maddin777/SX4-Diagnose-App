@@ -62,7 +62,7 @@ Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft ·
 - 2.6.2 ✅ 🧪 📱 Extreme Fahrbedingungen A–H einzeln, Ausstattung (Zündkerzen, Kühlmittel, Getriebeöl, Trommelbremsen)
 - 2.6.3 ✅ 🧪 📱 Fälligkeiten (km oder Monate, Wechsel zählt als Prüfung, Erstintervalle), Intervalle änderbar
 - 2.6.4 ✅ 🧪 📱 Historie, km-Stand von Hand, lokal gespeichert
-- 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`), Export per Mail mit CSV
+- 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`, 📱 gespeichert und wiederhergestellt), Export per Mail mit CSV (Versand am Gerät nicht ausgeführt)
 - 2.6.6 ⏳ Befund aus der Fehlerkarte ins Wartungsbuch (mit der Fehlerhilfe)
 
 ### 2.7 Nicht geplant
