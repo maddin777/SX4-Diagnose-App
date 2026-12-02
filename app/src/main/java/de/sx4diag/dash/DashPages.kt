@@ -54,8 +54,8 @@ object DashPages {
             pid("Luftmasse", 0x10),
         )),
         DashPage("Gemisch und Abgas", listOf(
-            pid("Langzeit-Korrektur", 0x07),
-            pid("Kurzzeit-Korrektur", 0x06),
+            pid("Korrektur lang", 0x07),
+            pid("Korrektur kurz", 0x06),
             pid("Lambda vor Kat", 0x34, Pids.LAMBDA_LABEL),
             pid("Sonde hinter Kat", 0x15, "Lambdasonde Bank 1 Sonde 2 Spannung"),
             pid("Regelkreis", 0x03),
@@ -76,7 +76,7 @@ object DashPages {
         )),
         DashPage("AU-Bereitschaft", listOf(
             Tile("Prüfprogramme", TileSource.ReadinessMonitors),
-            pid("km mit Motorkontrollleuchte", 0x21),
+            pid("km mit Kontrollleuchte", 0x21),
             pid("Warmläufe seit Löschen", 0x30),
             pid("km seit Löschen", 0x31),
         )),

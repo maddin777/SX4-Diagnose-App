@@ -115,7 +115,7 @@ object Interpretation {
         0x1F -> runTime(r.value)
         0x21 -> milDistance(r.value)
         0x2E -> Verdict(Level.NEUTRAL, "Spülung des Aktivkohlefilters (Tankdämpfe); 0 % im Kaltstart normal")
-        0x30 -> Verdict(Level.NEUTRAL, "${n(r.value)} Warmläufe seit dem letzten Fehlerlöschen – die AU-Prüfprogramme brauchen meist mehrere")
+        0x30 -> Verdict(Level.NEUTRAL, "seit dem letzten Fehlerlöschen; die AU-Prüfprogramme brauchen meist mehrere")
         0x31 -> clearedDistance(r.value)
         0x33 -> baro(r.value)
         0x34 -> if (r.label == Pids.LAMBDA_LABEL) lambda(r.value) else
@@ -206,12 +206,12 @@ object Interpretation {
 
     fun milDistance(km: Double): Verdict =
         if (km <= 0) Verdict(Level.GOOD, "keine – Motorkontrollleuchte war nicht an")
-        else Verdict(Level.WARN, "${n(km)} km mit Motorkontrollleuchte – Fehler lesen")
+        else Verdict(Level.WARN, "mit Motorkontrollleuchte gefahren – Fehler lesen")
 
     fun clearedDistance(km: Double): Verdict = when {
         km <= 0 -> Verdict(Level.NEUTRAL, "0 km: frisch gelöscht – oder das Steuergerät zählt hier nicht")
-        km < Limits.CLEARED_RECENTLY_KM -> Verdict(Level.HINT, "erst ${n(km)} km seit Fehlerlöschen – AU-Bereitschaft evtl. noch nicht fertig")
-        else -> Verdict(Level.NEUTRAL, "${n(km)} km seit dem letzten Fehlerlöschen")
+        km < Limits.CLEARED_RECENTLY_KM -> Verdict(Level.HINT, "erst kurz seit dem Fehlerlöschen – AU-Bereitschaft evtl. noch nicht fertig")
+        else -> Verdict(Level.NEUTRAL, "seit dem letzten Fehlerlöschen")
     }
 
     /** Höhe aus dem Luftdruck (internationale Standardatmosphäre); das Wetter verschiebt sie um ±200 m. */

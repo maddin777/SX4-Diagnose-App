@@ -35,7 +35,7 @@ import de.sx4diag.rec.Fuel
 import java.io.File
 
 @Composable
-fun LiveTab(state: UiState, vm: DiagViewModel) {
+fun LiveTab(state: UiState, vm: DiagViewModel, onDashboard: () -> Unit = {}) {
     // Abgewählte PIDs (als Liste, damit rememberSaveable sie speichern kann); leer = alle
     var deselected by rememberSaveable { mutableStateOf(listOf<Int>()) }
     var showSelection by rememberSaveable { mutableStateOf(false) }
@@ -43,6 +43,10 @@ fun LiveTab(state: UiState, vm: DiagViewModel) {
     val recordings by vm.recordings.collectAsState()
 
     TabColumn {
+        if (state.connection == ConnState.CONNECTED && !state.vehicle?.livePids.isNullOrEmpty()) {
+            Button(onClick = onDashboard) { Text("Dashboard (Vollbild)") }
+            Hint("Große Kacheln mit Deutung jedes Werts, Seiten zum Wischen, Fahrtwerte. Liest je Seite nur deren Werte.")
+        }
         LiveContent(state, vm, deselected, { deselected = it }, showSelection, { showSelection = it })
         RecordingsCard(recordings, recordingRunning = state.recording != null, vm)
     }

@@ -30,11 +30,23 @@
 - [x] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
 - [x] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
 - [x] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
-- [ ] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
+- [x] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 4: ui/DashboardScreen.kt - Vollbild (System-Leisten ausgeblendet), Seiten wischen
+  (HorizontalPager, je Seite changeLiveSelection), Kacheln mit grosser Zahl, Einheit, Deutung, Farbe der Stufe
+  (gruen/neutral/gelb/rot) und min/max der Fahrt; Hochformat 2, Querformat 3 Spalten mit einzeiliger Kopfzeile;
+  Aufnahme-Knopf mit Zeilenzahl; Aktualisierungen/s und Fahrt (Zeit, km, Schnitt); Hinweis Quelle + "nicht
+  bedienen"; Schliessen/Zurueck beendet Abfrage und Aufnahme; Bildschirm bleibt an. Einstieg "Dashboard (Vollbild)"
+  im Reiter Werte. VM: startTrip (laeuft beim Drehen weiter), closeDashboard, UiState.trip. Pixel-Befunde behoben:
+  Kopfzeile im dunklen Design unsichtbar (Surface), Kacheltexte abgeschnitten (Hoehe nach Inhalt), Titel mitten im
+  Wort umbrochen (kuerzere Titel, Seitentitel eigene Zeile), Deutungen wiederholten die Zahl, Fahrt begann beim
+  Drehen neu. Pixel im Demo (dunkles Design): alle 6 Seiten hoch (50-53), quer (54-56), 1,1-2,1 Aktualisierungen/s;
+  Aufnahme aus dem Dashboard: Datei mit 13 Zeilen und den Spalten der Seite (56_..csv im Notizordner), danach
+  geloescht. Nicht am Geraet gesehen: Fahrtwerte beim Drehen erhalten (nur Code), helles Design des Dashboards.
+  Beleg: Check Exit 0, 140 Tests.
 - 2026-12-02 Vertrag 5, Einheit 3: dash/Trip.kt - Fahrzeit, Strecke (Trapez ueber Geschwindigkeit), Liter (Trapez ueber
   l/h), Durchschnitt nur ueber Abschnitte mit Luftmasse (ab 0,5 km), Luecken > 10 s nicht ueberbrueckt, Min/Max je Wert
   (ohne Zustaende). TripTest 6 gegen Handrechnung (1,0 km / 0,0503 l / 5,03 l/100 km bei 36 s mit 100 km/h). Plan-

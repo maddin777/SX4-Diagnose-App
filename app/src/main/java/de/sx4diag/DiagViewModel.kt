@@ -64,10 +64,21 @@ data class UiState(
     val recording: RecordingStatus? = null,
     /** Berechneter Verbrauch des letzten Durchlaufs (wenn die Luftmasse gelesen wird). */
     val fuel: FuelRate? = null,
+    /** Fahrtwerte, solange das Dashboard offen ist. */
+    val trip: TripStatus? = null,
 )
 
 /** Gespeicherte Aufzeichnung mit Größe (die Größe mit im Wert, damit die Liste nach dem Ende neu zeichnet). */
 data class RecordingFile(val file: File, val bytes: Long)
+
+/** Fahrtwerte des Dashboards für die Anzeige. */
+data class TripStatus(
+    val durationMs: Long,
+    val distanceKm: Double,
+    val liters: Double,
+    val averageL100: Double?,
+    val ranges: Map<String, Pair<Double, Double>>,
+)
 
 /** Stand einer laufenden Aufnahme für die Anzeige. */
 data class RecordingStatus(val startedAtMs: Long, val rows: Int)
@@ -96,6 +107,9 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     /** PIDs der laufenden Live-Abfrage (für die Spalten einer Aufnahme). */
     @Volatile
     private var liveSelection: Set<Int> = emptySet()
+
+    /** Fahrtwerte des offenen Dashboards; nur im Main-Thread (Live-Schleife) angefasst. */
+    private var trip: de.sx4diag.dash.Trip? = null
 
     /** Spalten der laufenden Aufnahme: werden weiter gelesen, auch wenn das Dashboard die Seite wechselt. */
     @Volatile
@@ -360,9 +374,14 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                         v to recording?.rows
                     }
                     val sec = (System.nanoTime() - t0) / 1e9
+                    val tripStatus = trip?.let { t ->
+                        t.add(values, System.currentTimeMillis())
+                        TripStatus(t.durationMs, t.distanceKm, t.liters, t.averageL100, t.ranges())
+                    }
                     _state.update {
                         it.copy(
                             liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else 0.0, fuel = Fuel.fromRound(values),
+                            trip = tripStatus,
                             recording = it.recording?.let { r -> if (rows != null) r.copy(rows = rows) else r },
                         )
                     }
@@ -447,6 +466,20 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     fun changeLiveSelection(pids: Set<Int>) {
         if (pids.isEmpty()) return
         if (_state.value.live) liveSelection = pids else startLive(pids)
+    }
+
+    /** Dashboard geöffnet: Fahrtwerte ab jetzt. Beim Drehen des Handys läuft die Fahrt weiter. */
+    fun startTrip() {
+        if (trip != null) return
+        trip = de.sx4diag.dash.Trip(System.currentTimeMillis())
+        _state.update { it.copy(trip = null) }
+    }
+
+    /** Dashboard geschlossen: Fahrtwerte verwerfen, Abfrage (und Aufnahme) beenden. */
+    fun closeDashboard() {
+        trip = null
+        _state.update { it.copy(trip = null) }
+        stopLive()
     }
 
     fun stopLive() {

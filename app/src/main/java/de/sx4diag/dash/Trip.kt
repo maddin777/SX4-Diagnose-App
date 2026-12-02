@@ -39,6 +39,9 @@ class Trip(val startedAtMs: Long) {
     /** Kleinster und größter Wert je Bezeichnung ([de.sx4diag.obd.Reading.label]). */
     fun range(label: String): Pair<Double, Double>? = minMax[label]
 
+    /** Alle Bereiche als Kopie (für die Anzeige). */
+    fun ranges(): Map<String, Pair<Double, Double>> = LinkedHashMap(minMax)
+
     fun add(values: List<LiveValue>, atMs: Long) {
         val speed = values.firstOrNull { it.pid == 0x0D }?.value?.readings?.firstOrNull()?.value
         val lph = Fuel.fromRound(values)?.litersPerHour

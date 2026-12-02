@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,12 +48,17 @@ private val tabs = listOf("Verbindung", "Fahrzeug", "Fehler", "Werte", "Log", "W
 fun AppScreen(vm: DiagViewModel) {
     val state by vm.state.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    // Während einer Aufnahme bleibt der Bildschirm an (sonst schläft das Handy, und die Aufnahme reißt womöglich ab)
+    var dashboard by rememberSaveable { mutableStateOf(false) }
+    // Während einer Aufnahme und im Dashboard bleibt der Bildschirm an (sonst schläft das Handy, die Aufnahme reißt ab)
     val view = androidx.compose.ui.platform.LocalView.current
-    val recordingOn = state.recording != null
-    androidx.compose.runtime.DisposableEffect(recordingOn) {
-        view.keepScreenOn = recordingOn
+    val screenOn = state.recording != null || dashboard
+    androidx.compose.runtime.DisposableEffect(screenOn) {
+        view.keepScreenOn = screenOn
         onDispose { view.keepScreenOn = false }
+    }
+    if (dashboard) {
+        DashboardScreen(state, vm, onClose = { dashboard = false })
+        return
     }
 
     val status = when (state.connection) {
@@ -94,7 +100,7 @@ fun AppScreen(vm: DiagViewModel) {
                 0 -> ConnectionTab(state, vm)
                 1 -> VehicleTab(state, vm)
                 2 -> FaultsTab(state, vm)
-                3 -> LiveTab(state, vm)
+                3 -> LiveTab(state, vm, onDashboard = { dashboard = true })
                 4 -> LogTab(state, vm)
                 // Wartungsbuch hat eigenes ViewModel, unabhängig von Adapter und Bus-Thread
                 5 -> {
