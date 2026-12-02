@@ -26,7 +26,9 @@ fun VehicleTab(state: UiState, vm: DiagViewModel) {
                     InfoRow("Fahrgestellnummer", v.vin)
                 } else {
                     // Kurz in der Zeile, Begründung darunter (langer Text quetschte sonst die Bezeichnung)
-                    InfoRow("Fahrgestellnummer", "nicht geliefert")
+                    // "nicht geliefert" nur, wenn der Wagen schweigt (NO DATA); bei Adapter-/Busfehlern "nicht lesbar"
+                    val notDelivered = v.vinError?.startsWith("vom Fahrzeug nicht geliefert") == true
+                    InfoRow("Fahrgestellnummer", if (notDelivered) "nicht geliefert" else "nicht lesbar")
                     v.vinError?.let { Hint(it) }
                 }
                 InfoRow("Protokoll", v.protocolName)

@@ -40,7 +40,9 @@ class RealSx4ReplayTest {
         // ---- Verbinden: ATZ ATE0 ATL0 ATS0 ATH1 ATSP0
         val adapter = session.open()
         assertEquals("ELM327 v1.5", adapter.version)
-        assertTrue("Adapter hält sich an E0/S0/L0: ${adapter.quirks}", adapter.quirks.isEmpty())
+        // Prüfbar sind hier nur Echo und Leerzeichen (stehen in den RX-Zeilen). Zeilenvorschübe, Leerzeilen und
+        // unlesbare Zeichen entfernt die App vor dem Protokollieren – dafür gibt der Mitschnitt nichts her.
+        assertTrue("Adapter hält sich an E0/S0: ${adapter.quirks}", adapter.quirks.isEmpty())
 
         // ---- Fahrzeug lesen (mit Protokollsuche)
         val v1 = session.readVehicle()

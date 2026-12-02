@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Vertrag 1) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 und 2) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -48,7 +48,7 @@ Legende: ✅ fertig (Vertrag 1) · 🧪 nur gegen Simulation geprüft · 📱 am
 - 2.3.5 ⏳ Fehlerklartexte und Hilfe (eigener Vertrag)
 
 ### 2.4 Live-Werte
-- 2.4.1 ✅ 🧪 📱 🚗 Nur gemeldete PIDs, Auswahl, Durchläufe/s (am SX4: 18 Werte, ≈ 1,7 s je Durchlauf)
+- 2.4.1 ✅ 🧪 📱 🚗 Nur gemeldete PIDs, Auswahl, Durchläufe/s (am SX4: 18 Werte, ≈ 1,8–2 s je Durchlauf, im Mittel ~100 ms je Wert)
 - 2.4.2 ✅ 🧪 🚗 Umrechnung 04, 05, 06–09, 0B, 0C, 0D, 0E, 0F, 10, 11, 14–1B, 1F, 21, 2F, 30, 31, 33, 34, 42, 46
   (am SX4 für 04–07, 0C–11, 15, 1F, 21, 30, 31, 33, 34, 42 aus echten Rohbytes nachgerechnet, die übrigen nur 🧪)
 - 2.4.3 ⏳ Weitere vom SX4 gemeldete PIDs: 03 (Regelkreis), 13, 1C, 2E, 43, 45, 47, 49, 4A, 4C
