@@ -5,7 +5,7 @@ Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M1
 SAE J1979. Funktionsumfang und Ausbaustufen: siehe [SX4-Diagnose-App_Funktionsbaum.md](SX4-Diagnose-App_Funktionsbaum.md).
 Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (KW1281 über KKL-Kabel).
 
-## Stand 0.1.0 (Verträge 1 bis 3)
+## Stand 0.1.0 (Verträge 1 bis 4)
 
 > **Erster echter Lauf am SX4 am 02.12.2026** – Pixel 7 Pro, blauer „OBD II Mini“-Adapter, nur gelesen:
 > Verbinden, Fahrzeug lesen, Adapter-Selbsttest, Fehler lesen, Live-Werte. Der Mitschnitt liegt als
@@ -24,7 +24,7 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Fehler: gespeichert (03), anstehend (07), permanent (0A), P/C/B/U, Einordnung nur aus der Codestruktur (z. B. P03xx = Zündung/Aussetzer), Freeze Frame (Mode 02) | **am SX4: 03/07 gelesen (keine Fehler), 0A nicht unterstützt, Freeze-Frame-Abfrage (keiner gespeichert)**; Codes und Freeze-Frame-Werte nur gegen Simulation |
 | Bereitschaft (PID 01) für Benziner: Motorkontrollleuchte, Anzahl Fehler, je Prüfprogramm vorhanden/fertig; Hinweis, dass die AU mit leuchtender MIL nicht besteht | **am SX4**: Kat und Lambdasonde offen, Sondenheizung wurde während der Sitzung fertig |
 | **Fehler löschen (Mode 04)** nur nach Lesen, mit Rückfrage, Warnung zum AU-Bereitschaftsstatus und Pflicht-Haken „Verstanden“. Technisch abgesichert: ohne einmal verwendbare Bestätigung sendet die App nie `04`, mit ihr genau einmal (kein automatisches Wiederholen nach `STOPPED`, dann „bitte neu lesen“); leere Befehle und Steuerzeichen sind gesperrt (der ELM327 würde sonst den letzten Befehl wiederholen bzw. zwei Befehle ausführen) | fertig, getestet; am Pixel im Demo gelöscht; **am Auto nie gesendet** |
-| Live-Werte: nur was der Wagen meldet und die App umrechnen kann (04, 05, 06–09, 0B–11, 14–1B, 1F, 21, 2F, 30, 31, 33, 34, 42, 46), Auswahl, Durchläufe/s | **am SX4: 18 Werte**, Umrechnung im Abspieltest von Hand nachgerechnet; nicht mit einem Messgerät verglichen. Im Mittel etwa 100 ms je Wert (gemessen 60–180 ms, Protokollsuche bis 240 ms), 18 Werte ≈ 1,8–2 s je Durchlauf |
+| Live-Werte: nur was der Wagen meldet und die App umrechnen kann (03, 04, 05, 06–09, 0B–11, 14–1B, 1F, 21, 2E, 2F, 30, 31, 33, 34, 42, 43, 45, 46, 47, 49, 4A, 4C), Auswahl, Durchläufe/s. Regelkreisstatus (03) als Satz mit Deutung (geregelt – warm / ungeregelt – Kaltstart / Schub oder Volllast / Fehler) | **am SX4: 18 Werte**; die 8 seit Vertrag 4 (03, 2E, 43, 45, 47, 49, 4A, 4C) meldet der SX4, am Auto aber noch nie gelesen – nur gegen Handrechnung und Demo geprüft; Umrechnung im Abspieltest von Hand nachgerechnet; nicht mit einem Messgerät verglichen. Im Mittel etwa 100 ms je Wert (gemessen 60–180 ms, Protokollsuche bis 240 ms), 18 Werte ≈ 1,8–2 s je Durchlauf |
 | Ein Bus-Thread für alle Adapterzugriffe (Live, Knöpfe, Selbsttest überlappen nie); Adapter-Ausfall trennt, „Zündung aus“ nicht | fertig; `BusRulesTest` prüft den Bus-Thread selbst, dass das ViewModel jeden Zugriff darüber leitet, ist nur durch Lesen des Codes belegt (Ausnahme: beim Beenden der App wird der Socket direkt geschlossen) |
 | Protokoll jeder Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt\|demo>.txt` (Zeit ab Verbindungsbeginn, letzte 20, je max. 20 MB), Rohzeilen an/aus, als Datei teilbar; ältere `log_…`-Dateien bleiben sichtbar | **am SX4 gelaufen** (damals noch `log_…`) |
 | Demo-Modus: simulierter SX4 mit PIDs, Prüfprogrammen und fehlender VIN wie beim echten Wagen, Adapter wie der Mini (`OBD_II_MINI`, ~90 ms je Anfrage), erfundene Fehler P0420 (gespeichert, MIL an, Freeze Frame) und P0301 (anstehend); wahlweise schlechter Nachbau | fertig, am Pixel durchgeklickt |
@@ -32,7 +32,9 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Historie: Einträge (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, löschen mit Rückfrage; km-Stand von Hand (der SX4 meldet keinen über OBD); Hauptkopie `files/wartung/wartungsbuch.json`, kaputte Datei sperrt Änderungen statt sie zu überschreiben | fertig, am Pixel gesehen; keine Vorbelegung – frühere Wartungen trägt der Nutzer ein |
 | Sicherung **`SX4-Wartungsbuch.md` in Google Drive** über den Android-Dateidialog (keine Google-Anmeldung in der App): nach jeder Änderung überschrieben, oben lesbar, unten die Daten als JSON-Block; „Aus Drive laden“ / vorhandene Datei wählen stellt den Stand wieder her; nur ein echtes SX4-Wartungsbuch mit Einträgen wird geladen (nie ein leeres, fremdes oder das des T4) | Logik getestet (`MaintenanceExportTest`); am Pixel am 02.12.2026 gespeichert und nach Löschen der lokalen Datei aus Drive wiederhergestellt |
 | Export per Mail: nur Mail-Apps, Empfänger vorbelegt (änderbar), Fälligkeiten und Historie als Text, CSV `SX4-Wartungsbuch_<Datum>.csv` (Semikolon, Dezimalkomma, UTF-8 mit BOM) | Logik getestet; am Pixel nicht gesendet |
-| CSV-Aufzeichnung der Live-Werte, Dashboard, Fehlerklartexte | später, eigene Verträge |
+| **CSV-Aufzeichnung** im Reiter Werte, während Live läuft: eine Zeile je Durchlauf, Spalten „Zeit [s]; Uhrzeit; <Wert> [Einheit] …“ in Leserichtung, fest ab Start (fehlender Wert = leere Zelle), Zustände als Text; Semikolon, Dezimalkomma, UTF-8 mit BOM (deutsches Excel). Dateien `SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt\|demo>.csv` unter `Android/data/de.sx4diag/files/recordings`, letzte 30, je max. 50 MB; Liste mit Teilen und Löschen; Bildschirm bleibt während der Aufnahme an; Anhalten/Trennen/Fehler beenden die Datei | Format und Ablauf getestet (`CsvRecordingTest`, `RecordingTest`, echte Durchläufe im `RealSx4ReplayTest`); am Pixel im Demo aufgenommen und gelöscht; **am SX4 noch nicht aufgenommen**. Alle 26 Werte ≈ 2,5 s je Zeile – für feinere Zeitauflösung weniger Werte wählen |
+| **Verbrauch berechnet** (Karte im Reiter Werte und zwei CSV-Spalten): l/h = Luftmasse (PID 10) / (14,7 × Lambda) × 3600 / 745 g/l – Super E5, Lambda aus der Breitbandsonde (PID 34, sonst 1,0); Lambda ≥ 1,8 = Schubabschaltung (0 l/h); l/100 km ab 5 km/h | gegen Handrechnung getestet (`FuelTest`); eine **Schätzung, etwa ±10 %** (Toleranz Luftmassenmesser, Kraftstoffdichte, Lambda); nicht mit Tankquittungen verglichen |
+| Dashboard (mit Deutung jedes Werts), Fehlerklartexte | später, eigene Verträge (Dashboard = Vertrag 5) |
 
 ### Woher die Wartungsintervalle stammen
 
@@ -142,7 +144,8 @@ Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekan
 | `bt` | `BluetoothAccess`, `BluetoothElmTransport` |
 | `sim` | `SimulatedElm327`, `AdapterProfile` (sauber, OBD II Mini, Nachbau), `SimulatedSx4` (Tests und Demo) |
 | Wurzel | `DiagSession` (Abläufe, ohne Android testbar), `DiagViewModel`, `BusRules`, `MainActivity` |
+| `rec` | `CsvFormat`, `LiveRecorder` (CSV-Zeilen), `Fuel` (Verbrauch), `Recordings`/`CsvRecording` (Dateien) |
 | `wartung` | `MaintenanceItems` (Plan laut Bordbuch), `MaintenancePlan` (Fälligkeiten), `Model`/`PartDate`, `MaintenanceJson`, `MaintenanceStore`, `MaintenanceExport` (CSV, Mail, Drive-Markdown), `WartungViewModel` (lokal + Drive) |
 | `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log, Wartung (`WartungTab`, `WartungSync`) |
 
-`elm`, `obd`, `sim` und `DiagSession` haben keine Android-Abhängigkeit und laufen in reinen JVM-Tests.
+`elm`, `obd`, `sim`, `rec` und `DiagSession` haben keine Android-Abhängigkeit und laufen in reinen JVM-Tests.

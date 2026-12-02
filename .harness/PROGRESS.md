@@ -29,10 +29,13 @@
 - [x] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
 - [x] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
 - [x] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
-- [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
+- [x] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 5: README (Stand Vertraege 1-4, Live-Werte-Zeile mit den 8 neuen PIDs und "am Auto
+  nie gelesen", Zeilen CSV-Aufzeichnung und Verbrauch mit Formel, Genauigkeit und Stand, Paket rec) und Funktionsbaum
+  (2.4.3-2.4.6, Ausbaustufe 2). Beleg: Check Exit 0.
 - 2026-12-02 Vertrag 4, Einheit 4: Reiter Werte - waehrend Live "Aufnahme starten"/"Aufnahme beenden" (rot), Anzeige
   Dauer und Zeilen, Karte "Verbrauch (berechnet)" (l/h, l/100 km ab 5 km/h, Schub-Hinweis, Genauigkeit), Zustandswerte
   (Regelkreis) mit Bezeichnung darueber statt abgeschnitten, Karte "Aufzeichnungen" (auch ohne Verbindung) mit Teilen

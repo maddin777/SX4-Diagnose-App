@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 bis 4) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -51,8 +51,11 @@ Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft ·
 - 2.4.1 ✅ 🧪 📱 🚗 Nur gemeldete PIDs, Auswahl, Durchläufe/s (am SX4: 18 Werte, ≈ 1,8–2 s je Durchlauf, im Mittel ~100 ms je Wert)
 - 2.4.2 ✅ 🧪 🚗 Umrechnung 04, 05, 06–09, 0B, 0C, 0D, 0E, 0F, 10, 11, 14–1B, 1F, 21, 2F, 30, 31, 33, 34, 42, 46
   (am SX4 für 04–07, 0C–11, 15, 1F, 21, 30, 31, 33, 34, 42 aus echten Rohbytes nachgerechnet, die übrigen nur 🧪)
-- 2.4.3 ⏳ Weitere vom SX4 gemeldete PIDs: 03 (Regelkreis), 13, 1C, 2E, 43, 45, 47, 49, 4A, 4C
-- 2.4.4 ⏳ CSV-Aufzeichnung und Dashboard für die Fahrt (eigener Vertrag)
+- 2.4.3 ✅ 🧪 📱 Weitere vom SX4 gemeldete PIDs: 03 Regelkreis (als Satz mit Deutung), 2E Tankentlüftung, 43 absolute Last,
+  45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
+- 2.4.4 ✅ 🧪 📱 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 noch nicht
+- 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
+- 2.4.6 ⏳ Dashboard für die Fahrt mit Deutung jedes Werts (Vertrag 5)
 
 ### 2.5 Protokoll
 - 2.5.1 ✅ 📱 🚗 Jede Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt` (TX/RX, Zeit ab Verbindungsbeginn), teilen, gespeicherte Sitzungen
@@ -74,7 +77,7 @@ Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft ·
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | OBD-II-Grundversion (Verträge 1 und 2) | fertig; am SX4 lesend gelaufen (02.12.2026), Löschen am Auto nie |
-| 2 | CSV-Aufzeichnung, Dashboard | geplant |
+| 2 | CSV-Aufzeichnung (Vertrag 4), Dashboard (Vertrag 5) | CSV fertig, Dashboard geplant |
 | 3 | Wartungsbuch (Suzuki-Intervalle aus dem Bordbuch) | fertig (Vertrag 3) |
 | 4 | Fehlerhilfe mit Klartexten | geplant |
 | 5 | Suzuki-eigene Steuergeräte nur lesend erkunden | Idee |
