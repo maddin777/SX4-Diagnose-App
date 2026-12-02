@@ -115,6 +115,10 @@ class MaintenancePlanTest {
                 " – liegt lange zurück, gilt als erledigt.",
             t,
         )
+        // Auch in Mail und Drive-Datei
+        val today = LocalDate.of(2026, 12, 2)
+        assertTrue(de.sx4diag.wartung.MaintenanceExport.mailText(MaintenanceBook(), today).contains(t))
+        assertTrue(de.sx4diag.wartung.MaintenanceExport.driveMarkdown(MaintenanceBook(), today).contains(t))
         // Sie erscheinen nicht als fällige Punkte
         assertFalse(MaintenancePlan.activeItems(MaintenanceBook()).any { it.item.name == "Handbremse" })
     }

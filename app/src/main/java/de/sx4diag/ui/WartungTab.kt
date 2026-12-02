@@ -410,8 +410,8 @@ private fun IntervalDialog(active: ActiveItem, overridden: Boolean, onSave: (Int
                 if (item.note.isNotBlank()) Text(item.note, style = MaterialTheme.typography.bodySmall)
                 Hint("Gerade gilt: ${activeIntervalText(active)}")
                 item.normal?.let { Hint("${item.source.label} normal: alle ${intervalWords(it)}") }
-                if (active.item.first != null) Hint("Eine eigene Angabe ersetzt auch das Erstintervall.")
-                item.extreme?.let { e ->
+                if (item.first != null || item.extremeFirst != null) Hint("Eine eigene Angabe ersetzt auch das Erstintervall.")
+                item.extreme?.takeIf { it != item.normal || item.extremeFirst != item.first }?.let { e ->
                     Hint("Bei Bedingung ${item.extremeCodes.sortedBy { it.ordinal }.joinToString("") { it.code.toString() }}: alle ${intervalWords(e)}")
                 }
                 OutlinedTextField(

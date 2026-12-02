@@ -148,7 +148,7 @@ object MaintenanceItems {
         MaintenanceItem("getriebeoel_pruefen", "Schaltgetriebeöl", Action.PRUEFEN, Group.CHASSIS, "8-4",
             Interval(45000, 36), extreme = Interval(15000, 12),
             extremeCodes = setOf(Condition.B, Condition.E, Condition.H), doneAlsoBy = setOf("getriebeoel_wechseln"),
-            note = "beim Neuwagen zusätzlich einmal nach 15 000 km (siehe newCarChecks, gilt als erledigt)",
+            note = "beim Neuwagen zusätzlich einmal nach 15 000 km – beim SX4 längst vorbei, gilt als erledigt",
             appliesTo = { it.gearOil == GearOil.ORIGINAL }),
         MaintenanceItem("getriebeoel_wechseln", "Schaltgetriebeöl (Original 75W-80)", Action.WECHSELN, Group.CHASSIS, "8-4",
             Interval(150000, 120), extreme = Interval(75000, 60),
@@ -158,7 +158,7 @@ object MaintenanceItems {
         MaintenanceItem("getriebeoel_wechseln", "Schaltgetriebeöl (nicht original)", Action.WECHSELN, Group.CHASSIS, "8-4",
             Interval(45000, 36), extreme = Interval(30000, 24), extremeFirst = Interval(15000, 12),
             extremeCodes = setOf(Condition.B, Condition.E, Condition.H),
-            note = "beim Neuwagen nach 15 000 km prüfen (siehe newCarChecks, gilt als erledigt)",
+            note = "beim Neuwagen nach 15 000 km prüfen – beim SX4 längst vorbei, gilt als erledigt",
             appliesTo = { it.gearOil == GearOil.ANDERES }),
         // Radlager: nur bei extremen Bedingungen, S. 8-6
         MaintenanceItem("radlager", "Radlager", Action.PRUEFEN, Group.CHASSIS, "8-6",

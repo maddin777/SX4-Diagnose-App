@@ -75,10 +75,13 @@
   statt des Hefts, README ohne Herkunft je Intervall. Behoben: MaintenanceItems.newCarChecks (OneTimeCheck Handbremse und
   Schaltgetriebeoel, pruefen nach 15 000/12, S. 8-4) mit newCarText als erledigter Hinweis in Faellig-Karte, Mail und
   Drive; Rastertest 6-6 wieder woertlich ("Ü-Ü--Ü", "Ü-A--A"), Spalte 15 000 nur maskiert, wenn der Neuwagen-Hinweis
-  existiert, dazu Handbremse "Ü-----" geprueft. Klimafilter: Bedingung C/D aendert das Intervall nicht -> keine
+  existiert; Handbremse als OneTimeCheck (Pruefen, 15 000/12, S. 8-4) geprueft. Klimafilter: Bedingung C/D aendert das Intervall nicht -> keine
   "Bedingung CD" mehr (resolve). Intervall-Dialog: "<Quelle> normal" (HU = Gesetz), Hinweis "eigene Angabe ersetzt auch
   das Erstintervall". Neue Tests: Neuwagen-Hinweis, reines Jahresdatum in due(), Bedingung ohne Aenderung.
   README-Abschnitt "Woher die Wartungsintervalle stammen" (Tabelle je Punkt, Gesetz/eigene Angabe, Abweichungen).
+  Pruefer-Durchgang 2: BESTANDEN (107 Tests). Danach niedrige Befunde behoben: Notiz ohne Code-Namen, Dialog nennt
+  Klimafilter-Bedingung nicht mehr, Erstintervall-Hinweis auch bei extremeFirst, Test: Neuwagen-Hinweis in Mail und Drive.
+  Neuer Hinweis und Dialogtexte nicht mehr am Pixel angesehen (nur Tests und Code).
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
@@ -189,8 +192,10 @@
   war kann abgehakt werden". Daher: einmalige Neuwagen-Pruefungen (Handbremse 5-4, Getriebeoel Ü*1 nach 15 000 km)
   nicht gerechnet, sondern als erledigter Hinweis. Vertragstext ("Lenkung bzw. Getriebeoel erste Pruefung") bleibt
   unveraendert; gemeint war die Handbremse (Lenkung hat laut Heft keine Sonderregel) - so umgesetzt.
-  Bewusst gelassen (niedrig): eigene Angabe ersetzt auch das Erstintervall (nur Kuehlmittel blau betroffen, im Dialog
-  genannt); Kosten "1.252" ohne Komma wird als 1,252 gelesen (Punkt als Dezimaltrenner wie "9.65").
+  Vom Erbauer gelassen (niedrig, nicht vom Nutzer entschieden): eigene Angabe ersetzt auch das Erstintervall (Kuehlmittel
+  blau, HU, Getriebeoel nicht original unter B/E/H; im Intervall-Dialog genannt); Kosten "1.252" ohne Komma wird als
+  1,252 gelesen (Punkt als Dezimaltrenner wie "9.65"); bei gewaehlter Bedingung nennt die Zeile die Seite des
+  Normalintervalls, das kuerzere steht auf S. 8-5/8-6 (README nennt beide).
 - Vertrag 3, Annahmen nach Freigabe ohne Einzelantworten (2026-12-02): Zeilen 6-10 Verriegelungen "- Ue - Ue - Ue" und
   6-11 Klimafilter "- Ue A - Ue A" wie abgelesen; Manschetten (6-3) auch fuer 2WD aufgenommen; verbaut: Iridiumkerzen,
   Kuehlmittel blau (LLC Super), Original-Getriebeoel 75W-80 - als Auswahl in der App umstellbar (Nickel, gruen, nicht
