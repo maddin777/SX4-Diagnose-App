@@ -4,13 +4,11 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 2 im ENTWURF (2026-12-02): Mitschnitt C:\Downloads\log_2026-12-02_12-08-54-710_bt.txt vom ersten echten
-  Lauf am SX4 einarbeiten (Nutzer war am Auto, nur gelesen). Vom Nutzer freigegeben ("Passt, freigeben"), aktiv.
-  Namensmuster SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt bestaetigt.
-  Befund aus dem Mitschnitt: SPP beim ersten Versuch, A6 = CAN 11/500, Adapter "ELM327 v1.5" (AT@1 ok, ATIGN/ATCS nur
-  "OK", ATPPS '?', E0/S0 eingehalten), 0902 und 0A -> NO DATA, keine Fehler, Bereitschaft D=61 bzw. 21 (Kat/Sonde
-  offen), PID 30/31 = 0 (Speicher kuerzlich geloescht), ~70-140 ms je Anfrage, 18 PIDs ~1,7 s.
-- Vertrag 1 (OBD-II-Grundversion) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN.
+- Kein aktiver Vertrag. Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
+  Vertrag 1 (OBD-II-Grundversion) ebenfalls abgeschlossen. Stand: App lief am SX4 lesend, Abspieltest vorhanden.
+- Offen fuer spaeter: Fehler loeschen am Auto nie gesendet; Freeze Frame mit echtem Fehler nie gesehen; Fahrt mit
+  Geschwindigkeit > 0 nicht mitgeschnitten; Bluetooth-Auswege (unsicheres SPP, Kanal 1) ungetestet.
+  Naechste Vertraege laut Notizen: CSV + Dashboard, Wartungsbuch, Fehlerhilfe.
 - Hinweise fuer kuenftige Sitzungen: Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
   aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49). ANDROID_HOME wird im Check gesetzt,
@@ -21,12 +19,6 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 2: Echter Mitschnitt vom SX4
-- [x] 1. Protokolldateien "SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt", alte log_-Dateien weiter gelistet; Zeit ab Verbindungsbeginn | Beleg: TraceFileStoreTest, Checks Exit 0
-- [x] 2. Mitschnitt nach app/src/test/resources/real/, Abspiel-Transport, RealSx4ReplayTest (ganzer Lauf, TX zeilengenau, Werte von Hand gerechnet) | Beleg: RealSx4ReplayTest
-- [x] 3. Simulatorprofil OBD II Mini, Selbsttest erkennt "nur OK", Demo nutzt es; SimulatedSx4 ohne VIN, Meldung "vom Fahrzeug nicht geliefert" | Beleg: AdapterCheckTest, DiagSessionTest, ObdTest
-- [x] 4. Pixel-Kurzdurchlauf (Log-Namen, VIN-Hinweis, Selbsttest Mini), README und Funktionsbaum mit Stand "am SX4 bestaetigt" | Beleg: Screenshots, Checks Exit 0
-- [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
@@ -52,6 +44,15 @@
   (9 Sitzungen). Datei auf dem Handy beginnt bei 0.007 s. Befund am Geraet behoben: langer VIN-Text quetschte die
   Bezeichnung -> Wert "nicht geliefert", Begruendung als Hinweis darunter. Beleg: Check Exit 0 (BUILD SUCCESSFUL), 76 Tests.
   Screenshots im Notizordner (side-session-notes/.../sx4-screens), nicht im Repo; keiner mit der Liste gekoppelter Geraete.
+  (Screenshot 25 zeigt nur die neuen SX4-Diagnose-Dateien oben, die alten log_-Dateien nur in der Zahl "(9)";
+  die Sichtbarkeit alter Dateien belegt TraceFileStoreTest.)
+- 2026-12-02 Vertrag 2, Einheit 5: /harness-abschluss, Pruefer BESTANDEN (Checks auch mit --rerun-tasks, 76 Tests;
+  Erwartungswerte des Abspieltests von Hand nachgerechnet; Mitschnitt identisch mit dem Original). Niedrige Befunde
+  behoben (020b0d3): VIN-Zeile "nicht lesbar" statt "nicht geliefert" bei Adapter-/Busfehlern, Zeitangaben in
+  README/Funktionsbaum aus dem Mitschnitt (Mittel ~100 ms, 60-180 ms, Durchlauf 1,8-2 s), Assertion-Text im
+  Abspieltest ehrlich (L0/Leerzeilen/Muell aus dem Mitschnitt nicht pruefbar), Legende. Bewusst offen:
+  restartClock-Aufruf im ViewModel ohne eigenen Test (Datei am Handy beginnt bei 0.007 s, per adb gesehen).
+  Commits Vertrag 2: de0762d..(Abschluss-Commit).
 - 2026-12-02 Einheit 1: Gradle-Projekt de.sx4diag (AGP 8.7.3, Kotlin 2.0.21, Compose-BOM 2024.10.01, Gradle 8.10.2,
   minSdk 26/targetSdk 35 wie T4), ohne usb-serial/JitPack. Paket `de.sx4diag.core`: Clock/RealClock (eigene Datei),
   TraceLog (rawTrace statt byteTrace), TraceFileStore (Kopfzeile "# SX4 Diagnose Protokoll"). Manifest ohne USB/GPS,
@@ -174,6 +175,13 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 2: Echter Mitschnitt vom SX4 (abgeschlossen 2026-12-02, Pruefer BESTANDEN)
+- 1. Dateinamen SX4-Diagnose_..., alte log_ sichtbar, Zeit ab Verbindung (de0762d)
+- 2. Abspieltest RealSx4ReplayTest mit echtem Mitschnitt (7e4c996)
+- 3. Profil OBD II Mini, "nur OK"-Erkennung, SX4 ohne VIN/0A (11d87fb)
+- 4. Pixel-Durchlauf, README, Funktionsbaum (8a975d4, 9b776a7)
+- 5. Abschluss, Pruefer-Befunde (020b0d3)
+
 ### Vertrag 1: OBD-II-Grundversion (abgeschlossen 2026-12-02, Pruefer BESTANDEN)
 - 1. Gradle-Projekt, Trace-Log, Protokolldateien (52a44df)
 - 2. ELM327-Schicht mit simuliertem Adapter (f2afe54)

@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: aktiv
+status: erledigt
 ziel: Die App ist am echten Mitschnitt vom SX4 (02.12.2026, Mini-Adapter) festgemacht - Protokolldateien tragen SX4 im Namen, ein Abspieltest prueft die App zeilengenau gegen den echten Lauf, Simulator und Meldungen entsprechen dem echten Adapter und Wagen
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit dem am Auto bestaetigten Stand
 scope:
