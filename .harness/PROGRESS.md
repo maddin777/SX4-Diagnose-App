@@ -35,6 +35,10 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 6: Querformat mit dem Build von a940c91 neu aufgenommen: alle 6 Seiten 62_quer_1..6
+  (Statuszeile kurz "1,1 /s", beim laengsten Titel Fahrtzeile mit "..." gekuerzt). Schnelles Schliessen und sofortiges
+  Wiederoeffnen (0,3 s) am Pixel: Dashboard laeuft weiter, Fahrt neu ab 0, 1,2 /s (63_schnell_wieder_auf_a/b).
+  Gueltige Belege jetzt: hoch 60_hoch_1..6, quer 62_quer_1..6; 61_quer_* sind ueberholt.
 - 2026-12-02 Vertrag 5, Einheit 6, Pruefer-Durchgang 2 DURCHGEFALLEN: Quer-Screenshots 1-4 und 6 vor e6bce0d entstanden;
   Wettlauf beim schnellen Schliessen/Oeffnen nur verschoben (finally der alten Schleife setzte live = false fuer die
   neue, Dashboard fror ein, konnte neue Aufnahme beenden). Behoben: Laufnummer liveRun - nur die neueste Schleife setzt
