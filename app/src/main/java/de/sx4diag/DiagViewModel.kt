@@ -97,6 +97,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile
     private var liveSelection: Set<Int> = emptySet()
 
+    /** Spalten der laufenden Aufnahme: werden weiter gelesen, auch wenn das Dashboard die Seite wechselt. */
+    @Volatile
+    private var recordingPids: Set<Int> = emptySet()
+
     private val _sessionFiles = MutableStateFlow<List<File>>(emptyList())
     val sessionFiles: StateFlow<List<File>> = _sessionFiles.asStateFlow()
 
@@ -350,7 +354,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                     val t0 = System.nanoTime()
                     val (values, rows) = bus.run {
                         val sess = session ?: throw IOException("Nicht verbunden")
-                        val v = sess.readLive(selection)
+                        // Auswahl kann sich während der Abfrage ändern (Dashboard-Seite); Aufnahme-Spalten bleiben
+                        val v = sess.readLive(liveSelection + recordingPids)
                         recording?.add(v, System.currentTimeMillis())
                         v to recording?.rows
                     }
@@ -392,7 +397,12 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(recording = RecordingStatus(now, 0)) }
         viewModelScope.launch {
             // Live kann inzwischen beendet sein: dann keine Datei mehr öffnen
-            bus.run { if (recording == null && _state.value.live) recording = CsvRecording(recordFiles, pids, label, now) }
+            bus.run {
+                if (recording == null && _state.value.live) {
+                    recording = CsvRecording(recordFiles, pids, label, now)
+                    recordingPids = pids
+                }
+            }
             refreshRecordings()
         }
     }
@@ -408,6 +418,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Nur im Bus-Thread. */
     private fun endRecording() {
+        recordingPids = emptySet()
         recording?.stop()
         recording = null
     }
@@ -427,6 +438,15 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             recordFiles.flush()
             _recordings.value = recordFiles.sessions().map { RecordingFile(it, it.length()) }
         }
+    }
+
+    /**
+     * Ändert die abgefragten PIDs einer laufenden Live-Abfrage ab dem nächsten Durchlauf (Dashboard-Seite gewechselt).
+     * Läuft keine Abfrage, startet sie damit.
+     */
+    fun changeLiveSelection(pids: Set<Int>) {
+        if (pids.isEmpty()) return
+        if (_state.value.live) liveSelection = pids else startLive(pids)
     }
 
     fun stopLive() {

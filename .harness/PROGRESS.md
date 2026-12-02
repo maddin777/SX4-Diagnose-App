@@ -28,13 +28,20 @@
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 5: Dashboard
 - [x] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
-- [ ] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
+- [x] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
 - [ ] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
 - [ ] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 2: dash/DashPages.kt - 6 Seiten (Motor, Verbrauch, Gemisch und Abgas, Last und
+  Zuendung, Elektrik und Umgebung, AU-Bereitschaft) mit 4-6 Kacheln; TileSource Pid/FuelPerHour/FuelPer100/TripAverage/
+  ReadinessMonitors; forVehicle laesst nicht gemeldete Kacheln und leere Seiten weg; queryPids = Kachel-PIDs + 05/0C/0D
+  (Deutung) + 10/34/0D (Verbrauch) -> 5-8 statt 26 PIDs je Seite; valueOf liefert Wert, Einheit, Deutung (Zustand kurz
+  "geregelt", Satz darunter; Lesefehler mit Grund); Pruefprogramme aus PID 01 vom Verbinden (echter SX4: 4/6, offen Kat
+  und Lambdasonde). DiagViewModel.changeLiveSelection (Seite wechseln ohne Neustart), Aufnahme-Spalten werden weiter
+  gelesen (recordingPids). DashboardTest 5. Beleg: Check Exit 0, 134 Tests.
 - 2026-12-02 Vertrag 5, Einheit 1: dash/Interpretation.kt - Level (GOOD/NEUTRAL/HINT/WARN), Verdict, Context (Drehzahl,
   Geschwindigkeit, Kuehlmittel -> Motor laeuft / warm / Leerlauf), Limits (alle Grenzwerte als Konstanten, Quelle:
   allgemeines OBD-Wissen, fuer den SX4 unverifiziert), Interpretation.of fuer alle 26 SX4-PIDs + fuel(). Grenzen:
