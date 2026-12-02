@@ -47,6 +47,13 @@ private val tabs = listOf("Verbindung", "Fahrzeug", "Fehler", "Werte", "Log", "W
 fun AppScreen(vm: DiagViewModel) {
     val state by vm.state.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Während einer Aufnahme bleibt der Bildschirm an (sonst schläft das Handy, und die Aufnahme reißt womöglich ab)
+    val view = androidx.compose.ui.platform.LocalView.current
+    val recordingOn = state.recording != null
+    androidx.compose.runtime.DisposableEffect(recordingOn) {
+        view.keepScreenOn = recordingOn
+        onDispose { view.keepScreenOn = false }
+    }
 
     val status = when (state.connection) {
         ConnState.DISCONNECTED -> "Nicht verbunden"

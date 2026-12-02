@@ -28,11 +28,19 @@
 - [x] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
 - [x] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
 - [x] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
-- [ ] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
+- [x] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 4: Reiter Werte - waehrend Live "Aufnahme starten"/"Aufnahme beenden" (rot), Anzeige
+  Dauer und Zeilen, Karte "Verbrauch (berechnet)" (l/h, l/100 km ab 5 km/h, Schub-Hinweis, Genauigkeit), Zustandswerte
+  (Regelkreis) mit Bezeichnung darueber statt abgeschnitten, Karte "Aufzeichnungen" (auch ohne Verbindung) mit Teilen
+  (text/csv) und Loeschen mit Rueckfrage, beides gesperrt fuer die laufende Datei. Bildschirm bleibt waehrend der
+  Aufnahme an (AppScreen, keepScreenOn). VM liefert RecordingFile(file, bytes), sonst zeigte die Liste nach dem Ende
+  die alte Groesse (Pixel-Befund). Pixel im Demo-Modus: 26 Werte, 0,4 Durchlaeufe/s, Aufnahme 3 Zeilen nach 10 s,
+  Datei per adb gelesen (BOM, Kopf, Zeilen), Loeschen mit Rueckfrage; Screenshots 44-49. Teilen nicht angetippt
+  (Teilen-Dialog zeigt private Kontakte). Testdateien wieder geloescht. Beleg: Check Exit 0, 120 Tests.
 - 2026-12-02 Vertrag 4, Einheit 3: rec/Recording.kt - Recordings.store (TraceFileStore "SX4-Aufzeichnung_"/".csv",
   ohne Kopfzeile des Protokolls, letzte 30, 50 MB je Datei) und CsvRecording (Datei je Aufnahme, ohne Datenzeile
   verworfen). DiagViewModel: recordFiles in Android/data/de.sx4diag/files/recordings, recording nur im Bus-Thread
@@ -245,6 +253,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- adb ueber WLAN: "svc power stayon usb" greift nicht (kein USB-Strom), das Pixel sperrt sich nach kurzer Zeit;
+  Durchlaeufe kurz halten und vorher dumpsys window (isKeyguardShowing) pruefen.
 - Thread-Pruefung ueber den Namen: im Test (Assertions an) haengt kotlinx-coroutines " @coroutine#N" an den Namen.
   Deshalb SingleThreadBus.onBusThread ueber die Thread-Identitaet.
 - Check aus Git-Bash mit `export MSYS_NO_PATHCONV=1` davor: `cmd //c x.bat` wird dann NICHT zu `/c` -> cmd startet

@@ -64,6 +64,9 @@ data class UiState(
     val fuel: FuelRate? = null,
 )
 
+/** Gespeicherte Aufzeichnung mit Größe (die Größe mit im Wert, damit die Liste nach dem Ende neu zeichnet). */
+data class RecordingFile(val file: File, val bytes: Long)
+
 /** Stand einer laufenden Aufnahme für die Anzeige. */
 data class RecordingStatus(val startedAtMs: Long, val rows: Int)
 
@@ -82,8 +85,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     /** CSV-Aufzeichnungen unter Android/data/de.sx4diag/files/recordings (getrennt von den Protokollen). */
     val recordFiles = Recordings.store(app.getExternalFilesDir("recordings") ?: File(app.filesDir, "recordings"))
 
-    private val _recordings = MutableStateFlow<List<File>>(emptyList())
-    val recordings: StateFlow<List<File>> = _recordings.asStateFlow()
+    private val _recordings = MutableStateFlow<List<RecordingFile>>(emptyList())
+    val recordings: StateFlow<List<RecordingFile>> = _recordings.asStateFlow()
 
     /** Nur im Bus-Thread anfassen: so gerät kein Durchlauf nach dem Ende noch in die Datei. */
     private var recording: CsvRecording? = null
@@ -410,14 +413,14 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             recordFiles.flush()
             if (file.parentFile == recordFiles.dir) file.delete()
-            _recordings.value = recordFiles.sessions()
+            _recordings.value = recordFiles.sessions().map { RecordingFile(it, it.length()) }
         }
     }
 
     private fun refreshRecordings() {
         viewModelScope.launch(Dispatchers.IO) {
             recordFiles.flush()
-            _recordings.value = recordFiles.sessions()
+            _recordings.value = recordFiles.sessions().map { RecordingFile(it, it.length()) }
         }
     }
 
