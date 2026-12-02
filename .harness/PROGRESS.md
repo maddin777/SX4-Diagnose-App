@@ -24,7 +24,7 @@
 ### Vertrag 2: Echter Mitschnitt vom SX4
 - [x] 1. Protokolldateien "SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt", alte log_-Dateien weiter gelistet; Zeit ab Verbindungsbeginn | Beleg: TraceFileStoreTest, Checks Exit 0
 - [x] 2. Mitschnitt nach app/src/test/resources/real/, Abspiel-Transport, RealSx4ReplayTest (ganzer Lauf, TX zeilengenau, Werte von Hand gerechnet) | Beleg: RealSx4ReplayTest
-- [ ] 3. Simulatorprofil OBD II Mini, Selbsttest erkennt "nur OK", Demo nutzt es; SimulatedSx4 ohne VIN, Meldung "vom Fahrzeug nicht geliefert" | Beleg: AdapterCheckTest, DiagSessionTest, ObdTest
+- [x] 3. Simulatorprofil OBD II Mini, Selbsttest erkennt "nur OK", Demo nutzt es; SimulatedSx4 ohne VIN, Meldung "vom Fahrzeug nicht geliefert" | Beleg: AdapterCheckTest, DiagSessionTest, ObdTest
 - [ ] 4. Pixel-Kurzdurchlauf (Log-Namen, VIN-Hinweis, Selbsttest Mini), README und Funktionsbaum mit Stand "am SX4 bestaetigt" | Beleg: Screenshots, Checks Exit 0
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
@@ -39,6 +39,12 @@
   29 PIDs, A6, VIN null, Bereitschaft D=61 -> 21, 03/07 leer, 0A nicht beantwortet, kein Freeze Frame, Live-Werte
   von Hand gerechnet (1287 1/min, 29 C, Lambda 1,0029, 14,6 V; letzter Durchlauf 31 C, 1262,5 1/min).
   Gegenprobe: ATL0 aus der Init-Folge genommen -> Test rot. Beleg: Check Exit 0, 72 Tests.
+- 2026-12-02 Vertrag 2, Einheit 3: AdapterProfile.OBD_II_MINI (v1.5, AT@1 bekannt, ATPPS '?', ATIGN/ATCS nur "OK"
+  ueber neues Feld fakeOk) - Demo-Standard (schlechter Nachbau per Schalter), Demo-Antwortzeit 90 ms wie am Auto.
+  AdapterCheck: Report.fakeOk (Wert-Befehle mit nur "OK"), Hinweis, Urteil dann USABLE. SimulatedSx4 wie der echte:
+  0902 und 0A -> NO DATA (VIN-Dekodierung jetzt gegen TestVehicle getestet). DiagSession: vinError bei NO DATA
+  "vom Fahrzeug nicht geliefert (Mode 09 nicht unterstuetzt)". Tests: Mini-Profil im Selbsttest == echter Adapter
+  (ausser ATRV), simulierter SX4 == echter bei VIN/0A, AdapterCheckTest Mini, ObdTest VIN. Beleg: Check Exit 0, 76 Tests.
 - 2026-12-02 Einheit 1: Gradle-Projekt de.sx4diag (AGP 8.7.3, Kotlin 2.0.21, Compose-BOM 2024.10.01, Gradle 8.10.2,
   minSdk 26/targetSdk 35 wie T4), ohne usb-serial/JitPack. Paket `de.sx4diag.core`: Clock/RealClock (eigene Datei),
   TraceLog (rawTrace statt byteTrace), TraceFileStore (Kopfzeile "# SX4 Diagnose Protokoll"). Manifest ohne USB/GPS,

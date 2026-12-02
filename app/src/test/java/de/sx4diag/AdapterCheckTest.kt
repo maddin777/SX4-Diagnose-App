@@ -38,6 +38,22 @@ class AdapterCheckTest {
         assertTrue(rep.quirks.isEmpty())
         assertEquals(AdapterCheck.PROBES, rep.answers.keys.toList())
         assertFalse(rep.answers.values.any { it == "?" })
+        assertTrue(rep.fakeOk.isEmpty())
+    }
+
+    @Test
+    fun miniAdapterFakesOkForValueCommands() {
+        val rep = rig(AdapterProfile.OBD_II_MINI).check.run()
+        assertEquals(AdapterCheck.Verdict.USABLE, rep.verdict)
+        assertEquals("ELM327 v1.5", rep.version)
+        assertEquals("OBDII to RS232 Interpreter", rep.deviceDescription)
+        assertEquals(listOf("ATPPS"), rep.rejected)
+        assertEquals(listOf("ATIGN", "ATCS"), rep.fakeOk)
+        assertTrue(rep.quirks.toString(), rep.quirks == setOf(de.sx4diag.elm.ElmQuirk.REJECTED_AT))
+        assertTrue(rep.notes.toString(), rep.notes.any { "Nur „OK“" in it && "ATIGN, ATCS" in it })
+        assertTrue(rep.notes.toString(), rep.notes.any { "1.5" in it && "Nachbau" in it })
+        // ATAT1/ATCAF1 dürfen "OK" sagen, das ist kein Vortäuschen
+        assertFalse("ATAT1" in rep.fakeOk || "ATCAF1" in rep.fakeOk)
     }
 
     @Test

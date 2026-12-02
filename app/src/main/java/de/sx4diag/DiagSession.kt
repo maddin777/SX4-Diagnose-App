@@ -5,6 +5,7 @@ import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.AdapterCheck
 import de.sx4diag.elm.ClearDtcConfirmation
 import de.sx4diag.elm.Elm327
+import de.sx4diag.elm.ElmError
 import de.sx4diag.elm.ElmQuirk
 import de.sx4diag.elm.ElmTransport
 import de.sx4diag.elm.ObdProtocols
@@ -91,7 +92,10 @@ class DiagSession(val transport: ElmTransport, clock: Clock, private val log: Tr
             reachable = true,
             protocol = elm.protocolNumber,
             vin = vin.valueOrNull(),
-            vinError = (vin as? ObdAnswer.Fail)?.message,
+            vinError = (vin as? ObdAnswer.Fail)?.let {
+                // Der SX4 beantwortet 0902 gar nicht (Mitschnitt 02.12.2026) – kein Fehler, sondern nicht vorhanden
+                if (it.error == ElmError.NO_DATA) "vom Fahrzeug nicht geliefert (Mode 09 nicht unterstützt)" else it.message
+            },
             supportedPids = supported,
             readiness = readiness.valueOrNull(),
             readinessError = (readiness as? ObdAnswer.Fail)?.message,

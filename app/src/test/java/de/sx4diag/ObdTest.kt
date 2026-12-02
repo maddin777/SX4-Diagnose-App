@@ -284,8 +284,18 @@ class ObdTest {
 
     @Test
     fun vinOverCanMultiFrame() {
-        val r = rig(SimulatedSx4())
+        // Der SX4 selbst liefert keine VIN (Mitschnitt 02.12.2026); die Dekodierung bleibt für andere Steuergeräte belegt
+        val vin = "TSMEYA21S00123456".toByteArray().hex()
+        val r = rig(TestVehicle().on("0100", "7E8" to "41 00 80 00 00 00").on("0902", "7E8" to "49 02 01 $vin"))
         assertEquals("TSMEYA21S00123456", ok(r.obd.vin()))
+    }
+
+    @Test
+    fun vinNotDeliveredIsNoData() {
+        val r = rig(SimulatedSx4())
+        val a = r.obd.vin()
+        assertTrue(a is ObdAnswer.Fail)
+        assertEquals(de.sx4diag.elm.ElmError.NO_DATA, (a as ObdAnswer.Fail).error)
     }
 
     @Test

@@ -44,10 +44,13 @@ fun ConnectionTab(state: UiState, vm: DiagViewModel) {
             }
             if (state.demoMode) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Billigen Nachbau simulieren", Modifier.weight(1f))
+                    Text("Schlechten Nachbau statt OBD II Mini", Modifier.weight(1f))
                     Switch(checked = state.demoClone, onCheckedChange = vm::setDemoClone, enabled = disconnected)
                 }
-                Hint("Kein Auto nötig. Werte und Fehler (P0420, P0301) sind erfunden; PIDs und Bereitschaft wie beim echten SX4.")
+                Hint(
+                    "Kein Auto nötig. Adapter, PIDs, Bereitschafts-Prüfprogramme und fehlende Fahrgestellnummer wie beim " +
+                        "echten SX4 (Mitschnitt 02.12.2026); Werte und Fehler (P0420, P0301) sind erfunden.",
+                )
             } else {
                 BluetoothSection(state, vm, disconnected,
                     onRequestPermission = { permissionLauncher.launch(BluetoothAccess.PERMISSIONS) },

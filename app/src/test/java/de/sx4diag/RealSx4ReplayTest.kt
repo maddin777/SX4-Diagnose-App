@@ -3,6 +3,9 @@ package de.sx4diag
 import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.AdapterCheck
 import de.sx4diag.obd.Readiness
+import de.sx4diag.sim.AdapterProfile
+import de.sx4diag.sim.SimulatedElm327
+import de.sx4diag.sim.SimulatedSx4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -78,6 +81,7 @@ class RealSx4ReplayTest {
         assertEquals(AdapterCheck.Verdict.USABLE, rep.verdict)
         assertEquals("OK", rep.answers["ATIGN"]) // Nachbau: "OK" statt ON/OFF
         assertEquals("OK", rep.answers["ATCS"])
+        assertEquals(listOf("ATIGN", "ATCS"), rep.fakeOk)
         assertTrue(rep.notes.toString(), rep.notes.any { "1.5" in it && "Nachbau" in it })
 
         // ---- Fahrzeug lesen (nach der Init im Selbsttest erneut mit Suche)
@@ -130,5 +134,42 @@ class RealSx4ReplayTest {
 
         // Der ganze Mitschnitt wurde abgespielt, kein Befehl fehlt oder ist zu viel
         assertTrue("abgespielt bis ${replay.position}", replay.finished)
+    }
+
+    /** Das Simulatorprofil für den Demo-Modus antwortet im Selbsttest wie der echte Adapter. */
+    @Test
+    fun miniProfileAnswersLikeRealAdapter() {
+        val real = DiagSession(replay, clock, TraceLog(clock)).run {
+            open(); readVehicle(); readVehicle(); adapterCheck()
+        }
+        val simClock = FakeClock()
+        val sim = DiagSession(SimulatedElm327(AdapterProfile.OBD_II_MINI, SimulatedSx4(), simClock), simClock, TraceLog(simClock))
+        sim.open()
+        val demo = sim.adapterCheck()
+        // Spannung hängt vom Auto ab (echt 14,2 V, Simulation 14,1 V), alles andere vom Adapter
+        assertEquals(real.answers - "ATRV", demo.answers - "ATRV")
+        assertEquals(real.version, demo.version)
+        assertEquals(real.deviceDescription, demo.deviceDescription)
+        assertEquals(real.rejected, demo.rejected)
+        assertEquals(real.fakeOk, demo.fakeOk)
+        assertEquals(real.quirks, demo.quirks)
+        assertEquals(real.verdict, demo.verdict)
+        assertEquals(real.protocol, demo.protocol)
+    }
+
+    /** Auch der simulierte SX4 liefert wie der echte keine Fahrgestellnummer und keine permanenten Fehler. */
+    @Test
+    fun simulatedSx4LikeRealCarForVinAndPermanent() {
+        val simClock = FakeClock()
+        val sim = DiagSession(SimulatedElm327(AdapterProfile.OBD_II_MINI, SimulatedSx4(), simClock), simClock, TraceLog(simClock))
+        sim.open()
+        val v = sim.readVehicle()
+        assertNull(v.vin)
+        assertEquals("vom Fahrzeug nicht geliefert (Mode 09 nicht unterstützt)", v.vinError)
+        assertEquals(sx4Pids, v.supportedPids)
+        assertFalse(sim.readFaults().permanent!!.answered)
+        // und beim echten Lauf dieselbe Meldung
+        session.open()
+        assertEquals(v.vinError, session.readVehicle().vinError)
     }
 }

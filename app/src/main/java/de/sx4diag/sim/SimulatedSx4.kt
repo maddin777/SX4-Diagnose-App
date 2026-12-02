@@ -8,15 +8,15 @@ import de.sx4diag.obd.Pids
  *
  * PID-Liste und Bereitschafts-Monitore wie beim echten Wagen des Nutzers (Car-Scanner-Export vom
  * 02.12.2026): Luftmasse statt Saugrohrdruck, Breitbandsonde vorn an PID 34, Sprungsonde hinten an
- * PID 15, keine Tankentlüftung/AGR in der Bereitschaft. Die Fehler sind erfunden (der echte Wagen
- * hatte keine): P0420 gespeichert mit Motorkontrollleuchte und Freeze Frame, P0301 anstehend.
+ * PID 15, keine Tankentlüftung/AGR in der Bereitschaft. Wie beim echten Lauf (02.12.2026) beantwortet
+ * er weder 0902 (Fahrgestellnummer) noch 0A (permanente Fehler) – beides NO DATA.
+ * Die Fehler sind erfunden (der echte Wagen hatte keine): P0420 gespeichert mit Motorkontrollleuchte
+ * und Freeze Frame, P0301 anstehend.
  */
 class SimulatedSx4 : SimVehicle {
     override val protocol = 6
     override var ignitionOn = true
     override val batteryVolts = 14.1
-
-    val vin = "TSMEYA21S00123456"
 
     /** Mode-01-PIDs wie beim echten Wagen (inkl. Ketten-Bits 20, 40). */
     val supportedPids: Set<Int> = setOf(
@@ -41,7 +41,7 @@ class SimulatedSx4 : SimVehicle {
             0x03 -> dtcs(0x43, storedDtcs)
             0x04 -> clear()
             0x07 -> dtcs(0x47, pendingDtcs)
-            0x0A -> dtcs(0x4A, storedDtcs)
+            0x0A -> null // echter SX4: NO DATA
             0x09 -> if (r.size == 2) mode09(r[1]) else null
             else -> listOf(0x7F, r.firstOrNull() ?: 0, 0x11) // Dienst nicht unterstützt
         }
@@ -138,9 +138,7 @@ class SimulatedSx4 : SimVehicle {
         return listOf(0x44)
     }
 
-    private fun mode09(pid: Int): List<Int>? = when (pid) {
-        0x00 -> listOf(0x49, 0x00) + mask(0, setOf(0x02))
-        0x02 -> listOf(0x49, 0x02, 0x01) + vin.map { it.code }
-        else -> null
-    }
+    /** Wie der echte Wagen (Mitschnitt 02.12.2026): 0902 bleibt ohne Antwort -> NO DATA, keine Fahrgestellnummer. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun mode09(pid: Int): List<Int>? = null
 }

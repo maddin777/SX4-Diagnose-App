@@ -25,6 +25,8 @@ class AdapterCheck(private val elm: Elm327) {
         /** Auszug: was die geprüften Befehle zurückgeliefert haben, "?" = abgelehnt. */
         val answers: Map<String, String>,
         val rejected: List<String>,
+        /** Befehle, die einen Wert liefern sollten, aber nur "OK" zurückgaben (Befehl vorgetäuscht). */
+        val fakeOk: List<String>,
         val quirks: Set<ElmQuirk>,
         val vehicleReachable: Boolean,
         val notes: List<String>,
@@ -37,7 +39,7 @@ class AdapterCheck(private val elm: Elm327) {
             notes += init.message
             return Report(
                 Verdict.UNSUITABLE, elm.version, null, null, null, emptyMap(),
-                elm.rejectedCommands.toList(), elm.quirks, vehicleReachable = false, notes = notes,
+                elm.rejectedCommands.toList(), emptyList(), elm.quirks, vehicleReachable = false, notes = notes,
             )
         }
 
@@ -48,8 +50,10 @@ class AdapterCheck(private val elm: Elm327) {
                 is ElmResponse.Error -> if (r.kind == ElmError.UNKNOWN_COMMAND) "?" else r.kind.text
             }
         }
-        val description = answers["AT@1"]?.takeIf { it != "?" }
-        val voltage = answers["ATRV"]?.takeIf { it != "?" && it.isNotBlank() }
+        // Wert-Befehle, auf die nur "OK" kommt: der Adapter tut so, als könne er sie
+        val fakeOk = VALUE_PROBES.filter { Elm327.norm(answers[it].orEmpty()) == "OK" }
+        val description = answers["AT@1"]?.takeIf { it != "?" && "AT@1" !in fakeOk }
+        val voltage = answers["ATRV"]?.takeIf { it != "?" && it.isNotBlank() && "ATRV" !in fakeOk }
 
         // Fahrzeug ansprechen (Zündung an nötig): zeigt das Protokoll und Eigenheiten in Datenzeilen
         val vehicle = elm.obd("0100")
@@ -68,10 +72,14 @@ class AdapterCheck(private val elm: Elm327) {
         }
         if ("AT@1" in rejected) notes += "AT@1 abgelehnt: ein echter ELM327 kennt AT@1 – typisch für Nachbauten."
         if (rejected.isNotEmpty()) notes += "Abgelehnte Befehle: ${rejected.joinToString(", ")}"
+        if (fakeOk.isNotEmpty()) {
+            notes += "Nur „OK“ statt eines Werts: ${fakeOk.joinToString(", ")} – der Adapter nimmt Befehle an, " +
+                "die er nicht ausführt (typisch für Nachbauten). Für die OBD-Diagnose unerheblich."
+        }
         quirks.filter { it != ElmQuirk.REJECTED_AT }.forEach { notes += "Eigenheit: ${it.text}" }
         val protocol = elm.protocolNumber
 
-        val verdict = if (rejected.isEmpty() && quirks.isEmpty()) Verdict.GOOD else Verdict.USABLE
+        val verdict = if (rejected.isEmpty() && quirks.isEmpty() && fakeOk.isEmpty()) Verdict.GOOD else Verdict.USABLE
 
         // Zustand wiederherstellen, als wäre nichts gewesen
         val again = elm.init()
@@ -85,6 +93,7 @@ class AdapterCheck(private val elm: Elm327) {
             protocol = protocol,
             answers = answers,
             rejected = rejected,
+            fakeOk = fakeOk,
             quirks = quirks,
             vehicleReachable = reachable,
             notes = notes,
@@ -94,5 +103,8 @@ class AdapterCheck(private val elm: Elm327) {
     companion object {
         /** Nur lesende Befehle bzw. Befehle, die den Standardwert setzen. */
         val PROBES = listOf("ATI", "AT@1", "ATDP", "ATDPN", "ATRV", "ATIGN", "ATCS", "ATPPS", "ATAT1", "ATCAF1")
+
+        /** Davon diejenigen, die einen Wert liefern müssen (bei ATAT1/ATCAF1 ist "OK" richtig). */
+        val VALUE_PROBES = listOf("ATI", "AT@1", "ATDP", "ATDPN", "ATRV", "ATIGN", "ATCS", "ATPPS")
     }
 }

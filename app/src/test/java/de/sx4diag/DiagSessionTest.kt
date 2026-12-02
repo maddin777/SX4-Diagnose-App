@@ -28,7 +28,7 @@ class DiagSessionTest {
 
     @Test
     fun demoConnectReadsVehicle() {
-        for (profile in listOf(AdapterProfile.CLEAN, AdapterProfile.CHEAP_CLONE)) {
+        for (profile in listOf(AdapterProfile.CLEAN, AdapterProfile.OBD_II_MINI, AdapterProfile.CHEAP_CLONE)) {
             val r = rig(profile)
             val a = r.session.open()
             assertEquals(profile.version, a.version)
@@ -36,7 +36,9 @@ class DiagSessionTest {
             assertTrue(v.error, v.reachable)
             assertEquals(6, v.protocol)
             assertEquals("ISO 15765-4 CAN (11 Bit, 500 kBit/s)", v.protocolName)
-            assertEquals("TSMEYA21S00123456", v.vin)
+            // wie der echte SX4: keine Fahrgestellnummer über OBD
+            assertNull(v.vin)
+            assertTrue(v.vinError!!, v.vinError.contains("nicht geliefert"))
             // Nur PIDs, die der (simulierte echte) SX4 meldet und die die App umrechnen kann
             assertTrue(v.livePids.containsAll(listOf(0x04, 0x05, 0x0C, 0x10, 0x15, 0x34, 0x42)))
             assertFalse(v.livePids.any { it in listOf(0x0B, 0x14, 0x46) })

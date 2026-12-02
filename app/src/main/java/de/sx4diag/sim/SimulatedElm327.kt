@@ -28,6 +28,8 @@ data class AdapterProfile(
     val deviceDescription: String = "OBDII to RS232 Interpreter",
     /** AT-Befehle (ohne Leerzeichen, groß), die mit '?' abgelehnt werden. */
     val rejected: Set<String> = emptySet(),
+    /** AT-Befehle, die einen Wert liefern sollten, vom Adapter aber nur mit "OK" quittiert werden. */
+    val fakeOk: Set<String> = emptySet(),
     val echoIgnoresE0: Boolean = false,
     val spacesIgnoreS0: Boolean = false,
     val linefeedsIgnoreL0: Boolean = false,
@@ -42,6 +44,19 @@ data class AdapterProfile(
 ) {
     companion object {
         val CLEAN = AdapterProfile(name = "ELM327 (sauber)")
+
+        /**
+         * Der blaue "OBD II Mini" des Nutzers, nach dem Mitschnitt vom 02.12.2026: meldet v1.5, kennt AT@1,
+         * hält sich an E0/L0/S0, lehnt ATPPS ab, quittiert ATIGN und ATCS nur mit "OK".
+         */
+        val OBD_II_MINI = AdapterProfile(
+            name = "OBD II Mini (wie am SX4)",
+            version = "ELM327 v1.5",
+            rejected = setOf("ATPPS"),
+            fakeOk = setOf("ATIGN", "ATCS"),
+            resetDelayMs = 15,
+            searchDelayMs = 70,
+        )
 
         /** Typischer blauer "OBD II Mini"-Nachbau: meldet v2.1, kennt viele Befehle nicht, hält sich nicht an E0/S0. */
         val CHEAP_CLONE = AdapterProfile(
@@ -178,6 +193,7 @@ class SimulatedElm327(
     /** @return Antwortzeilen und Verzögerung in ms */
     private fun at(cmd: String): Pair<List<String>, Long> {
         if (cmd in profile.rejected) return listOf("?") to 0
+        if (cmd in profile.fakeOk) return listOf("OK") to 0
         val ok = listOf("OK") to 0L
         return when {
             cmd == "ATZ" || cmd == "ATWS" || cmd == "ATD" -> {
