@@ -269,7 +269,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     fun readVehicle() = op("Lese Fahrzeugdaten …") { sess ->
         val v = sess.readVehicle()
-        _state.update { it.copy(vehicle = v, error = v.error) }
+        // Neuere Bereitschaft auch in den Fehler-Stand übernehmen, sonst zeigt der Reiter Fahrzeug die ältere
+        _state.update {
+            it.copy(vehicle = v, error = v.error, faults = it.faults?.copy(readiness = v.readiness ?: it.faults.readiness))
+        }
     }
 
     /** Liest nur – Fehlerspeicher, Freeze Frame, Bereitschaft. */

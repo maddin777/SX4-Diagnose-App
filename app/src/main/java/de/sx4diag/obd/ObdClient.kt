@@ -171,7 +171,11 @@ class ObdClient(private val elm: Elm327) {
      */
     fun clearDtcs(confirmation: ClearDtcConfirmation): ObdAnswer<Unit> =
         when (val r = elm.clearDtcs(confirmation)) {
-            is ObdResult.Error -> ObdAnswer.Fail(r.kind.text, r.kind)
+            is ObdResult.Error -> ObdAnswer.Fail(
+                if (r.kind == ElmError.STOPPED) "Unklar, ob gelöscht wurde (Adapter meldete STOPPED) – bitte Fehler neu lesen"
+                else r.kind.text,
+                r.kind,
+            )
             is ObdResult.Ok -> {
                 val pos = r.messages.any { it.ints().firstOrNull() == 0x44 }
                 val neg = r.messages.firstOrNull { it.ints().firstOrNull() == 0x7F }

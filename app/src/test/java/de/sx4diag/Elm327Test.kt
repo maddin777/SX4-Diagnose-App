@@ -341,6 +341,35 @@ class Elm327Test {
     }
 
     @Test
+    fun controlCharactersCannotSmuggleA04() {
+        val r = rig()
+        r.elm.init()
+        for (cmd in listOf("ATI\r04", "ATI\n04", "AT\tI", "01\r00")) {
+            assertThrows(cmd, IllegalArgumentException::class.java) { r.elm.command(cmd) }
+        }
+        assertThrows(IllegalArgumentException::class.java) { r.elm.obd("01\r04") }
+        assertEquals(6, r.sim.received.size) // nichts davon ging raus, nur die Init-Folge
+    }
+
+    @Test
+    fun clearIsNotRepeatedWhenAdapterSaysStopped() {
+        // Adapter steckt noch in einer alten Antwort: das 04 wird mit STOPPED abgebrochen.
+        // Dann darf die App nicht von sich aus ein zweites 04 schicken.
+        val v = sx4ish().on("04", "7E8" to "44")
+        val r = rig(vehicle = v)
+        r.elm.init()
+        ok(r.elm.obd("0105"))
+        r.sim.tailDelays["0100"] = 9_000
+        assertEquals(ElmError.TIMEOUT, err(r.elm.obd("0100")))
+        val res = r.elm.clearDtcs(ClearDtcConfirmation.confirmedByUser(auWarningAcknowledged = true))
+        assertEquals(ElmError.STOPPED, err(res))
+        assertEquals(1, r.log.snapshot().count { it.endsWith("TX 04") })
+        // danach läuft der Adapter normal weiter
+        r.clock.t += 10_000
+        assertEquals("41 05 7B", ok(r.elm.obd("0105")).messages.single().hex)
+    }
+
+    @Test
     fun simulatorRepeatsLastCommandOnBareCr() {
         // Gegenprobe, dass der Simulator die Gefahr überhaupt abbildet
         val r = rig()

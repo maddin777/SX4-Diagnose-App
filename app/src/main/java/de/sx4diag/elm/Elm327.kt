@@ -112,7 +112,9 @@ class Elm327(
     fun clearDtcs(confirmation: ClearDtcConfirmation): ObdResult {
         confirmation.consume()
         log.log("Fehler löschen (Mode 04) nach Bestätigung durch den Nutzer")
-        return obdUnchecked("04", OBD_TIMEOUT_MS)
+        // Kein automatisches Wiederholen bei STOPPED: eine Bestätigung = genau ein gesendetes 04.
+        // Ob gelöscht wurde, zeigt dann erneutes Lesen.
+        return obdUnchecked("04", OBD_TIMEOUT_MS, retryStopped = false)
     }
 
     /** Fragt das aktive Protokoll ab (ATDPN). */
@@ -131,15 +133,17 @@ class Elm327(
         // Ein leerer Befehl (nur CR) lässt den ELM327 den letzten Befehl wiederholen – nach einem
         // bestätigten Mode 04 wäre das ein zweites Löschen ohne Rückfrage
         require(c.isNotEmpty()) { "leerer Befehl wiederholt beim ELM327 den letzten Befehl – nicht erlaubt" }
+        // Steuerzeichen (CR/LF) würden aus einem Befehl zwei machen ("ATI\r04") und die Sperre unten umgehen
+        require(c.all { it.code in 0x21..0x7E }) { "Steuerzeichen im Befehl nicht erlaubt" }
         // "04" = Mode 04 (OBD), "14" = UDS ClearDiagnosticInformation – beides nur mit Bestätigung
         require(!(c.startsWith("04") || c.startsWith("14"))) {
             "Fehler löschen nur über clearDtcs() mit Bestätigung des Nutzers"
         }
     }
 
-    private fun obdUnchecked(req: String, timeoutMs: Int?): ObdResult {
+    private fun obdUnchecked(req: String, timeoutMs: Int?, retryStopped: Boolean = true): ObdResult {
         val t = timeoutMs ?: if (searchPending) SEARCH_TIMEOUT_MS else OBD_TIMEOUT_MS
-        val r = exchange(req, t, retryStopped = true)
+        val r = exchange(req, t, retryStopped)
         if (r is ElmResponse.Error) {
             log.log("$req: ${r.kind.text}")
             return ObdResult.Error(r.kind, r.lines)
@@ -158,10 +162,12 @@ class Elm327(
         transport.write((cmd + "\r").toByteArray(Charsets.US_ASCII))
         val raw = readUntilPrompt(timeoutMs)
         val resp = interpret(cmd, raw)
-        if (resp is ElmResponse.Error && resp.kind == ElmError.STOPPED && retryStopped) {
-            log.log("Adapter meldet STOPPED – $cmd wird wiederholt")
+        if (resp is ElmResponse.Error && resp.kind == ElmError.STOPPED) {
             resyncNeeded = true
-            return exchange(cmd, timeoutMs, retryStopped = false)
+            if (retryStopped) {
+                log.log("Adapter meldet STOPPED – $cmd wird wiederholt")
+                return exchange(cmd, timeoutMs, retryStopped = false)
+            }
         }
         return resp
     }
