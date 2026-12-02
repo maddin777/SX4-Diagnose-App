@@ -4,7 +4,9 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Kein aktiver Vertrag. Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
+- Vertrag 3 (Wartungsbuch) im ENTWURF seit 2026-12-02, wartet auf Freigabe und Antworten des Nutzers
+  (unklare Kaestchen in der Anleitung, Historie, Zuendkerzen/Kuehlmittel, Drive/Mail).
+- Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
   Vertrag 1 (OBD-II-Grundversion) ebenfalls abgeschlossen. Stand: App lief am SX4 lesend, Abspieltest vorhanden.
 - Offen fuer spaeter: Fehler loeschen am Auto nie gesendet; Freeze Frame mit echtem Fehler nie gesehen; Fahrt mit
   Geschwindigkeit > 0 nicht mitgeschnitten; Bluetooth-Auswege (unsicheres SPP, Kanal 1) ungetestet.
@@ -19,6 +21,13 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
+### Vertrag 3: Wartungsbuch (Entwurf)
+- [ ] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus S. 7-2 bis 7-12 (Pruefen/Wechseln, km/Monate, Erstintervall, Seite), Normal- und Extremplan, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
+- [ ] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
+- [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Plan umschalten, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
+- [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
+- [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
+- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.

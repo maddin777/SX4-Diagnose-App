@@ -10,9 +10,9 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: erledigt
-ziel: Die App ist am echten Mitschnitt vom SX4 (02.12.2026, Mini-Adapter) festgemacht - Protokolldateien tragen SX4 im Namen, ein Abspieltest prueft die App zeilengenau gegen den echten Lauf, Simulator und Meldungen entsprechen dem echten Adapter und Wagen
-ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit dem am Auto bestaetigten Stand
+status: entwurf
+ziel: Reiter "Wartung" fuer den SX4 - Wartungsplan nach der Suzuki-Bedienungsanleitung (S. 7-2 bis 7-12, Klasse 1 Benziner, Normal- und Extremplan) mit Faelligkeiten nach km oder Monaten (was zuerst kommt), Wartungshistorie zum Pflegen, Sicherung als Datei in Google Drive und Export per Mail - nach dem Muster der T4-App
+ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
   - app/**
   - README.md
@@ -21,15 +21,15 @@ nie:
   - local.properties
   - "**/build/**"
 fertig_wenn:
-  - Neue Protokolldateien heissen "SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt", aeltere "log_"-Dateien bleiben in der App sichtbar und teilbar; Zeitstempel im Protokoll zaehlen ab Verbindungsbeginn (jetzt rot - Dateien heissen log_..., Zeit ab App-Start, z. B. 3269.902)
-  - RealSx4ReplayTest spielt den Mitschnitt log_2026-12-02_12-08-54-710_bt.txt komplett ab (Verbinden, Fahrzeug lesen, Selbsttest, Fehler lesen, 7 Live-Durchlaeufe): die App sendet Zeile fuer Zeile dieselben Befehle wie am Auto und rechnet die Werte richtig um (z. B. 1287 1/min, 29 C, Lambda 1,003, 14,6 V; Bereitschaft Kat/Sonde offen; keine Fehler; 0A und VIN nicht unterstuetzt) (jetzt rot - Test fehlt)
-  - Simulatorprofil "OBD II Mini" nach dem Mitschnitt (v1.5, AT@1 bekannt, ATIGN/ATCS nur "OK", ATPPS '?'); der Selbsttest meldet Befehle, die nur "OK" statt eines Werts liefern; Demo nutzt standardmaessig dieses Profil
-  - SimulatedSx4 liefert wie der echte Wagen keine Fahrgestellnummer; die App zeigt dann "vom Fahrzeug nicht geliefert" statt "NO DATA"; VIN-Dekodierung bleibt per Test gegen ein Testfahrzeug belegt
-  - Am Pixel gesehen (Screenshots): Log-Reiter mit SX4-Dateinamen, Fahrzeug-Reiter mit VIN-Hinweis, Selbsttest im Demo mit Mini-Profil
-  - README und Funktionsbaum markieren, was am echten SX4 bestaetigt ist (Bluetooth SPP, CAN 11/500, Bereitschaft, Fehler lesen, Live-Werte, Selbsttest) und was weiter offen ist (Loeschen am Auto, Freeze Frame mit echtem Fehler)
+  - Jeder Wartungspunkt der Anleitung fuer Klasse 1 (Motor, Zuendung, Kraftstoffanlage, Abgasregelung, Bremsen, Chassis/Karosserie; ohne 4WD-, CVT-, TCSS- und Diesel-Zeilen) steht im Code mit Pruefen/Wechseln, km- und Monatsintervall, Erstintervall wo die Anleitung eines nennt (Kuehlmittel 160 000 km/96 Mon., dann 80 000/48) und Seitenangabe; Normal- und Extremplan umschaltbar; dazu HU/AU alle 24 Monate (Gesetz) (jetzt rot - es gibt kein Wartungsmodell)
+  - MaintenancePlanTest rechnet Faelligkeiten gegen von Hand gerechnete Beispiele (km oder Monate, was zuerst kommt; erster Wechsel vs. Folgeintervall; Normal- gegen Extremplan; "ueberfaellig/bald/ok/unbekannt") (jetzt rot - Test fehlt)
+  - Historie: Eintraege (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, loeschen mit Rueckfrage; km-Stand von Hand (der SX4 meldet keinen Kilometerstand ueber OBD); lokal als JSON gespeichert; Intervalle in der App aenderbar
+  - Sicherung "SX4-Wartungsbuch.md" in Google Drive ueber den Android-Dateidialog (lesbarer Teil + JSON-Block, "Aus Datei laden" stellt identisch wieder her) und Mail-Export mit CSV (Semikolon, Dezimalkomma, UTF-8 mit BOM), getestet wie in der T4-App
+  - Am Pixel gesehen (Screenshots): Reiter Wartung mit Faelligkeiten, Eintrag anlegen, Plan umschalten, Drive-Datei gespeichert und wieder geladen
+  - README und Funktionsbaum beschreiben das Wartungsbuch und woher jedes Intervall stammt
 checks:
   - set "JAVA_HOME=D:\Tools\jdk-17.0.21+9" && set "ANDROID_HOME=D:\Android\Sdk" && .\gradlew.bat testDebugUnitTest assembleDebug --console=plain
-haltepunkte: keine
+haltepunkte: 1, 3
 ```
 
 `haltepunkte`: `keine` | `jede_einheit` | Einheitsnummern (`2, 4`). Nach einer
@@ -57,8 +57,11 @@ haltepunkte: jede_einheit
 
 ## Notizen
 
-- Vertrag 2 (Entwurf 2026-12-02): Mitschnitt vom ersten echten Lauf am SX4 einarbeiten. Vertrag 1 ist erledigt
-  (Plan im Archiv von PROGRESS.md).
+- Vertrag 3 (Entwurf 2026-12-02): Wartungsbuch. Vertraege 1 und 2 erledigt (Plaene im Archiv von PROGRESS.md).
+  Quelle der Intervalle: Screenshots der Bedienungsanleitung (ManualsLib, S. 7-2 bis 7-12), vom Nutzer am 02.12.2026
+  geschickt. Vorbild-Code: T4-App de.t4diag.wartung (Model, MaintenancePlan, MaintenanceJson, MaintenanceExport,
+  WartungViewModel, ui/WartungTab, ui/WartungSync) - kopieren und anpassen, T4-App nicht aendern.
+- Vertrag 2 (2026-12-02): Mitschnitt vom ersten echten Lauf am SX4 eingearbeitet.
 - Vertrag 1 von mehreren. Spaeter eigene Vertraege: CSV-Aufzeichnung + Dashboard; Wartungsbuch
   (Suzuki-Intervalle aus dem Serviceheft des Nutzers); Fehlerhilfe mit Klartexten; Suzuki-eigene
   Steuergeraete nur lesend erkunden. Komfortfunktionen/Codierung: nicht geplant.
