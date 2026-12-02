@@ -4,13 +4,14 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 3 (Wartungsbuch) am 2026-12-02 vom Nutzer freigegeben ("Passt, freigeben"), aktiv. Haltepunkte nach 1 und 3.
-  Offene Fragen ohne Antwort -> Vorschlaege gelten (siehe Entscheidungen, Vertrag 3).
+- Kein aktiver Vertrag. Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
+  (Durchgang 1 DURCHGEFALLEN, Befunde behoben), 107 Tests. Drive am Pixel gespeichert und wiederhergestellt; Verknuepfung
+  zur Datei SX4-Wartungsbuch.md (googlemail-Drive, Meine Ablage) bleibt als Sicherung. Mail-Versand am Geraet nie ausgefuehrt.
 - Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
   Vertrag 1 (OBD-II-Grundversion) ebenfalls abgeschlossen. Stand: App lief am SX4 lesend, Abspieltest vorhanden.
 - Offen fuer spaeter: Fehler loeschen am Auto nie gesendet; Freeze Frame mit echtem Fehler nie gesehen; Fahrt mit
   Geschwindigkeit > 0 nicht mitgeschnitten; Bluetooth-Auswege (unsicheres SPP, Kanal 1) ungetestet.
-  Naechste Vertraege laut Notizen: CSV + Dashboard, Wartungsbuch, Fehlerhilfe.
+  Naechste Vertraege laut Notizen: CSV + Dashboard, Fehlerhilfe.
 - Hinweise fuer kuenftige Sitzungen: Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
   aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49). ANDROID_HOME wird im Check gesetzt,
@@ -21,13 +22,6 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 3: Wartungsbuch
-- [x] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
-- [x] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
-- [x] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
-- [x] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
-- [x] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
-- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 3, Einheit 1: Paket `de.sx4diag.wartung` - PartDate/EntryKind (aus T4), Model (Entry, MaintenanceBook
@@ -272,6 +266,13 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 3: Wartungsbuch (abgeschlossen 2026-12-02, Pruefer BESTANDEN im 2. Durchgang; Commits 25ec712..)
+- 1. Wartungsmodell nach Bordbuch S. 8-3 bis 8-6, A-H, HU/AU, Faelligkeiten | MaintenancePlanTest
+- 2. Historie und JSON-Speicher | MaintenanceStoreTest
+- 3. Reiter Wartung | Checks, Screenshots
+- 4. Drive-Sicherung und Mail-CSV | MaintenanceExportTest
+- 5. Pixel-Durchlauf Drive, README, Funktionsbaum | Screenshots 39-43, Checks
+- 6. Abschluss, Pruefer-Befunde (Neuwagen-Hinweis, Raster woertlich, Herkunft der Intervalle) | Checks, Pruefer BESTANDEN
 ### Vertrag 2: Echter Mitschnitt vom SX4 (abgeschlossen 2026-12-02, Pruefer BESTANDEN)
 - 1. Dateinamen SX4-Diagnose_..., alte log_ sichtbar, Zeit ab Verbindung (de0762d)
 - 2. Abspieltest RealSx4ReplayTest mit echtem Mitschnitt (7e4c996)
