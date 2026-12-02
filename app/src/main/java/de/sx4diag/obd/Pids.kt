@@ -10,8 +10,14 @@ data class Reading(val label: String, val value: Double, val unit: String, val d
         )
 }
 
-/** Mode-01-PID nach SAE J1979: Name, Anzahl Datenbytes, Umrechnung. */
-class PidDef(val pid: Int, val name: String, val bytes: Int, val decode: (IntArray) -> List<Reading>)
+/** Eine Spalte eines PIDs (für die CSV-Kopfzeile); entspricht dem [Reading.label] und der [Reading.unit]. */
+data class PidColumn(val label: String, val unit: String)
+
+/**
+ * Mode-01-PID nach SAE J1979: Name, Anzahl Datenbytes, alle möglichen Spalten (fest, auch wenn ein Wert mal
+ * fehlt, z. B. Kurzzeit-Korrektur einer Sonde ohne Regelung), Umrechnung.
+ */
+class PidDef(val pid: Int, val name: String, val bytes: Int, val columns: List<PidColumn>, val decode: (IntArray) -> List<Reading>)
 
 /** Ausgelesener PID-Wert (aus Mode 01 oder Mode 02). */
 data class PidValue(val pid: Int, val name: String, val readings: List<Reading>)
@@ -23,19 +29,21 @@ data class PidValue(val pid: Int, val name: String, val readings: List<Reading>)
 object Pids {
 
     private fun one(pid: Int, name: String, unit: String, bytes: Int, decimals: Int = 0, f: (IntArray) -> Double) =
-        PidDef(pid, name, bytes) { d -> listOf(Reading(name, f(d), unit, decimals)) }
+        PidDef(pid, name, bytes, listOf(PidColumn(name, unit))) { d -> listOf(Reading(name, f(d), unit, decimals)) }
 
     private fun trim(a: Int) = (a - 128) * 100.0 / 128.0
 
     private fun o2(pid: Int): PidDef {
         val i = pid - 0x14
         val name = "Lambdasonde Bank ${i / 4 + 1} Sonde ${i % 4 + 1}"
-        return PidDef(pid, name, 2) { d ->
+        return PidDef(pid, name, 2, listOf(PidColumn("$name Spannung", "V"), PidColumn("$name Kurzzeit-Korrektur", "%"))) { d ->
             val volts = Reading("$name Spannung", d[0] / 200.0, "V", 3)
             // B = FF: Sonde wird nicht für die Gemischregelung genutzt (z. B. Sonde hinter dem Katalysator)
             if (d[1] == 0xFF) listOf(volts) else listOf(volts, Reading("$name Kurzzeit-Korrektur", trim(d[1]), "%", 1))
         }
     }
+
+    const val LAMBDA_LABEL = "Lambda Bank 1 Sonde 1"
 
     /** Prozent aus einem Byte (A * 100 / 255). */
     private fun percent(pid: Int, name: String) = one(pid, name, "%", 1, 1) { it[0] * 100.0 / 255.0 }
@@ -54,7 +62,7 @@ object Pids {
     }
 
     val all: Map<Int, PidDef> = listOf(
-        PidDef(0x03, "Regelkreisstatus", 2) { d ->
+        PidDef(0x03, "Regelkreisstatus", 2, listOf(PidColumn("Regelkreisstatus", ""))) { d ->
             listOf(Reading("Regelkreisstatus", d[0].toDouble(), "", 0, fuelSystemText(d[0])))
         },
         one(0x04, "Motorlast (berechnet)", "%", 1, 1) { it[0] * 100.0 / 255.0 },
@@ -79,9 +87,12 @@ object Pids {
         one(0x31, "Strecke seit Fehlerlöschen", "km", 2) { (it[0] * 256 + it[1]).toDouble() },
         one(0x33, "Luftdruck (Umgebung)", "kPa", 1) { it[0].toDouble() },
         // Breitband-Lambdasonde (beim SX4 M16A die Sonde vor dem Katalysator): Lambda und Pumpstrom
-        PidDef(0x34, "Lambdasonde Bank 1 Sonde 1 (Breitband)", 4) { d ->
+        PidDef(
+            0x34, "Lambdasonde Bank 1 Sonde 1 (Breitband)", 4,
+            listOf(PidColumn(LAMBDA_LABEL, ""), PidColumn("Sondenstrom Bank 1 Sonde 1", "mA")),
+        ) { d ->
             listOf(
-                Reading("Lambda Bank 1 Sonde 1", (d[0] * 256 + d[1]) * 2.0 / 65536.0, "", 3),
+                Reading(LAMBDA_LABEL, (d[0] * 256 + d[1]) * 2.0 / 65536.0, "", 3),
                 Reading("Sondenstrom Bank 1 Sonde 1", (d[2] * 256 + d[3]) / 256.0 - 128.0, "mA", 2),
             )
         },

@@ -26,13 +26,19 @@
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 4: CSV-Aufzeichnung
 - [x] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
-- [ ] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
+- [x] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
 - [ ] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
 - [ ] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 2: Paket `rec` - CsvFormat (BOM, Semikolon, Dezimalkomma, Escaping, Uhrzeit mit Zone),
+  LiveRecorder (Kopfzeile aus festen PidDef.columns der gewaehlten PIDs in Leserichtung + Verbrauch l/h und l/100 km,
+  wenn PID 10 dabei; Zeile je Durchlauf, leere Zelle bei fehlendem Wert, Zustaende als Text), Fuel (Super E5:
+  14,7 / 0,745 kg/l; Lambda aus PID 34, sonst 1,0; Lambda >= 1,8 = Schubabschaltung 0 l/h; l/100 km ab 5 km/h).
+  PidDef hat jetzt feste Spalten (PidColumn), Pids.LAMBDA_LABEL. CsvRecordingTest 5 (u. a. jede decode-Ausgabe hat
+  ihre Spalte), FuelTest 4 gegen Handrechnung. Beleg: Check Exit 0, 117 Tests.
 - 2026-12-02 Vertrag 4, Einheit 1: Pids um 03 Regelkreisstatus (Reading.text mit Deutung: geregelt warm / Kaltstart /
   Schub oder Volllast / Fehler / Sondenfehler / kein Status), 2E Tankentlueftung soll, 43 absolute Last (2 Byte),
   45/47 Drosselklappe relativ/B, 49/4A Gaspedal D/E, 4C Drosselklappe soll ergaenzt. ObdTest.weiterePidsVomSx4 gegen
