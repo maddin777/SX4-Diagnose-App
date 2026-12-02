@@ -23,7 +23,7 @@
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 3: Wartungsbuch
 - [x] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
-- [ ] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
+- [x] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
 - [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
 - [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
@@ -40,6 +40,11 @@
   Ausfuehrungen, eigene Intervalle. Gegenprobe: doneAlsoBy beim Klimafilter weg -> Zeile "-ÜA-ÜA" rot.
   Abweichung vom Heft, bewusst: einmalige Neuwagen-Pruefungen nach 15 000 km (Getriebeoel Ü*1, Handbremse) nur als Hinweis.
   Beleg: Check Exit 0, 86 Tests.
+- 2026-12-02 Vertrag 3, Einheit 2: MaintenanceJson (Format "sx4diag-wartungsbuch", aus T4 + bedingungen, zuendkerzen,
+  kuehlmittel, getriebeoel, trommelbremsen, erstzulassung; Unbekanntes ignoriert; readStrict fuer Drive: nur
+  SX4-Buch mit Eintraegen, T4-Datei mit eigener Meldung abgelehnt), MaintenanceStore (Datei, leeres Buch beim ersten
+  Start, kaputte Datei -> Fehler ohne Ueberschreiben, Speichern ueber .tmp + Umbenennen). testImplementation org.json.
+  MaintenanceStoreTest 10. Beleg: Check Exit 0, 96 Tests.
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
