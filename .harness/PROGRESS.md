@@ -17,7 +17,7 @@
   Vertrag 1 (OBD-II-Grundversion) ebenfalls abgeschlossen. Stand: App lief am SX4 lesend, Abspieltest vorhanden.
 - Offen fuer spaeter: Fehler loeschen am Auto nie gesendet; Freeze Frame mit echtem Fehler nie gesehen; Fahrt mit
   Geschwindigkeit > 0 nicht mitgeschnitten; Bluetooth-Auswege (unsicheres SPP, Kanal 1) ungetestet.
-  Naechste Vertraege laut Notizen: CSV + Dashboard, Fehlerhilfe.
+  Naechste Vertraege laut Notizen: Fehlerhilfe; Suzuki-eigene Steuergeraete nur lesend.
 - Hinweise fuer kuenftige Sitzungen: Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
   aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49). ANDROID_HOME wird im Check gesetzt,

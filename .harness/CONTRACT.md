@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: aktiv
+status: erledigt
 ziel: Neuer Bildschirm "Dashboard" fuer die Fahrt - Seiten mit je 4-6 grossen Werten des SX4, zu JEDEM Wert eine Deutung im Klartext (z. B. Regelkreis "warm / Kaltstart", Kuehlmittel "kalt / Betriebstemperatur / heiss", Langzeit-Korrektur "unauffaellig / Falschluft? / zu fett?"), Fahrtwerte (Maximum, Durchschnitt, Durchschnittsverbrauch) und Aufnahme als CSV vom Dashboard aus - nach dem Muster der T4-App
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
