@@ -27,7 +27,7 @@
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 5: Dashboard
-- [ ] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
+- [x] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
 - [ ] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
 - [ ] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
 - [ ] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
@@ -35,6 +35,15 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 1: dash/Interpretation.kt - Level (GOOD/NEUTRAL/HINT/WARN), Verdict, Context (Drehzahl,
+  Geschwindigkeit, Kuehlmittel -> Motor laeuft / warm / Leerlauf), Limits (alle Grenzwerte als Konstanten, Quelle:
+  allgemeines OBD-Wissen, fuer den SX4 unverifiziert), Interpretation.of fuer alle 26 SX4-PIDs + fuel(). Grenzen:
+  Kuehlmittel 60/80/105/112 °C; Langzeit-Korrektur ±5/±10 %, Kurzzeit ±10/±25 % (erst warm); Lambda 0,90/0,97/1,03/1,8;
+  Sonde hinter Kat 0,2 / 0,5-0,9 V; Spannung Motor an 13,2/13,5/14,8/15,0 V, Motor aus 12,0/12,4 V; Ansaugluft 60 °C;
+  Zuendung nach OT; Luftmasse Leerlauf 1,5 g/s; Drehzahl 400 (aus) / 6000; Verbrauch Leerlauf 1,5 l/h, 6/9 l/100 km;
+  Strecke seit Loeschen 100 km; Hoehe aus Luftdruck (Standardatmosphaere). InterpretationTest 9 (jede Grenze beidseitig,
+  alle Werte des simulierten SX4 haben Stufe und Satz). Test fand: Drehzahl 400 = "Fahrbetrieb" statt "Motor aus" ->
+  gleiche Grenze wie Context. Beleg: Check Exit 0, 129 Tests.
 - 2026-12-02 Vertrag 4, Einheit 6 (Abschluss): Pruefer BESTANDEN (120 Tests, Checks mit --rerun-tasks). Niedrige Befunde
   behoben: Wettlauf startRecording/Live-Ende (live=false vor dem Bus-Block im finally), stopRecording gibt die Datei in
   der Liste erst nach dem Schliessen frei, onCleared beendet die Aufnahme noch im Bus-Thread (runBlocking, max. 2 s),
