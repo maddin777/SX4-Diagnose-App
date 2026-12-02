@@ -25,7 +25,7 @@
 - [x] 1. Protokolldateien "SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt", alte log_-Dateien weiter gelistet; Zeit ab Verbindungsbeginn | Beleg: TraceFileStoreTest, Checks Exit 0
 - [x] 2. Mitschnitt nach app/src/test/resources/real/, Abspiel-Transport, RealSx4ReplayTest (ganzer Lauf, TX zeilengenau, Werte von Hand gerechnet) | Beleg: RealSx4ReplayTest
 - [x] 3. Simulatorprofil OBD II Mini, Selbsttest erkennt "nur OK", Demo nutzt es; SimulatedSx4 ohne VIN, Meldung "vom Fahrzeug nicht geliefert" | Beleg: AdapterCheckTest, DiagSessionTest, ObdTest
-- [ ] 4. Pixel-Kurzdurchlauf (Log-Namen, VIN-Hinweis, Selbsttest Mini), README und Funktionsbaum mit Stand "am SX4 bestaetigt" | Beleg: Screenshots, Checks Exit 0
+- [x] 4. Pixel-Kurzdurchlauf (Log-Namen, VIN-Hinweis, Selbsttest Mini), README und Funktionsbaum mit Stand "am SX4 bestaetigt" | Beleg: Screenshots, Checks Exit 0
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
@@ -45,6 +45,13 @@
   0902 und 0A -> NO DATA (VIN-Dekodierung jetzt gegen TestVehicle getestet). DiagSession: vinError bei NO DATA
   "vom Fahrzeug nicht geliefert (Mode 09 nicht unterstuetzt)". Tests: Mini-Profil im Selbsttest == echter Adapter
   (ausser ATRV), simulierter SX4 == echter bei VIN/0A, AdapterCheckTest Mini, ObdTest VIN. Beleg: Check Exit 0, 76 Tests.
+- 2026-12-02 Vertrag 2, Einheit 4: README (Stand am echten SX4 je Funktion, Wissen ueber den Wagen, Abspieltest,
+  neue Dateinamen) und Funktionsbaum (🚗-Markierungen, Protokoll bestaetigt) aktualisiert (8a975d4). Log-Reiter zeigt
+  den Dateinamen. Pixel (Demo, Mini-Profil): Screenshots 22 Demo-Schalter, 23 Fahrzeug "nicht geliefert" + Hinweis,
+  24 Selbsttest (ATIGN/ATCS nur OK, ATPPS ?, v1.5-Hinweis), 25 Log mit SX4-Diagnose_..._demo.txt und alten log_-Dateien
+  (9 Sitzungen). Datei auf dem Handy beginnt bei 0.007 s. Befund am Geraet behoben: langer VIN-Text quetschte die
+  Bezeichnung -> Wert "nicht geliefert", Begruendung als Hinweis darunter. Beleg: Check Exit 0 (BUILD SUCCESSFUL), 76 Tests.
+  Screenshots im Notizordner (side-session-notes/.../sx4-screens), nicht im Repo; keiner mit der Liste gekoppelter Geraete.
 - 2026-12-02 Einheit 1: Gradle-Projekt de.sx4diag (AGP 8.7.3, Kotlin 2.0.21, Compose-BOM 2024.10.01, Gradle 8.10.2,
   minSdk 26/targetSdk 35 wie T4), ohne usb-serial/JitPack. Paket `de.sx4diag.core`: Clock/RealClock (eigene Datei),
   TraceLog (rawTrace statt byteTrace), TraceFileStore (Kopfzeile "# SX4 Diagnose Protokoll"). Manifest ohne USB/GPS,
@@ -141,6 +148,11 @@
 ## Sackgassen
 - Thread-Pruefung ueber den Namen: im Test (Assertions an) haengt kotlinx-coroutines " @coroutine#N" an den Namen.
   Deshalb SingleThreadBus.onBusThread ueber die Thread-Identitaet.
+- Check aus Git-Bash mit `export MSYS_NO_PATHCONV=1` davor: `cmd //c x.bat` wird dann NICHT zu `/c` -> cmd startet
+  interaktiv, endet mit Exit 0, baut nichts (2026-12-02, falsches Gruen). Check nie im selben Aufruf wie
+  MSYS_NO_PATHCONV; immer zusaetzlich "BUILD SUCCESSFUL" im Log pruefen.
+- uiautomator dump am Pixel liefert die (zugeklappte) Benachrichtigungsleiste statt der App, sobald dort private
+  Nachrichten haengen - dann nur Screenshots + Koordinaten, Screenshots mit fremden Inhalten sofort loeschen.
 
 ## Blockiert
 

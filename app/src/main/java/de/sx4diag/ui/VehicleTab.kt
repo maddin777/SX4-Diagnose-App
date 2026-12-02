@@ -22,7 +22,13 @@ fun VehicleTab(state: UiState, vm: DiagViewModel) {
             if (v == null || !v.reachable) {
                 Text(v?.error ?: "Noch nicht gelesen.")
             } else {
-                InfoRow("Fahrgestellnummer", v.vin ?: (v.vinError ?: "–"))
+                if (v.vin != null) {
+                    InfoRow("Fahrgestellnummer", v.vin)
+                } else {
+                    // Kurz in der Zeile, Begründung darunter (langer Text quetschte sonst die Bezeichnung)
+                    InfoRow("Fahrgestellnummer", "nicht geliefert")
+                    v.vinError?.let { Hint(it) }
+                }
                 InfoRow("Protokoll", v.protocolName)
                 InfoRow("Gemeldete Messwerte", "${v.supportedPids.size} PIDs, davon ${v.livePids.size} anzeigbar")
             }
