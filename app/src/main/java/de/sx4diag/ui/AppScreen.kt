@@ -1,0 +1,166 @@
+package de.sx4diag.ui
+
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import de.sx4diag.ConnState
+import de.sx4diag.DiagViewModel
+import java.io.File
+
+private val tabs = listOf("Verbindung", "Fahrzeug", "Fehler", "Werte", "Log")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppScreen(vm: DiagViewModel) {
+    val state by vm.state.collectAsState()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+
+    val status = when (state.connection) {
+        ConnState.DISCONNECTED -> "Nicht verbunden"
+        ConnState.CONNECTING -> "Verbinde …"
+        ConnState.CONNECTED -> listOfNotNull(
+            state.adapter?.version,
+            state.vehicle?.takeIf { it.reachable }?.protocolName ?: "Fahrzeug nicht erreicht",
+        ).joinToString(" · ")
+    } + if (state.demoMode) " · DEMO" else ""
+
+    Scaffold(
+        topBar = {
+            TopAppBar(title = {
+                Column {
+                    Text("SX4 Diagnose")
+                    Text(status, style = MaterialTheme.typography.bodySmall)
+                }
+            })
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
+                tabs.forEachIndexed { i, title ->
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title, maxLines = 1, softWrap = false) })
+                }
+            }
+            if (state.busy != null || state.connection == ConnState.CONNECTING) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.busy?.let { Text(it, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall) }
+            }
+            state.error?.let { ErrorBanner(it, onDismiss = vm::dismissError) }
+            when (tab) {
+                0 -> ConnectionTab(state, vm)
+                1 -> VehicleTab(state, vm)
+                2 -> FaultsTab(state, vm)
+                3 -> LiveTab(state, vm)
+                4 -> LogTab(state, vm)
+            }
+        }
+    }
+}
+
+@Composable
+fun ErrorBanner(message: String, onDismiss: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(message, Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
+            TextButton(onClick = onDismiss) { Text("OK") }
+        }
+    }
+}
+
+/** Scrollbare Spalte mit Standardabständen für die Reiter. */
+@Composable
+fun TabColumn(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        content()
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+fun SectionCard(title: String, container: Color? = null, content: @Composable () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = if (container != null) CardDefaults.cardColors(containerColor = container) else CardDefaults.cardColors(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            content()
+        }
+    }
+}
+
+/** Zeile "Bezeichnung ...... Wert". */
+@Composable
+fun InfoRow(label: String, value: String, valueColor: Color = Color.Unspecified) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Text(label, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            value, Modifier.weight(1.3f), style = MaterialTheme.typography.bodyMedium, color = valueColor,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
+    }
+}
+
+@Composable
+fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+fun shareText(context: Context, subject: String, text: String) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(send, subject))
+}
+
+/** Teilt eine Protokolldatei als Anhang (FileProvider, nur Leserecht für die Ziel-App). */
+fun shareFile(context: Context, subject: String, file: File, mimeType: String = "text/plain") {
+    val uri = FileProvider.getUriForFile(context, context.packageName + ".logs", file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri(file.name, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(send, subject).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+}

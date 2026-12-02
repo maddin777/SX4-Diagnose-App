@@ -37,6 +37,8 @@ data class AdapterProfile(
     val showsPadding: Boolean = false,
     val resetDelayMs: Long = 800,
     val searchDelayMs: Long = 1500,
+    /** Antwortzeit je OBD-Anfrage (echter Adapter über Bluetooth: etwa 30-100 ms); Tests: 0. */
+    val responseDelayMs: Long = 0,
 ) {
     companion object {
         val CLEAN = AdapterProfile(name = "ELM327 (sauber)")
@@ -153,7 +155,8 @@ class SimulatedElm327(
         val sep = if (profile.extraBlankLines) eol + eol else eol
 
         if (echo || profile.echoIgnoresE0) emit(now, rawCmd + eol)
-        val (lines, delay) = if (cmd.startsWith("AT")) at(cmd) else obd(cmd)
+        val (lines, baseDelay) = if (cmd.startsWith("AT")) at(cmd) else obd(cmd)
+        val delay = baseDelay + if (cmd.startsWith("AT")) 0 else profile.responseDelayMs
         if (cmd == "ATZ" && profile.garbageAfterReset) {
             out.add(Out(now + delay, 0x00))
             out.add(Out(now + delay, 0xFC))

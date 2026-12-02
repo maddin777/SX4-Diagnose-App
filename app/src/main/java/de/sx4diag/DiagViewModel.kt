@@ -169,7 +169,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     /** Bluetooth-Adapter oder simulierter Adapter mit simuliertem SX4. Nur im Bus-Thread. */
     private fun openTransport(s: UiState): ElmTransport =
         if (s.demoMode) {
-            SimulatedElm327(if (s.demoClone) AdapterProfile.CHEAP_CLONE else AdapterProfile.CLEAN, SimulatedSx4(), RealClock)
+            val profile = if (s.demoClone) AdapterProfile.CHEAP_CLONE else AdapterProfile.CLEAN
+            SimulatedElm327(profile.copy(responseDelayMs = DEMO_RESPONSE_MS), SimulatedSx4(), RealClock)
         } else {
             val address = s.selectedAddress ?: throw IOException("Kein Adapter ausgewählt")
             bluetooth.connect(address, trace)
@@ -346,5 +347,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     private companion object {
         const val PREF_DEVICE = "device"
         const val LIVE_PAUSE_MS = 50L
+
+        /** Demo soll sich anfühlen wie ein echter Bluetooth-Adapter, nicht schneller. */
+        const val DEMO_RESPONSE_MS = 40L
     }
 }

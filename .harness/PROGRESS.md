@@ -4,8 +4,9 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-4 fertig (Haltepunkt 3 am 2026-12-02 freigegeben). Naechster Schritt: Einheit 5
-  (Oberflaeche mit Reitern; ViewModel/DiagSession stehen schon, UI muss nur noch drauf).
+- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-5 fertig (Haltepunkt 3 am 2026-12-02 freigegeben). Naechster Schritt: Einheit 6
+  (Pixel-Durchlauf im Demo-Modus) - braucht das Pixel per USB (adb devices war am 2026-12-02 leer);
+  am echten SX4 mit dem Mini-Adapter nur lesend und nur, wenn der Nutzer dabei ist.
   Alles bisher nur gegen den simulierten Adapter geprueft, nicht am Auto.
   Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
@@ -24,7 +25,7 @@
 - [x] 2. ELM327-Schicht: Transport-Schnittstelle, Befehl/Antwort bis '>', Init-Folge, Fehlermeldungen, Mehrfachrahmen; simulierter ELM327 (sauber und billiger Nachbau) | Beleg: Elm327Test
 - [x] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
 - [x] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
-- [ ] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
+- [x] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
 - [ ] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
 - [ ] 7. README und Funktionsbaum, Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
@@ -68,6 +69,14 @@
   (Demo-Ablauf sauber/Nachbau, Zuendung aus, Fehler+Freeze Frame, Loeschen setzt Bereitschaft zurueck, Live-Werte
   plausibel, stummer Adapter, ATH1 fehlt, Selbsttest). Gesamt 66. Beleg: Check Exit 0.
   Bluetooth am echten Adapter noch NICHT probiert (nur kompiliert) - Einheit 6.
+- 2026-12-02 Einheit 5: Oberflaeche `ui/` - AppScreen (Reiter Verbindung, Fahrzeug, Fehler, Werte, Log; Status in der
+  Titelleiste, Fortschrittsbalken mit Aktion, Fehlerbanner), ConnectionTab (Demo-Schalter + "Nachbau simulieren",
+  Berechtigung "Geraete in der Naehe" per Launcher, Bluetooth aus -> Einstellungen, gekoppelte Geraete als Auswahl,
+  Verbinden/Trennen, Adapterdaten, Selbsttest mit Ergebniskarte), VehicleTab (VIN, Protokoll, PIDs, Bereitschaftskarte),
+  FaultsTab (Lesen; Loeschen erst nach dem Lesen, Dialog mit AU-Warnung und Pflicht-Haken - nur dann entsteht die
+  ClearDtcConfirmation), LiveTab (nur gemeldete PIDs, Auswahl, Durchlaeufe/s), LogTab (Teilen per FileProvider,
+  gespeicherte Sitzungen, Rohzeilen an/aus). MainActivity: refreshBluetooth in onResume. Demo-Adapter antwortet mit
+  40 ms je OBD-Anfrage (wie Bluetooth). Beleg: Check Exit 0, 66 Tests. Auf dem Geraet noch nicht gesehen (Einheit 6).
 
 ## Entscheidungen
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,
