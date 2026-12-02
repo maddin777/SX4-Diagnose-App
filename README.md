@@ -5,7 +5,7 @@ Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M1
 SAE J1979. Funktionsumfang und Ausbaustufen: siehe [SX4-Diagnose-App_Funktionsbaum.md](SX4-Diagnose-App_Funktionsbaum.md).
 Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (KW1281 über KKL-Kabel).
 
-## Stand 0.1.0 (Verträge 1 bis 4)
+## Stand 0.1.0 (Verträge 1 bis 5)
 
 > **Erster echter Lauf am SX4 am 02.12.2026** – Pixel 7 Pro, blauer „OBD II Mini“-Adapter, nur gelesen:
 > Verbinden, Fahrzeug lesen, Adapter-Selbsttest, Fehler lesen, Live-Werte. Der Mitschnitt liegt als
@@ -34,7 +34,8 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Export per Mail: nur Mail-Apps, Empfänger vorbelegt (änderbar), Fälligkeiten und Historie als Text, CSV `SX4-Wartungsbuch_<Datum>.csv` (Semikolon, Dezimalkomma, UTF-8 mit BOM) | Logik getestet; am Pixel nicht gesendet |
 | **CSV-Aufzeichnung** im Reiter Werte, während Live läuft: eine Zeile je Durchlauf, Spalten „Zeit [s]; Uhrzeit; <Wert> [Einheit] …“ in Leserichtung, fest ab Start (fehlender Wert = leere Zelle), Zustände als Text; Semikolon, Dezimalkomma, UTF-8 mit BOM (deutsches Excel). Dateien `SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt\|demo>.csv` unter `Android/data/de.sx4diag/files/recordings`, letzte 30, je max. 50 MB; Liste mit Teilen und Löschen; Bildschirm bleibt während der Aufnahme an; Anhalten/Trennen/Fehler beenden die Datei. Selten: kommt der Speicher nicht nach oder ist die Datei 50 MB groß, steht dort eine Hinweiszeile „# …“ statt Werten | Format und Ablauf getestet (`CsvRecordingTest`, `RecordingTest`, echte Durchläufe im `RealSx4ReplayTest`); am Pixel im Demo aufgenommen und gelöscht; **am SX4 noch nicht aufgenommen**. Alle 26 Werte ≈ 2,5 s je Zeile – für feinere Zeitauflösung weniger Werte wählen |
 | **Verbrauch berechnet** (Karte im Reiter Werte und zwei CSV-Spalten): l/h = Luftmasse (PID 10) / (14,4 × Lambda) × 3600 / 745 g/l – Super E5 (14,4 kg Luft je kg bei bis 5 % Ethanol), Lambda aus der Breitbandsonde (PID 34, sonst 1,0); Lambda ≥ 1,8 gilt als Schubabschaltung (0 l/h); l/100 km ab 5 km/h | gegen Handrechnung getestet (`FuelTest`); eine **Schätzung, etwa ±10 %** (Toleranz Luftmassenmesser, Kraftstoffdichte, Lambda); nicht mit Tankquittungen verglichen. **Schuberkennung und l/100 km nie mit echten Daten gesehen** – es gibt noch keinen Mitschnitt einer Fahrt |
-| Dashboard (mit Deutung jedes Werts), Fehlerklartexte | später, eigene Verträge (Dashboard = Vertrag 5) |
+| **Dashboard** (Reiter Werte → „Dashboard (Vollbild)“): 6 Seiten zum Wischen – Motor, Verbrauch, Gemisch und Abgas, Last und Zündung, Elektrik und Umgebung, AU-Bereitschaft; je Kachel große Zahl, Einheit, **Deutung im Klartext** mit Farbe (grün gut / grau neutral / gelb Hinweis / rot Warnung) und min/max der Fahrt; Fahrtwerte ab Öffnen (Zeit, Strecke, Ø l/100 km ab 0,5 km); Aufnahme als CSV; Hoch- (2 Spalten) und Querformat (3 Spalten); Bildschirm bleibt an; Schließen beendet Abfrage und Aufnahme | Deutungen und Fahrtwerte gegen Handrechnung getestet (`InterpretationTest`, `TripTest`, `DashboardTest`); am Pixel im Demo (dunkles Design) hoch und quer gesehen; **am SX4 noch nicht**, Fahrtwerte nie mit echter Fahrt |
+| Fehlerklartexte | später, eigener Vertrag |
 
 ### Woher die Wartungsintervalle stammen
 
@@ -75,6 +76,40 @@ Bewusste Abweichungen und Annahmen:
 - Die Zeilen **6-10 Verriegelungen** und **6-11 Klimafilter** waren auf dem Foto versetzt und wurden nach der
   Zeilenreihenfolge zugeordnet; vom Nutzer nicht einzeln bestätigt.
 - Vorbelegt sind Iridiumkerzen, Kühlmittel blau, Original-Getriebeöl und Trommelbremsen; alles in der App umstellbar.
+
+### Dashboard: Seiten, Abfrage und Deutungen
+
+Jede Seite fragt nur ihre eigenen Werte ab, dazu Kühlmittel, Drehzahl und Geschwindigkeit (für die Deutung) und
+Luftmasse und Lambda (Verbrauch und Fahrtschnitt laufen beim Blättern weiter): 7–11 statt 26 Werte, im Demo
+1,1–2,1 Aktualisierungen/s (mit allen Werten 0,4). Werte, die ein Wagen nicht meldet, fallen samt Kachel weg.
+
+**Die Grenzwerte sind allgemeines OBD- und Werkstattwissen für Benzin-Saugmotoren, keine Suzuki-Angaben – für den
+SX4 nicht geprüft.** Die App schreibt das unter jede Seite. Alle Grenzen stehen als Konstanten in `dash/Interpretation.kt` (`Limits`).
+
+| Wert | gut (grün) | Hinweis (gelb) | Warnung (rot) | sonst |
+|---|---|---|---|---|
+| Regelkreis (03) | geregelt – warm | – | Fehler / Sondenfehler: Fehlerspeicher lesen | Kaltstart, Schub/Volllast, kein Status |
+| Kühlmittel | 80–105 °C Betriebstemperatur | 105–112 °C heiß (Stau, Lüfter) | ab 112 °C: anhalten | unter 60 kalt, 60–80 wird warm |
+| Korrektur lang | ±5 % unauffällig | bis ±10 % leicht mager/fett | über +10 % Falschluft? / unter −10 % Einspritzdüse oder Sonde? | (kalt mit Vermerk) |
+| Korrektur kurz (erst warm) | ±10 % | bis ±25 % | darüber | kalt: nicht bewertet |
+| Lambda vor Kat | 0,97–1,03 | – | – | fett unter 0,97, mager darüber, ab 1,8 Schub |
+| Sonde hinter Kat | warm 0,5–0,9 V „Kat arbeitet“ | – | – | unter 0,2 V Schub; sonst Erklärung |
+| Bordspannung, Motor an | 13,5–14,8 V lädt | 13,2–13,5 schwach, 14,8–15,0 kräftig | unter 13,2 lädt nicht, über 15,0 Überspannung | – |
+| Bordspannung, Motor aus | ab 12,4 V voll | 12,0–12,4 halb | unter 12,0 schwach | – |
+| Zündzeitpunkt | – | nach OT (spät: Warmlauf/Klopfen) | – | Erklärung |
+| Ansaugluft | – | über 60 °C | – | kühle Luft = mehr Leistung |
+| Luftmasse (warmer Leerlauf) | ab 1,5 g/s | unter 1,5 g/s (Luftmassenmesser/Falschluft?) | – | Fahrt: Erklärung |
+| Drehzahl | – | über 6000 1/min | – | Motor aus (bis 400), Leerlauf, Kaltstart-Leerlauf, Fahrbetrieb |
+| Verbrauch | Schub; unter 6 l/100 km | Leerlauf über 1,5 l/h; über 9 l/100 km | – | 6–9 normal |
+| km mit Kontrollleuchte | 0 | – | über 0: Fehler lesen | – |
+| km seit Fehlerlöschen | – | unter 100 km (AU-Bereitschaft?) | – | 0 km: frisch gelöscht oder nicht gezählt |
+| Prüfprogramme (PID 01) | alle fertig | offene nennen | MIL an: AU nicht bestanden | – |
+
+Alle übrigen Werte (Last, Gaspedal, Drosselklappen, Tankentlüftung, Laufzeit, Warmläufe, Luftdruck als Höhe,
+Geschwindigkeit) bekommen einen erklärenden Satz ohne Bewertung.
+
+**Was das Dashboard nicht kann**, weil der SX4 es über OBD nicht meldet: Öltemperatur, Öldruck, Tankfüllstand,
+Außentemperatur, Kilometerstand. Den eingelegten Gang zeigt es nicht (Übersetzungen und Reifengröße fehlen).
 
 ### Was über den echten SX4 bekannt ist
 
@@ -144,8 +179,9 @@ Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekan
 | `bt` | `BluetoothAccess`, `BluetoothElmTransport` |
 | `sim` | `SimulatedElm327`, `AdapterProfile` (sauber, OBD II Mini, Nachbau), `SimulatedSx4` (Tests und Demo) |
 | Wurzel | `DiagSession` (Abläufe, ohne Android testbar), `DiagViewModel`, `BusRules`, `MainActivity` |
+| `dash` | `Interpretation` (Deutung, `Limits`), `DashPages` (Seiten, Abfrage je Seite, Kachelwerte), `Trip` (Fahrtwerte) |
 | `rec` | `CsvFormat`, `LiveRecorder` (CSV-Zeilen), `Fuel` (Verbrauch), `Recordings`/`CsvRecording` (Dateien) |
 | `wartung` | `MaintenanceItems` (Plan laut Bordbuch), `MaintenancePlan` (Fälligkeiten), `Model`/`PartDate`, `MaintenanceJson`, `MaintenanceStore`, `MaintenanceExport` (CSV, Mail, Drive-Markdown), `WartungViewModel` (lokal + Drive) |
 | `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log, Wartung (`WartungTab`, `WartungSync`) |
 
-`elm`, `obd`, `sim`, `rec` und `DiagSession` haben keine Android-Abhängigkeit und laufen in reinen JVM-Tests.
+`elm`, `obd`, `sim`, `rec`, `dash` und `DiagSession` haben keine Android-Abhängigkeit und laufen in reinen JVM-Tests.

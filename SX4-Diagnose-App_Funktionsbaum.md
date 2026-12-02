@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Verträge 1 bis 4) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 bis 5) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -55,7 +55,10 @@ Legende: ✅ fertig (Verträge 1 bis 4) · 🧪 nur gegen Simulation geprüft ·
   45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
 - 2.4.4 ✅ 🧪 📱 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 noch nicht
 - 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
-- 2.4.6 ⏳ Dashboard für die Fahrt mit Deutung jedes Werts (Vertrag 5)
+- 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, 6 Seiten, je Seite nur deren Werte, Hoch/Quer, Aufnahme) – am SX4 noch nicht
+- 2.4.7 ✅ 🧪 📱 Deutung jedes Werts mit Stufe und Farbe; Grenzwerte allgemeines OBD-Wissen, für den SX4 unverifiziert (README)
+- 2.4.8 ✅ 🧪 Fahrtwerte (Zeit, Strecke, Ø l/100 km, min/max) – nie mit echter Fahrt
+- 2.4.9 ⏳ Eingelegter Gang (Übersetzungen/Reifengröße fehlen)
 
 ### 2.5 Protokoll
 - 2.5.1 ✅ 📱 🚗 Jede Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt` (TX/RX, Zeit ab Verbindungsbeginn), teilen, gespeicherte Sitzungen
@@ -77,7 +80,7 @@ Legende: ✅ fertig (Verträge 1 bis 4) · 🧪 nur gegen Simulation geprüft ·
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | OBD-II-Grundversion (Verträge 1 und 2) | fertig; am SX4 lesend gelaufen (02.12.2026), Löschen am Auto nie |
-| 2 | CSV-Aufzeichnung (Vertrag 4), Dashboard (Vertrag 5) | CSV fertig, Dashboard geplant |
+| 2 | CSV-Aufzeichnung (Vertrag 4), Dashboard (Vertrag 5) | fertig; am SX4 noch nicht gelaufen |
 | 3 | Wartungsbuch (Suzuki-Intervalle aus dem Bordbuch) | fertig (Vertrag 3) |
 | 4 | Fehlerhilfe mit Klartexten | geplant |
 | 5 | Suzuki-eigene Steuergeräte nur lesend erkunden | Idee |

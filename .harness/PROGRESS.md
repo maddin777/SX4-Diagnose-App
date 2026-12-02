@@ -31,10 +31,13 @@
 - [x] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
 - [x] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
 - [x] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
-- [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
+- [x] 5. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 5: README (Dashboard-Zeile, Abschnitt "Dashboard: Seiten, Abfrage und Deutungen" mit
+  Grenzwert-Tabelle, Quelle "allgemeines OBD-Wissen, fuer den SX4 nicht geprueft", was nicht geht; Paket dash) und
+  Funktionsbaum (2.4.6-2.4.9, Ausbaustufe 2). Beleg: Check Exit 0.
 - 2026-12-02 Vertrag 5, Einheit 4: ui/DashboardScreen.kt - Vollbild (System-Leisten ausgeblendet), Seiten wischen
   (HorizontalPager, je Seite changeLiveSelection), Kacheln mit grosser Zahl, Einheit, Deutung, Farbe der Stufe
   (gruen/neutral/gelb/rot) und min/max der Fahrt; Hochformat 2, Querformat 3 Spalten mit einzeiliger Kopfzeile;
