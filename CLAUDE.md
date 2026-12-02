@@ -12,8 +12,8 @@ wenn du in dem Bereich arbeitest:
 | Thema | Datei |
 |---|---|
 | Fahrzeug | Suzuki SX4 1. Generation, Typ EY, Variante A21S, 1.6 VVT Benziner (M16A, 88 kW), Schaltgetriebe, Frontantrieb, Euro 5, EZ 19.12.2013 |
-| Architektur, Stand, Bauen | `README.md` (entsteht mit Vertrag 1) |
-| Funktionsumfang, Ausbaustufen | `SX4-Diagnose-App_Funktionsbaum.md` (entsteht mit Vertrag 1) |
+| Architektur, Stand, Bauen | `README.md` |
+| Funktionsumfang, Ausbaustufen | `SX4-Diagnose-App_Funktionsbaum.md` |
 | Vorbild | `D:\Documents\Programmierung\T4-Diagnose-App` (KW1281/K-Line). Uebernehmbar: Trace-Log, CSV, Dashboard-Ideen, Wartungsbuch, Simulations-Ansatz. Neu: ELM327 + OBD-II statt KW1281 |
 | Adapter | ELM327-kompatibel ueber Bluetooth Classic (SPP). Vorhanden: blauer "OBD II Mini"-Nachbau, Qualitaet unbekannt; Empfehlung bei Problemen vLinker MC+ |
 | Protokoll / Bus | ELM327-Schicht + OBD-II-Dienste (SAE J1979); alle Adapter-Zugriffe nur ueber einen Bus-Thread im ViewModel |
