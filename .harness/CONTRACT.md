@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: aktiv
+status: erledigt
 ziel: Die App rechnet zusaetzlich die vom SX4 gemeldeten PIDs 03, 2E, 43, 45, 47, 49, 4A, 4C um, und die Live-Werte im Reiter "Werte" lassen sich als CSV-Datei aufzeichnen (eine Zeile je Durchlauf, Spalten wie in der App, deutsches Excel), dazu berechneter Momentanverbrauch aus der Luftmasse; Aufzeichnungen werden im Reiter gelistet, geteilt und geloescht - nach dem Muster der T4-App
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
