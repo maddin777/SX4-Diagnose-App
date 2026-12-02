@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Bluetooth-Berechtigungen für den ELM327-Adapter folgen mit dem Bluetooth-Transport (Einheit 4) -->
+    <!-- ELM327-Adapter über Bluetooth Classic (SPP). Bis Android 11 Install-Berechtigungen, ab 12 BLUETOOTH_CONNECT zur Laufzeit.
+         Keine Gerätesuche (BLUETOOTH_SCAN): der Adapter wird vorher in den Android-Einstellungen gekoppelt. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Demo-Modus läuft auch ohne Bluetooth -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
 
     <application
         android:allowBackup="false"

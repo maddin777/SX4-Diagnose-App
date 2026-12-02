@@ -115,6 +115,15 @@ class ObdTest {
         assertEquals(99.0, value(0x33, "63"), d)
         assertEquals(14.1, value(0x42, "37 14"), d)
         assertEquals(-12.0, value(0x46, "1C"), d)
+        // Zusätzlich für den echten SX4 (Car-Scanner-Liste): 21, 30, 31, 34
+        assertEquals(42.0, value(0x21, "00 2A"), d)
+        assertEquals(12.0, value(0x30, "0C"), d)
+        assertEquals(310.0, value(0x31, "01 36"), d)
+        assertEquals(1.0, value(0x34, "80 00 80 00", 0), d)
+        assertEquals(0.0, value(0x34, "80 00 80 00", 1), d)
+        assertEquals(0.8, value(0x34, "66 66 7F 00", 0), 1e-4)
+        assertEquals(-1.0, value(0x34, "66 66 7F 00", 1), d)
+        assertNull("34 braucht 4 Bytes", Pids.decode(0x34, ints("80 00")))
     }
 
     @Test
@@ -141,8 +150,10 @@ class ObdTest {
         val live = r.obd.readLive(supported)
         val read = live.map { it.first }.toSet()
         assertEquals(Pids.all.keys.filter { it in sx4.supportedPids }.toSet(), read)
-        // Der SX4 hat keine Bank 2 und keine Umgebungstemperatur: werden nicht angefragt
-        for (pid in listOf(0x08, 0x09, 0x18, 0x46)) {
+        // Der SX4 hat keine Bank 2, keinen Saugrohrdruck, keine Sprungsonde vorn (14) und keine
+        // Umgebungstemperatur: werden nicht angefragt
+        assertTrue(0x34 in read && 0x15 in read && 0x10 in read)
+        for (pid in listOf(0x08, 0x09, 0x0B, 0x14, 0x18, 0x46)) {
             assertFalse("%02X".format(pid), pid in read)
             assertFalse("01%02X".format(pid) in r.sim.received)
         }

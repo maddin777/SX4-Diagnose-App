@@ -4,8 +4,12 @@ import de.sx4diag.obd.Pids
 
 /**
  * Simulierter Suzuki SX4 (EY, M16A 1.6 VVT, Euro 5) für Demo-Modus und Tests: ein Motorsteuergerät
- * an 7E8 über CAN 11 Bit 500 kBit/s, warmer Leerlauf, ein gespeicherter Fehler (P0420, Motorkontroll-
- * leuchte an, mit Freeze Frame) und ein anstehender Fehler (P0301). Werte sind plausibel, nicht gemessen.
+ * an 7E8 über CAN 11 Bit 500 kBit/s, warmer Leerlauf.
+ *
+ * PID-Liste und Bereitschafts-Monitore wie beim echten Wagen des Nutzers (Car-Scanner-Export vom
+ * 02.12.2026): Luftmasse statt Saugrohrdruck, Breitbandsonde vorn an PID 34, Sprungsonde hinten an
+ * PID 15, keine Tankentlüftung/AGR in der Bereitschaft. Die Fehler sind erfunden (der echte Wagen
+ * hatte keine): P0420 gespeichert mit Motorkontrollleuchte und Freeze Frame, P0301 anstehend.
  */
 class SimulatedSx4 : SimVehicle {
     override val protocol = 6
@@ -14,18 +18,19 @@ class SimulatedSx4 : SimVehicle {
 
     val vin = "TSMEYA21S00123456"
 
-    /** Mode-01-PIDs, die der simulierte Wagen meldet (bewusst nicht alle, die die App kennt). */
+    /** Mode-01-PIDs wie beim echten Wagen (inkl. Ketten-Bits 20, 40). */
     val supportedPids: Set<Int> = setOf(
-        0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13,
-        0x14, 0x15, 0x1C, 0x1F, 0x20, 0x21, 0x2E, 0x2F, 0x30, 0x31, 0x33, 0x40, 0x42, 0x43, 0x44, 0x45, 0x47, 0x49, 0x4C,
+        0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x15, 0x1C, 0x1F, 0x20,
+        0x21, 0x2E, 0x30, 0x31, 0x33, 0x34, 0x40,
+        0x42, 0x43, 0x45, 0x47, 0x49, 0x4A, 0x4C,
     )
 
-    private val freezeFramePids = setOf(0x02, 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x11)
+    private val freezeFramePids = setOf(0x02, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11)
 
     var storedDtcs = mutableListOf("0420")
     var pendingDtcs = mutableListOf("0301")
     private var freezeFrameDtc: String? = "0420"
-    private var monitorsReset = false
+    private var cleared = false
     private var tick = 0
 
     override fun respond(request: ByteArray): List<SimReply> {
@@ -45,6 +50,8 @@ class SimulatedSx4 : SimVehicle {
 
     private fun mask(base: Int, supported: Set<Int>) = Pids.maskFor(base, supported).toList()
 
+    private fun word(v: Int) = listOf((v shr 8) and 0xFF, v and 0xFF)
+
     private fun mode01(pid: Int): List<Int>? {
         if (pid % 0x20 == 0) {
             if (pid != 0 && pid !in supportedPids) return null
@@ -58,43 +65,44 @@ class SimulatedSx4 : SimVehicle {
     private fun live(pid: Int): List<Int> = when (pid) {
         0x01 -> readiness()
         0x03 -> listOf(0x02, 0x00) // geschlossener Regelkreis
-        0x04 -> listOf(56) // 22 %
+        0x04 -> listOf(54 + tick % 5) // um 22 %
         0x05 -> listOf(88 + 40)
-        0x06 -> listOf(128 + 2 + (tick % 3)) // um +2 %
+        0x06 -> listOf(128 + 1 + (tick % 4)) // um +2 %
         0x07 -> listOf(125) // -2,3 %
-        0x0B -> listOf(33)
-        0x0C -> (780 + (tick % 7) * 5).let { val v = it * 4; listOf(v shr 8, v and 0xFF) }
+        0x0C -> word((760 + (tick * 7) % 50) * 4) // Leerlauf 760-810
         0x0D -> listOf(0)
-        0x0E -> listOf(64 * 2 + 16) // 8° v. OT
+        0x0E -> listOf(64 * 2 + 14 + tick % 4) // 7-9° v. OT
         0x0F -> listOf(25 + 40)
-        0x10 -> listOf(1, 4) // 2,60 g/s
+        0x10 -> word(250 + tick % 20) // 2,5-2,7 g/s
         0x11 -> listOf(36) // 14 %
         0x13 -> listOf(0x03) // Bank 1 Sonde 1 und 2
-        0x14 -> listOf(if (tick % 2 == 0) 30 else 150, 128 + 3) // Sprungsonde pendelt
-        0x15 -> listOf(140, 0xFF) // Sonde hinter Kat, keine Regelung
-        0x1C -> listOf(0x06) // EOBD (Europa)
-        0x1F -> (300 + tick).let { listOf(it shr 8, it and 0xFF) }
-        0x21 -> listOf(0, 42) // km mit Motorkontrollleuchte
+        0x15 -> listOf(140, 0xFF) // Sonde hinter dem Kat: 0,70 V, keine Regelung
+        0x1C -> listOf(0x06) // EOBD
+        0x1F -> word(300 + tick)
+        0x21 -> word(if (cleared) 0 else 42)
         0x2E -> listOf(20)
-        0x2F -> listOf(150) // 59 %
-        0x30 -> listOf(12)
-        0x31 -> listOf(0x01, 0x2C)
+        0x30 -> listOf(if (cleared) 0 else 12)
+        0x31 -> word(if (cleared) 0 else 310)
         0x33 -> listOf(99)
-        0x42 -> (14100).let { listOf(it shr 8, it and 0xFF) }
-        0x43 -> listOf(0, 60)
-        0x44 -> listOf(0x80, 0x00)
+        0x34 -> word(32768 - 300 + (tick * 97) % 600) + word(32768 + (tick * 13) % 40 - 20) // Lambda um 1,00
+        0x42 -> word(14100)
+        0x43 -> word(60)
         0x45 -> listOf(10)
         0x47 -> listOf(36)
         0x49 -> listOf(38)
+        0x4A -> listOf(19)
         0x4C -> listOf(30)
         else -> listOf(0)
     }
 
-    /** PID 01: Benziner; Aussetzer/Kraftstoff/Bauteile, Katalysator, Tankentlüftung, Lambdasonde, Sondenheizung. */
+    /**
+     * PID 01, Benziner: Aussetzer/Kraftstoff/Bauteile, dazu Katalysator, Lambdasonde, Sondenheizung (C = 61).
+     * Vor dem Löschen sind alle Prüfprogramme abgeschlossen, danach stehen sie auf "nicht abgeschlossen".
+     */
     private fun readiness(): List<Int> {
         val a = (if (storedDtcs.isNotEmpty()) 0x80 else 0) or storedDtcs.size
-        val c = 0x65 // Bits 0, 2, 5, 6
-        val d = if (monitorsReset) c else 0x04 // Tankentlüftung noch nicht abgeschlossen
+        val c = 0x61
+        val d = if (cleared) c else 0x00
         return listOf(a, 0x07, c, d)
     }
 
@@ -108,11 +116,11 @@ class SimulatedSx4 : SimVehicle {
             0x05 -> listOf(91 + 40)
             0x06 -> listOf(128 + 6)
             0x07 -> listOf(128 + 4)
-            0x0B -> listOf(62)
-            0x0C -> (2450 * 4).let { listOf(it shr 8, it and 0xFF) }
+            0x0C -> word(2450 * 4)
             0x0D -> listOf(87)
             0x0E -> listOf(64 * 2 + 50)
             0x0F -> listOf(31 + 40)
+            0x10 -> word(1820) // 18,2 g/s
             0x11 -> listOf(60)
             else -> return null
         }
@@ -126,7 +134,7 @@ class SimulatedSx4 : SimVehicle {
         storedDtcs.clear()
         pendingDtcs.clear()
         freezeFrameDtc = null
-        monitorsReset = true
+        cleared = true
         return listOf(0x44)
     }
 

@@ -4,8 +4,8 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-3 fertig. HALTEPUNKT nach Einheit 3: Nutzer muss mit "weiter" freigeben,
-  dann Einheit 4 (Bluetooth SPP, Bus-Thread im ViewModel, Demo-Modus mit SimulatedSx4).
+- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-4 fertig (Haltepunkt 3 am 2026-12-02 freigegeben). Naechster Schritt: Einheit 5
+  (Oberflaeche mit Reitern; ViewModel/DiagSession stehen schon, UI muss nur noch drauf).
   Alles bisher nur gegen den simulierten Adapter geprueft, nicht am Auto.
   Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
@@ -23,7 +23,7 @@
 - [x] 1. Gradle-Projekt de.sx4diag (Versionen wie T4-App, Compose), App-Geruest, Trace-Log und Protokolldateien aus der T4-App uebernommen | Beleg: Checks Exit 0, TraceFileStoreTest
 - [x] 2. ELM327-Schicht: Transport-Schnittstelle, Befehl/Antwort bis '>', Init-Folge, Fehlermeldungen, Mehrfachrahmen; simulierter ELM327 (sauber und billiger Nachbau) | Beleg: Elm327Test
 - [x] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
-- [ ] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
+- [x] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
 - [ ] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
 - [ ] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
 - [ ] 7. README und Funktionsbaum, Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
@@ -55,6 +55,19 @@
   Nach Gegenpruefung: leerer Befehl verboten (ELM327 wiederholt bei nur CR den letzten Befehl -> haette ein
   zweites 04 ohne Rueckfrage senden koennen), Simulator bildet das nach; 0160-Kette getestet; Hinweis "v1.5 = Nachbau".
   Tests: Elm327Test 21, ObdTest 17, AdapterCheckTest 6, TraceFileStoreTest 9 = 53. Beleg: Check Exit 0.
+- 2026-12-02 Einheit 4: `bt/BluetoothElmTransport.kt` - BluetoothAccess (BLUETOOTH_CONNECT ab Android 12, gekoppelte
+  Geraete, OBD-Namen zuerst; Verbinden: SPP sicher -> SPP unsicher -> RFCOMM Kanal 1 per Reflection, jeder Versuch im
+  Log), BluetoothElmTransport (Lese-Thread -> Warteschlange, Verbindungsabriss -> IOException). Manifest: BLUETOOTH/
+  BLUETOOTH_ADMIN bis API 30, BLUETOOTH_CONNECT, Bluetooth nicht Pflicht (Demo). `core/SingleThreadBus` (ein Thread
+  "elm-bus" + Mutex). `BusRules` (Adapter-Fehler TIMEOUT/LV RESET/ACT ALERT/BUFFER FULL trennen, Fahrzeug-Fehler nicht;
+  Folgefehler ignorieren; Aktionen nur bei freiem Bus). `DiagSession` (open, readVehicle - Zuendung aus ist kein Abbruch,
+  readFaults, clearFaults mit Bestaetigung, readLive, adapterCheck; Adapter-Ausfall -> AdapterLostException).
+  `DiagViewModel` (alle Adapterzugriffe ueber bus.run, Demo = SimulatedElm327 sauber/Nachbau + SimulatedSx4 mit RealClock,
+  gewaehltes Geraet in SharedPreferences, Live-Schleife). SimulatedSx4 nach Car-Scanner-Liste; Pids + 21, 30, 31, 34.
+  Tests: BusRulesTest 5 (inkl. 40 gleichzeitige Aufrufer -> ein Thread, nie zwei gleichzeitig), DiagSessionTest 8
+  (Demo-Ablauf sauber/Nachbau, Zuendung aus, Fehler+Freeze Frame, Loeschen setzt Bereitschaft zurueck, Live-Werte
+  plausibel, stummer Adapter, ATH1 fehlt, Selbsttest). Gesamt 66. Beleg: Check Exit 0.
+  Bluetooth am echten Adapter noch NICHT probiert (nur kompiliert) - Einheit 6.
 
 ## Entscheidungen
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,
@@ -77,6 +90,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- Thread-Pruefung ueber den Namen: im Test (Assertions an) haengt kotlinx-coroutines " @coroutine#N" an den Namen.
+  Deshalb SingleThreadBus.onBusThread ueber die Thread-Identitaet.
 
 ## Blockiert
 

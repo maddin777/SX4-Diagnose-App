@@ -49,8 +49,19 @@ object Pids {
         one(0x11, "Drosselklappe", "%", 1, 1) { it[0] * 100.0 / 255.0 },
         o2(0x14), o2(0x15), o2(0x16), o2(0x17), o2(0x18), o2(0x19), o2(0x1A), o2(0x1B),
         one(0x1F, "Laufzeit seit Motorstart", "s", 2) { (it[0] * 256 + it[1]).toDouble() },
+        one(0x21, "Strecke mit Motorkontrollleuchte", "km", 2) { (it[0] * 256 + it[1]).toDouble() },
         one(0x2F, "Tankfüllstand", "%", 1, 1) { it[0] * 100.0 / 255.0 },
+        // 30/31: zeigen nach einem Fehlerlöschen, wie weit die Prüfprogramme (AU-Bereitschaft) wieder sind
+        one(0x30, "Warmlaufzyklen seit Fehlerlöschen", "", 1) { it[0].toDouble() },
+        one(0x31, "Strecke seit Fehlerlöschen", "km", 2) { (it[0] * 256 + it[1]).toDouble() },
         one(0x33, "Luftdruck (Umgebung)", "kPa", 1) { it[0].toDouble() },
+        // Breitband-Lambdasonde (beim SX4 M16A die Sonde vor dem Katalysator): Lambda und Pumpstrom
+        PidDef(0x34, "Lambdasonde Bank 1 Sonde 1 (Breitband)", 4) { d ->
+            listOf(
+                Reading("Lambda Bank 1 Sonde 1", (d[0] * 256 + d[1]) * 2.0 / 65536.0, "", 3),
+                Reading("Sondenstrom Bank 1 Sonde 1", (d[2] * 256 + d[3]) / 256.0 - 128.0, "mA", 2),
+            )
+        },
         one(0x42, "Steuergerätespannung", "V", 2, 2) { (it[0] * 256 + it[1]) / 1000.0 },
         one(0x46, "Umgebungstemperatur", "°C", 1) { it[0] - 40.0 },
     ).associateBy { it.pid }

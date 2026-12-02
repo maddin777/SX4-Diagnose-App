@@ -1,0 +1,350 @@
+package de.sx4diag
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import de.sx4diag.bt.BluetoothAccess
+import de.sx4diag.bt.PairedDevice
+import de.sx4diag.core.RealClock
+import de.sx4diag.core.SingleThreadBus
+import de.sx4diag.core.TraceFileStore
+import de.sx4diag.core.TraceLog
+import de.sx4diag.elm.AdapterCheck
+import de.sx4diag.elm.ClearDtcConfirmation
+import de.sx4diag.elm.ElmTransport
+import de.sx4diag.sim.AdapterProfile
+import de.sx4diag.sim.SimulatedElm327
+import de.sx4diag.sim.SimulatedSx4
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
+data class UiState(
+    val demoMode: Boolean = false,
+    /** Demo mit schlechtem Nachbau statt sauberem ELM327 (zeigt den Selbsttest mit Eigenheiten). */
+    val demoClone: Boolean = false,
+    val btAvailable: Boolean = true,
+    val btEnabled: Boolean = true,
+    val btPermission: Boolean = true,
+    val devices: List<PairedDevice> = emptyList(),
+    val selectedAddress: String? = null,
+    val connection: ConnState = ConnState.DISCONNECTED,
+    val busy: String? = null,
+    val error: String? = null,
+    val adapter: AdapterInfo? = null,
+    val vehicle: VehicleInfo? = null,
+    val faults: FaultInfo? = null,
+    /** Ergebnis des letzten Löschversuchs für die Anzeige. */
+    val clearMessage: String? = null,
+    val live: Boolean = false,
+    val liveValues: List<LiveValue> = emptyList(),
+    val liveRateHz: Double = 0.0,
+    val adapterReport: AdapterCheck.Report? = null,
+    val rawTrace: Boolean = true,
+)
+
+/**
+ * Steuert die Diagnose. Jeder Zugriff auf den Adapter läuft über [SingleThreadBus] ("elm-bus"):
+ * ein Thread, ein Mutex – Live-Werte, Einzelaktionen und Selbsttest überlappen sich nie.
+ * [session] wird nur im Bus-Thread angefasst.
+ */
+class DiagViewModel(app: Application) : AndroidViewModel(app) {
+
+    val trace = TraceLog()
+
+    /** Protokolldateien unter Android/data/de.sx4diag/files/logs (per USB vom PC erreichbar). */
+    val traceFiles = TraceFileStore(app.getExternalFilesDir("logs") ?: File(app.filesDir, "logs"))
+
+    private val _sessionFiles = MutableStateFlow<List<File>>(emptyList())
+    val sessionFiles: StateFlow<List<File>> = _sessionFiles.asStateFlow()
+
+    private val bluetooth = BluetoothAccess(app)
+    private val prefs = app.getSharedPreferences("sx4diag", Context.MODE_PRIVATE)
+    private val bus = SingleThreadBus("elm-bus")
+
+    /** Nur im Bus-Thread benutzen. */
+    private var session: DiagSession? = null
+    private var liveJob: Job? = null
+
+    private val _state = MutableStateFlow(UiState(selectedAddress = prefs.getString(PREF_DEVICE, null)))
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    private val _traceLines = MutableStateFlow<List<String>>(emptyList())
+    val traceLines: StateFlow<List<String>> = _traceLines.asStateFlow()
+
+    init {
+        trace.sink = traceFiles::append
+        refreshSessions()
+        refreshBluetooth()
+        viewModelScope.launch {
+            var seen = -1L
+            while (isActive) {
+                val v = trace.version.value
+                if (v != seen) {
+                    seen = v
+                    _traceLines.value = trace.snapshot().takeLast(600)
+                }
+                delay(300)
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Einstellungen
+
+    /** Bluetooth-Zustand und gekoppelte Geräte neu einlesen (nach Erteilen der Berechtigung, beim Fortsetzen). */
+    fun refreshBluetooth() {
+        val permission = bluetooth.hasPermission()
+        val devices = if (permission && bluetooth.enabled) {
+            try {
+                bluetooth.pairedDevices()
+            } catch (_: SecurityException) {
+                emptyList()
+            }
+        } else emptyList()
+        _state.update { s ->
+            val selected = s.selectedAddress?.takeIf { a -> devices.isEmpty() || devices.any { it.address == a } }
+                ?: devices.firstOrNull { it.looksLikeObd }?.address
+            s.copy(
+                btAvailable = bluetooth.available, btEnabled = bluetooth.enabled, btPermission = permission,
+                devices = devices, selectedAddress = selected,
+            )
+        }
+    }
+
+    fun selectDevice(address: String) {
+        if (_state.value.connection != ConnState.DISCONNECTED) return
+        prefs.edit().putString(PREF_DEVICE, address).apply()
+        _state.update { it.copy(selectedAddress = address) }
+    }
+
+    fun setDemoMode(on: Boolean) {
+        if (_state.value.connection == ConnState.DISCONNECTED) _state.update { it.copy(demoMode = on) }
+    }
+
+    fun setDemoClone(on: Boolean) {
+        if (_state.value.connection == ConnState.DISCONNECTED) _state.update { it.copy(demoClone = on) }
+    }
+
+    fun setRawTrace(on: Boolean) {
+        trace.rawTrace = on
+        _state.update { it.copy(rawTrace = on) }
+    }
+
+    fun dismissError() = _state.update { it.copy(error = null) }
+
+    fun dismissClearMessage() = _state.update { it.copy(clearMessage = null) }
+
+    fun clearTrace() = trace.clear()
+
+    fun refreshSessions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            traceFiles.flush()
+            _sessionFiles.value = traceFiles.sessions()
+        }
+    }
+
+    /** Datei der laufenden Sitzung, sonst die zuletzt gespeicherte; vorher alles auf die Platte schreiben. */
+    suspend fun currentSessionFile(): File? = withContext(Dispatchers.IO) {
+        traceFiles.flush()
+        traceFiles.currentFile ?: traceFiles.sessions().firstOrNull()
+    }
+
+    suspend fun flushTrace() = withContext(Dispatchers.IO) { traceFiles.flush() }
+
+    // ---------------------------------------------------------------- Verbindung
+
+    /** Bluetooth-Adapter oder simulierter Adapter mit simuliertem SX4. Nur im Bus-Thread. */
+    private fun openTransport(s: UiState): ElmTransport =
+        if (s.demoMode) {
+            SimulatedElm327(if (s.demoClone) AdapterProfile.CHEAP_CLONE else AdapterProfile.CLEAN, SimulatedSx4(), RealClock)
+        } else {
+            val address = s.selectedAddress ?: throw IOException("Kein Adapter ausgewählt")
+            bluetooth.connect(address, trace)
+        }
+
+    fun connect() {
+        val s = _state.value
+        if (s.connection != ConnState.DISCONNECTED) return
+        if (!s.demoMode && !s.btPermission) {
+            _state.update { it.copy(error = "Bluetooth-Berechtigung fehlt – bitte erlauben") }
+            return
+        }
+        _state.update {
+            it.copy(
+                connection = ConnState.CONNECTING, error = null, adapter = null, vehicle = null, faults = null,
+                clearMessage = null, liveValues = emptyList(), adapterReport = null, busy = "Verbinde …",
+            )
+        }
+        traceFiles.startSession(if (s.demoMode) "demo" else "bt")
+        refreshSessions()
+        viewModelScope.launch {
+            try {
+                val (adapter, vehicle) = bus.run {
+                    val t = openTransport(s)
+                    trace.log("Adapter: ${t.description}")
+                    val sess = DiagSession(t, RealClock, trace)
+                    session = sess
+                    val a = sess.open()
+                    a to sess.readVehicle()
+                }
+                _state.update {
+                    it.copy(connection = ConnState.CONNECTED, adapter = adapter, vehicle = vehicle, busy = null,
+                        error = vehicle.error)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(e)
+            }
+        }
+    }
+
+    fun disconnect() {
+        viewModelScope.launch {
+            liveJob?.cancelAndJoin()
+            bus.run { closeSession() }
+            trace.log("Getrennt")
+            endTraceSession()
+            _state.update { it.copy(connection = ConnState.DISCONNECTED, busy = null, live = false) }
+        }
+    }
+
+    private fun closeSession() {
+        session?.close()
+        session = null
+    }
+
+    private fun endTraceSession() {
+        traceFiles.endSession()
+        refreshSessions()
+    }
+
+    private suspend fun fail(e: Exception) {
+        if (BusRules.failAction(e, _state.value.connection) == BusRules.FailAction.IGNORE) return
+        trace.log("FEHLER: ${e.message ?: e.toString()}")
+        endTraceSession()
+        withContext(NonCancellable) { bus.run { closeSession() } }
+        _state.update {
+            it.copy(connection = ConnState.DISCONNECTED, error = BusRules.userMessage(e), busy = null, live = false)
+        }
+        liveJob?.cancel()
+    }
+
+    /** Einzelaktion im Bus-Thread; nur wenn verbunden, keine andere Aktion und keine Live-Abfrage läuft. */
+    private fun op(label: String, block: (DiagSession) -> Unit) {
+        val s = _state.value
+        if (!BusRules.canStartAction(s.connection, s.busy, s.live)) return
+        _state.update { it.copy(busy = label, error = null) }
+        viewModelScope.launch {
+            try {
+                bus.run {
+                    val sess = session ?: throw IOException("Nicht verbunden")
+                    block(sess)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(e)
+            } finally {
+                _state.update { it.copy(busy = null) }
+            }
+        }
+    }
+
+    fun readVehicle() = op("Lese Fahrzeugdaten …") { sess ->
+        val v = sess.readVehicle()
+        _state.update { it.copy(vehicle = v, error = v.error) }
+    }
+
+    /** Liest nur – Fehlerspeicher, Freeze Frame, Bereitschaft. */
+    fun readFaults() = op("Lese Fehlerspeicher …") { sess ->
+        val f = sess.readFaults()
+        _state.update { it.copy(faults = f) }
+    }
+
+    /**
+     * Mode 04. [confirmation] entsteht nur im Rückfrage-Dialog, nachdem die Warnung zum
+     * AU-Bereitschaftsstatus angezeigt und bestätigt wurde.
+     */
+    fun clearFaults(confirmation: ClearDtcConfirmation) = op("Lösche Fehlerspeicher …") { sess ->
+        val (error, faults) = sess.clearFaults(confirmation)
+        _state.update {
+            it.copy(
+                faults = faults,
+                vehicle = it.vehicle?.copy(readiness = faults.readiness ?: it.vehicle.readiness),
+                clearMessage = error?.let { e -> "Löschen fehlgeschlagen: $e" }
+                    ?: "Fehlerspeicher gelöscht. Der AU-Bereitschaftsstatus ist zurückgesetzt.",
+            )
+        }
+    }
+
+    fun runAdapterCheck() = op("Adapter-Selbsttest …") { sess ->
+        val report = sess.adapterCheck()
+        _state.update { it.copy(adapterReport = report, adapter = sess.adapterInfo()) }
+    }
+
+    // ---------------------------------------------------------------- Live-Werte
+
+    /** Liest die gewählten (sonst alle unterstützten) PIDs reihum, bis [stopLive]. */
+    fun startLive(pids: Set<Int>? = null) {
+        val s = _state.value
+        val selection = pids ?: s.vehicle?.livePids.orEmpty()
+        if (!BusRules.canStartLive(s.connection, s.busy, s.live, selection)) return
+        _state.update { it.copy(live = true, error = null) }
+        liveJob = viewModelScope.launch {
+            try {
+                while (isActive && _state.value.live) {
+                    val t0 = System.nanoTime()
+                    val values = bus.run {
+                        val sess = session ?: throw IOException("Nicht verbunden")
+                        sess.readLive(selection)
+                    }
+                    val sec = (System.nanoTime() - t0) / 1e9
+                    _state.update { it.copy(liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else 0.0) }
+                    delay(LIVE_PAUSE_MS)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(e)
+            } finally {
+                _state.update { it.copy(live = false) }
+            }
+        }
+    }
+
+    fun stopLive() {
+        _state.update { it.copy(live = false) }
+    }
+
+    override fun onCleared() {
+        liveJob?.cancel()
+        // Socket schließen, auch wenn der ViewModel-Scope schon beendet ist
+        try {
+            session?.close()
+        } catch (_: Exception) {
+        }
+        traceFiles.endSession()
+        traceFiles.shutdown()
+        bus.close()
+        super.onCleared()
+    }
+
+    private companion object {
+        const val PREF_DEVICE = "device"
+        const val LIVE_PAUSE_MS = 50L
+    }
+}
