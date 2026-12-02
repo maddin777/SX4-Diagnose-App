@@ -63,11 +63,37 @@
   AdapterCheckTest ein realistisches Fahrzeug brauchen. Einheit 4 haengt ihn nur noch an den Demo-Modus (ggf. lebendigere Werte).
 - Kein Parser fuer Antworten ohne Kopfzeilen (ATH0): Adapter, die ATH1 ablehnen, werden in Init/Selbsttest klar als
   ungeeignet gemeldet. Der Simulator kann ATH0-Ausgabe, die App nutzt sie nicht.
+- 2026-12-02 Car-Scanner-Export vom echten SX4 (Nutzer, freeze_frame_0_*.csv; PID-Nummern dort DEZIMAL):
+  BT-SPP mit dem Mini-Adapter funktioniert (Car Scanner verbindet). Gemeldete PIDs (hex): 01 03 04 05 06 07 0C 0D 0E 0F
+  10 11 13 15 1C 1F 21 2E 30 31 33 34 42 43 45 47 49 4A 4C. Also: KEIN 0B (Saugrohrdruck, der Wagen hat Luftmasse 10),
+  KEIN 14 - Sonde vorn ist eine Breitbandsonde an PID 34 (Lambda + Strom), Sonde hinten an 15. Bereitschaft: Benziner,
+  unterstuetzt Aussetzer/Kraftstoff/Bauteile + Katalysator, Lambdasonde, Sondenheizung (kein EVAP, kein AGR);
+  Kat/Sonde/Heizung standen auf "unvollstaendig". MIL aus, 0 Fehler. Freeze-Frame-Werte alle 0 = kein Freeze Frame gespeichert.
+  Kein Roh-Mitschnitt der Adapterantworten -> Abspieltest bleibt offen.
+  Planaenderung fuer Einheit 4 (dem Nutzer genannt): SimulatedSx4 an diese PID-Liste und Bereitschaft anpassen
+  (Demo-Fehler P0420/P0301 bleiben, wie im Vertrag verlangt), PID 34 umrechnen (Lambda = (256A+B)*2/65536,
+  Strom = (256C+D)/256 - 128 mA), dazu 21 (km mit MIL), 30 (Warmlaeufe seit Loeschen), 31 (km seit Loeschen) - die
+  zeigen, wie weit die AU-Bereitschaft nach einem Loeschen ist. Ohne 34 fehlte bei diesem Wagen die vordere Sonde ganz.
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
 
 ## Blockiert
+
+## Material fuer spaetere Vertraege
+- Wartungsbuch (eigener Vertrag): Nutzer hat am 2026-12-02 Screenshots aus der SX4-Bedienungsanleitung, Kapitel
+  "Wartung und Instandhaltung" (S. 7-2 bis 7-12, ManualsLib), geschickt. Die Bilder lagen nur im temporaeren
+  Sitzungsordner - fuer den Wartungs-Vertrag den Nutzer erneut um die Seiten bitten (oder als Datei ins Projekt legen).
+  Sicher abgelesen, Klasse 1 = Benziner, Normalplan (Takt 20 000 km / 12 Monate, bis 240 000 km, danach wiederholen):
+  Oel+Filter mit ACEA/Original-Suzuki-Oel alle 20 000 km/12 Mon. (ohne ACEA 15 000/12); Kuehlmittel LLC Super (blau)
+  erstmals 160 000 km/96 Mon., dann alle 80 000/48 (Standard gruen 40 000/36); Zuendkerzen Iridium 100 000 km/84 Mon.,
+  Nickel 40 000/36 (50 000, falls gesetzlich vorgeschrieben); Luftfilter pruefen 20 000/12, wechseln 40 000/36;
+  Schaltgetriebeoel (Original 75W-80) pruefen 40 000/24, wechseln 160 000/96; Antriebsriemen Pruefung/Austausch
+  im 40 000er-Raster, Austausch bei 120 000 und 240 000. Plan "extreme Bedingungen" (Kurzstrecke < 6 km, Frost
+  < 16 km, Stop-and-go, Staub, Anhaenger ...): Takt 10 000 km / 6 Monate, Oel 7 500/6, Iridium 30 000/24, Nickel
+  10 000/8, Luftfilter pruefen 2 500, wechseln 30 000/24, Kurbelgehaeuseentlueftung pruefen 80 000/48,
+  Getriebeoel pruefen 20 000/12, wechseln 80 000/48. Die Pruefraster (Ue/-) der uebrigen Zeilen (Bremsen,
+  Fahrwerk, Leitungen, Kurbelgehaeuseentlueftung im Normalplan) beim Wartungs-Vertrag aus den Seiten neu ablesen.
 
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
