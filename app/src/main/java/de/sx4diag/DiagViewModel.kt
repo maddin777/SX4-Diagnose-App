@@ -108,6 +108,9 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile
     private var liveSelection: Set<Int> = emptySet()
 
+    /** Laufnummer der Live-Abfrage (nur Main-Thread), siehe [startLive]. */
+    private var liveRun = 0
+
     /** Fahrtwerte des offenen Dashboards; nur im Main-Thread (Live-Schleife) angefasst. */
     private var trip: de.sx4diag.dash.Trip? = null
 
@@ -361,14 +364,17 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         val selection = pids ?: s.vehicle?.livePids.orEmpty()
         if (!BusRules.canStartLive(s.connection, s.busy, s.live, selection)) return
         liveSelection = selection
-        _state.update { it.copy(live = true, error = null, fuel = null) }
-        // Eine noch auslaufende Schleife (Dashboard schnell zu und wieder auf) erst beenden: nie zwei Abfragen
+        // Rate der vorigen Abfrage nicht weiter anzeigen
+        _state.update { it.copy(live = true, error = null, fuel = null, liveRateHz = 0.0) }
+        // Laufnummer: nur die jeweils neueste Abfrage darf beim Ende "live" zurücksetzen und die Aufnahme beenden.
+        // Sonst setzte eine auslaufende alte Schleife (Dashboard schnell zu und wieder auf) live = false für die neue.
+        val run = ++liveRun
         val previous = liveJob
         liveJob = viewModelScope.launch {
             previous?.cancelAndJoin()
             var lastRound = 0L
             try {
-                while (isActive && _state.value.live) {
+                while (isActive && _state.value.live && run == liveRun) {
                     val t0 = System.nanoTime()
                     // Rate über die ganze Runde von Start zu Start (Bus-Zeit + Pause), so wie die CSV-Zeilen kommen
                     val sec = if (lastRound > 0) (t0 - lastRound) / 1e9 else 0.0
@@ -399,12 +405,15 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                 fail(e)
             } finally {
                 // Ohne Live keine Aufnahme: Anhalten, Trennen und Fehler beenden auch die Datei.
-                // live = false VOR dem Bus-Block: ein danach laufender startRecording-Block öffnet dann keine Datei mehr
-                _state.update { it.copy(live = false) }
-                withContext(NonCancellable) {
-                    bus.run { endRecording() }
-                    _state.update { it.copy(recording = null) }
-                    refreshRecordings()
+                // live = false VOR dem Bus-Block: ein danach laufender startRecording-Block öffnet dann keine Datei mehr.
+                // Eine überholte Schleife (neuere Laufnummer) fasst den Zustand der neuen Abfrage nicht an.
+                if (run == liveRun) {
+                    _state.update { it.copy(live = false) }
+                    withContext(NonCancellable) {
+                        bus.run { endRecording() }
+                        _state.update { it.copy(recording = null) }
+                        refreshRecordings()
+                    }
                 }
             }
         }
@@ -490,6 +499,14 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stopLive() {
         _state.update { it.copy(live = false) }
+        // Aufnahme gleich hier beenden: wird sofort neu gestartet, überspringt das finally der alten Schleife sie
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                bus.run { endRecording() }
+                _state.update { it.copy(recording = null) }
+                refreshRecordings()
+            }
+        }
     }
 
     override fun onCleared() {

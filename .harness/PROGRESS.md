@@ -35,8 +35,15 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
-- 2026-12-02 Vertrag 5, Einheit 6: Pixel-Durchlauf im aktuellen Layout (Demo, dunkles Design): alle 6 Seiten hoch
-  (60_hoch_1..6, Seite 5 mit zweizeiligem Titel neu) und quer (61_quer_1..6, Seite 5 nach Kurzform der Statuszeile neu).
+- 2026-12-02 Vertrag 5, Einheit 6, Pruefer-Durchgang 2 DURCHGEFALLEN: Quer-Screenshots 1-4 und 6 vor e6bce0d entstanden;
+  Wettlauf beim schnellen Schliessen/Oeffnen nur verschoben (finally der alten Schleife setzte live = false fuer die
+  neue, Dashboard fror ein, konnte neue Aufnahme beenden). Behoben: Laufnummer liveRun - nur die neueste Schleife setzt
+  live/recording zurueck, eine ueberholte endet still; stopLive beendet die Aufnahme selbst; startLive setzt die Rate
+  auf 0 (vorher eine Runde lang die alte Rate). PROGRESS-Reste korrigiert. Quer-Screenshots folgen. Kein Test fuer den
+  Wettlauf (ViewModel ist Android, nur Code-Lesen). Beleg: Check Exit 0.
+- 2026-12-02 Vertrag 5, Einheit 6: Pixel-Durchlauf (Demo, dunkles Design): alle 6 Seiten hoch
+  (60_hoch_1..6, Seite 5 mit zweizeiligem Titel neu) und quer (61_quer_1..6; nur Seite 5 nach der Kurzform der Statuszeile neu aufgenommen, 1-4 und 6 zeigen noch
+  die alte Statuszeile - Nachtrag siehe Pruefer-Durchgang 2).
   Fahrtwerte liefen beim Drehen weiter (Fahrt 0:13 hoch -> 0:49 / 1:12 min quer, gleiche Sitzung). Zuvor ging die
   WLAN-adb-Verbindung kurz verloren (Taps landeten nicht in der App, Startbildschirm-Screenshot sofort geloescht).
   Pixel-Befunde behoben: Seitentitel hoch zweizeilig ("Elektrik und Umgebung" war abgeschnitten); quer Statuszeile
@@ -73,7 +80,7 @@
   l/h), Durchschnitt nur ueber Abschnitte mit Luftmasse (ab 0,5 km), Luecken > 10 s nicht ueberbrueckt, Min/Max je Wert
   (ohne Zustaende). TripTest 6 gegen Handrechnung (1,0 km / 0,0503 l / 5,03 l/100 km bei 36 s mit 100 km/h). Plan-
   Aenderung Einheit 2: jede Seite liest Luftmasse und Lambda mit (sonst stockt der Fahrtschnitt beim Blaettern),
-  7-11 PIDs je Seite. Beleg: Check Exit 0, 140 Tests.
+  5-11 PIDs je Seite. Beleg: Check Exit 0, 140 Tests.
 - 2026-12-02 Vertrag 5, Einheit 2: dash/DashPages.kt - 6 Seiten (Motor, Verbrauch, Gemisch und Abgas, Last und
   Zuendung, Elektrik und Umgebung, AU-Bereitschaft) mit 4-6 Kacheln; TileSource Pid/FuelPerHour/FuelPer100/TripAverage/
   ReadinessMonitors; forVehicle laesst nicht gemeldete Kacheln und leere Seiten weg; queryPids = Kachel-PIDs + 05/0C/0D
