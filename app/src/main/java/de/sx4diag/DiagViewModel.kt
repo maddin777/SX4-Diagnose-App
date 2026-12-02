@@ -371,9 +371,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         val run = ++liveRun
         val previous = liveJob
         liveJob = viewModelScope.launch {
-            previous?.cancelAndJoin()
             var lastRound = 0L
             try {
+                // im try: wird diese Schleife beim Warten abgebrochen, räumt ihr finally trotzdem auf
+                previous?.cancelAndJoin()
                 while (isActive && _state.value.live && run == liveRun) {
                     val t0 = System.nanoTime()
                     // Rate über die ganze Runde von Start zu Start (Bus-Zeit + Pause), so wie die CSV-Zeilen kommen
@@ -503,7 +504,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             withContext(NonCancellable) {
                 bus.run { endRecording() }
-                _state.update { it.copy(recording = null) }
+                // Wurde inzwischen neu gestartet (Dashboard sofort wieder offen, neue Aufnahme), deren Anzeige behalten
+                if (!_state.value.live) _state.update { it.copy(recording = null) }
                 refreshRecordings()
             }
         }

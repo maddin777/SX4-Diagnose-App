@@ -47,8 +47,8 @@ object DashPages {
             pid("Laufzeit", 0x1F),
         )),
         DashPage("Verbrauch", listOf(
-            Tile("Verbrauch jetzt", TileSource.FuelPer100),
-            Tile("Verbrauch jetzt", TileSource.FuelPerHour),
+            Tile("Verbrauch je 100 km", TileSource.FuelPer100),
+            Tile("Verbrauch je Stunde", TileSource.FuelPerHour),
             Tile("Schnitt dieser Fahrt", TileSource.TripAverage),
             pid("Geschwindigkeit", 0x0D),
             pid("Luftmasse", 0x10),

@@ -6,8 +6,10 @@
 ## Aktuell
 - Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
-- Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 vom Nutzer freigegeben ("Passt, freigeben"), aktiv.
-  Haltepunkte nach 1 (Deutungen) und 4 (Bildschirm).
+- Kein aktiver Vertrag. Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 abgeschlossen, Pruefer
+  Durchgang 3 BESTANDEN (1 und 2 DURCHGEFALLEN, Befunde behoben), 141 Tests. Am SX4 nie gelaufen; Grenzwerte der
+  Deutungen allgemeines OBD-Wissen, fuer den SX4 unverifiziert; Fahrtwerte nie mit echter Fahrt; Gang fehlt.
+  Moegliche naechste Schritte: am Auto lesend testen (neue PIDs, Dashboard, Aufnahme einer Fahrt), Fehlerhilfe.
 - Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
   (Durchgang 1 DURCHGEFALLEN, Befunde behoben), 107 Tests. Drive am Pixel gespeichert und wiederhergestellt; Verknuepfung
   zur Datei SX4-Wartungsbuch.md (googlemail-Drive, Meine Ablage) bleibt als Sicherung. Mail-Versand am Geraet nie ausgefuehrt.
@@ -26,15 +28,14 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 5: Dashboard
-- [x] 1. Deutungen (rein JVM): Stufe + Satz fuer jeden der 26 Werte und den Verbrauch, Grenzwerte als Konstanten mit Quelle | Beleg: InterpretationTest (jede Grenze beidseitig) ⏸
-- [x] 2. Seiten-Modell: 6 Seiten, PIDs je Seite, Wegfall nicht gemeldeter PIDs; DashboardViewModel-Logik fragt nur die Seite ab (Bus-Thread wie Live) | Beleg: DashboardTest mit simuliertem SX4
-- [x] 3. Fahrtwerte: Max/Min, Fahrzeit, Strecke und Liter integriert, Durchschnitt l/100 km | Beleg: TripTest gegen Handrechnung
-- [x] 4. Dashboard-Bildschirm: Vollbild, Seiten wischen, Kacheln mit Deutung und Farbe, Hoch/Quer, Bildschirm an, Aufnahme-Knopf; Pixel im Demo | Beleg: Checks Exit 0, Screenshots ⏸
-- [x] 5. README und Funktionsbaum | Beleg: Checks Exit 0
-- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 6 (Abschluss): Pruefer Durchgang 3 BESTANDEN (Checks mit --rerun-tasks, 141 Tests).
+  Danach niedrige Befunde behoben: stopLive loescht die Aufnahme-Anzeige nicht mehr, wenn inzwischen neu gestartet;
+  cancelAndJoin der alten Schleife im try (finally raeumt auch beim Abbruch waehrend des Wartens auf); Kacheln
+  "Verbrauch je 100 km" / "je Stunde" statt zweimal "Verbrauch jetzt". Bewusst gelassen (niedrig): quer ist die zweite
+  Kachelreihe nur per Scrollen ganz lesbar; Wettlauf/Laufnummer nur per Code und Pixel belegt (ViewModel ohne Test).
+  Commits Vertrag 5: 3a50eb8..(Abschluss-Commit).
 - 2026-12-02 Vertrag 5, Einheit 6: Querformat mit dem Build von a940c91 neu aufgenommen: alle 6 Seiten 62_quer_1..6
   (Statuszeile kurz "1,1 /s", beim laengsten Titel Fahrtzeile mit "..." gekuerzt). Schnelles Schliessen und sofortiges
   Wiederoeffnen (0,3 s) am Pixel: Dashboard laeuft weiter, Fahrt neu ab 0, 1,2 /s (63_schnell_wieder_auf_a/b).
@@ -405,6 +406,13 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 5: Dashboard (abgeschlossen 2026-12-02, Pruefer BESTANDEN im 3. Durchgang; Commits 3a50eb8..)
+- 1. Deutungen fuer 26 Werte + Verbrauch, Limits | InterpretationTest
+- 2. Seiten-Modell, Abfrage je Seite | DashboardTest
+- 3. Fahrtwerte | TripTest
+- 4. Dashboard-Bildschirm, Pixel | Screenshots 60_hoch_*, 62_quer_*, 63_*
+- 5. README, Funktionsbaum | Checks
+- 6. Abschluss, Pruefer-Befunde (3 Durchgaenge) | Pruefer BESTANDEN
 ### Vertrag 4: CSV-Aufzeichnung (abgeschlossen 2026-12-02, Pruefer BESTANDEN; Commits fe748ac..)
 - 1. Weitere PIDs 03 (mit Deutung), 2E, 43, 45, 47, 49, 4A, 4C | ObdTest
 - 2. CSV-Format, LiveRecorder, Verbrauch | CsvRecordingTest, FuelTest
