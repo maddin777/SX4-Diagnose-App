@@ -90,7 +90,13 @@ fun AppScreen(vm: DiagViewModel) {
                 3 -> LiveTab(state, vm)
                 4 -> LogTab(state, vm)
                 // Wartungsbuch hat eigenes ViewModel, unabhängig von Adapter und Bus-Thread
-                5 -> WartungTab(androidx.lifecycle.viewmodel.compose.viewModel<de.sx4diag.wartung.WartungViewModel>())
+                5 -> {
+                    val w = androidx.lifecycle.viewmodel.compose.viewModel<de.sx4diag.wartung.WartungViewModel>()
+                    WartungTab(w) {
+                        WartungDriveCard(w)
+                        WartungMailCard(w)
+                    }
+                }
             }
         }
     }

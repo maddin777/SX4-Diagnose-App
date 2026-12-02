@@ -51,10 +51,34 @@ fun formatKm(km: Int): String = "%,d".format(java.util.Locale.GERMANY, km)
 /** "1.252,89" */
 fun formatMoney(v: Double): String = "%,.2f".format(java.util.Locale.GERMANY, v)
 
-fun intervalText(i: Interval): String = listOfNotNull(
+/** "15.000 km oder 1 Jahr" */
+fun intervalWords(i: Interval): String = listOfNotNull(
     i.km?.let { "${formatKm(it)} km" },
-    i.months?.let { "$it Monate" },
-).joinToString(" oder ")
+    i.months?.let { monthsText(it) },
+).joinToString(" oder ").ifEmpty { "kein Intervall" }
+
+fun monthsText(m: Int): String = when {
+    m == 12 -> "1 Jahr"
+    m % 12 == 0 -> "${m / 12} Jahre"
+    else -> "$m Monate"
+}
+
+/** "alle 15.000 km oder 1 Jahr (Bordbuch S. 8-3)", ggf. mit Erstintervall und Fahrbedingung – für Reiter, Mail und Drive. */
+fun intervalDescription(a: ActiveItem): String = buildString {
+    a.first?.let { append("erstmals ${intervalWords(it)}, dann ") }
+    append("alle ${intervalWords(a.interval)}")
+    append(" (")
+    append(a.source.label)
+    a.item.page?.takeIf { !a.custom }?.let { append(" S. $it") }
+    // Eigene Angabe ersetzt auch das Bedingungs-Intervall – dann keinen Bedingungshinweis
+    if (a.extremeBy.isNotEmpty() && !a.custom) append(", Bedingung ${a.extremeBy.sortedBy { it.ordinal }.joinToString("") { it.code.toString() }}")
+    append(")")
+}
+
+/** Zuletzt erledigt, für Anzeige und Export. */
+fun lastText(d: DueItem): String = d.last?.let { l ->
+    listOfNotNull(l.date?.display(), l.km?.let { "${formatKm(it)} km" }).joinToString(", ").ifEmpty { "ohne Angabe" }
+} ?: "kein Eintrag"
 
 object MaintenancePlan {
     /** Ab hier "bald fällig". */

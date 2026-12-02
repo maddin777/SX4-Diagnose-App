@@ -48,7 +48,6 @@ import de.sx4diag.wartung.DueStatus
 import de.sx4diag.wartung.Entry
 import de.sx4diag.wartung.EntryKind
 import de.sx4diag.wartung.GearOil
-import de.sx4diag.wartung.Interval
 import de.sx4diag.wartung.IntervalOverride
 import de.sx4diag.wartung.MaintenanceBook
 import de.sx4diag.wartung.MaintenancePlan
@@ -57,6 +56,8 @@ import de.sx4diag.wartung.SparkPlugs
 import de.sx4diag.wartung.WartungViewModel
 import de.sx4diag.wartung.formatKm
 import de.sx4diag.wartung.formatMoney
+import de.sx4diag.wartung.intervalDescription
+import de.sx4diag.wartung.intervalWords
 import java.time.LocalDate
 
 private const val COLLAPSED_ROWS = 8
@@ -215,27 +216,7 @@ private fun DueRow(d: DueItem, onClick: () -> Unit) {
     }
 }
 
-private fun intervalWords(i: Interval): String = listOfNotNull(
-    i.km?.let { "${formatKm(it)} km" },
-    i.months?.let { monthsText(it) },
-).joinToString(" oder ").ifEmpty { "kein Intervall" }
-
-/** "alle 15.000 km oder 1 Jahr (Bordbuch S. 8-3)", ggf. mit Erstintervall und Fahrbedingung. */
-private fun activeIntervalText(a: ActiveItem): String = buildString {
-    a.first?.let { append("erstmals ${intervalWords(it)}, dann ") }
-    append("alle ${intervalWords(a.interval)}")
-    append(" (")
-    append(a.source.label)
-    a.item.page?.takeIf { !a.custom }?.let { append(" S. $it") }
-    if (a.extremeBy.isNotEmpty()) append(", Bedingung ${a.extremeBy.sortedBy { it.ordinal }.joinToString("") { it.code.toString() }}")
-    append(")")
-}
-
-private fun monthsText(m: Int): String = when {
-    m == 12 -> "1 Jahr"
-    m % 12 == 0 -> "${m / 12} Jahre"
-    else -> "$m Monate"
-}
+private fun activeIntervalText(a: ActiveItem): String = intervalDescription(a)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -25,7 +25,7 @@
 - [x] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
 - [x] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
 - [x] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
-- [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
+- [x] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
 - [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
@@ -54,6 +54,14 @@
   Oel 7 500/6 "Bedingung A", Intervall-Dialog, Loeschen-Rueckfrage). Testdaten danach entfernt (Eintrag per App
   geloescht, Datei per run-as entfernt). uiautomator liefert am Pixel weiter fremde Benachrichtigungen -> nicht benutzt.
   Beleg: Check Exit 0, 96 Tests.
+- 2026-12-02 Vertrag 3, Einheit 4: MaintenanceExport (aus T4: CSV mit BOM/Semikolon/Dezimalkomma, Mail-Text, Drive-Markdown
+  "# SX4 Wartungsbuch" mit Tabelle Faellig + Historie + genau einem JSON-Datenblock, readDriveFile streng; Dateiname
+  SX4-Wartungsbuch_<Datum>.csv, Betreff "SX4 Wartungsbuch <Datum>"), DriveLocation (aus T4), intervalDescription/lastText
+  gemeinsam fuer Reiter/Mail/Drive (Befund im Test: bei eigenem Intervall stand noch "Bedingung DH" -> behoben).
+  WartungViewModel mit Drive (SAF, dauerhafte Berechtigung, neue Datei SX4-Wartungsbuch.md / vorhandene waehlen mit
+  Rueckfrage laden-oder-ueberschreiben, Aus Drive laden, Trennen) und CSV-Export nach cacheDir/export; ui/WartungSync
+  (Karten Google Drive und Export per Mail, aus T4); file_paths cache export. MaintenanceExportTest 8.
+  Beleg: Check Exit 0, 104 Tests. Drive und Mail am Geraet noch nicht ausgefuehrt (Einheit 5).
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
