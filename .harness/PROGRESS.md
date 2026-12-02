@@ -35,6 +35,13 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 6: Pixel-Durchlauf im aktuellen Layout (Demo, dunkles Design): alle 6 Seiten hoch
+  (60_hoch_1..6, Seite 5 mit zweizeiligem Titel neu) und quer (61_quer_1..6, Seite 5 nach Kurzform der Statuszeile neu).
+  Fahrtwerte liefen beim Drehen weiter (Fahrt 0:13 hoch -> 0:49 / 1:12 min quer, gleiche Sitzung). Zuvor ging die
+  WLAN-adb-Verbindung kurz verloren (Taps landeten nicht in der App, Startbildschirm-Screenshot sofort geloescht).
+  Pixel-Befunde behoben: Seitentitel hoch zweizeilig ("Elektrik und Umgebung" war abgeschnitten); quer Statuszeile
+  kurz und einzeilig ("1,0 /s"), beim laengsten Titel wird die Fahrtzeile mit "..." gekuerzt. Rate jetzt mit Pause:
+  0,9-1,7 /s je Seite. Beleg: Check Exit 0, 141 Tests.
 - 2026-12-02 Vertrag 5, Einheit 6, Pruefer-Durchgang 1 DURCHGEFALLEN. Befunde und Behebung: Fahrtschnitt ohne Deutung
   sobald er einen Wert hat -> Interpretation.tripAverage; Grenzen nicht alle beidseitig getestet (LAMBDA_LOW,
   ENGINE_RUNNING_RPM, IDLE_MAX_RPM, warm 80 °C, Last) -> neuer Test restlicheGrenzenBeidseitig; Literale Last 20/70 und

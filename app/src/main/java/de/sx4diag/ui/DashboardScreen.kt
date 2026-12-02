@@ -143,7 +143,7 @@ private fun Header(state: UiState, vm: DiagViewModel, pages: List<DashPage>, cur
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
             PageDots(pages.size, current)
-            RecordAndStatus(state, vm, Modifier.weight(1f))
+            RecordAndStatus(state, vm, Modifier.weight(1f), compact = true)
             TextButton(onClick = onClose) { Text("✕ Schließen") }
         }
         return
@@ -153,7 +153,8 @@ private fun Header(state: UiState, vm: DiagViewModel, pages: List<DashPage>, cur
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title, Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // zwei Zeilen: "Elektrik und Umgebung" passt hochkant nicht in eine
+                style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             TextButton(onClick = onClose) { Text("✕ Schließen") }
         }
@@ -164,7 +165,7 @@ private fun Header(state: UiState, vm: DiagViewModel, pages: List<DashPage>, cur
 
 /** Aufnahme-Knopf, Aktualisierungsrate und Fahrtwerte. */
 @Composable
-private fun RecordAndStatus(state: UiState, vm: DiagViewModel, modifier: Modifier) {
+private fun RecordAndStatus(state: UiState, vm: DiagViewModel, modifier: Modifier, compact: Boolean = false) {
     run {
         Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val rec = state.recording
@@ -179,9 +180,10 @@ private fun RecordAndStatus(state: UiState, vm: DiagViewModel, modifier: Modifie
                 }
             }
             Column(Modifier.weight(1f)) {
+                // Quer neben langem Seitentitel knapp: kurze Form, je Zeile höchstens eine Zeile
                 Text(
-                    String.format(Locale.GERMANY, "%.1f Aktualisierungen/s", state.liveRateHz),
-                    style = MaterialTheme.typography.bodySmall,
+                    String.format(Locale.GERMANY, if (compact) "%.1f /s" else "%.1f Aktualisierungen/s", state.liveRateHz),
+                    style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 state.trip?.let { t ->
                     val min = t.durationMs / 60_000
@@ -189,7 +191,8 @@ private fun RecordAndStatus(state: UiState, vm: DiagViewModel, modifier: Modifie
                     val avg = t.averageL100?.let { String.format(Locale.GERMANY, " · Ø %.1f l/100 km", it) } ?: ""
                     Text(
                         String.format(Locale.GERMANY, "Fahrt %d:%02d min · %.1f km", min, sec, t.distanceKm) + avg,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall, maxLines = if (compact) 1 else 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
