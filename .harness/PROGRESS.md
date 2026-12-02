@@ -22,7 +22,7 @@
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 3: Wartungsbuch
-- [ ] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
+- [x] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
 - [ ] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
 - [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
@@ -30,6 +30,16 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 3, Einheit 1: Paket `de.sx4diag.wartung` - PartDate/EntryKind (aus T4), Model (Entry, MaintenanceBook
+  mit Fahrbedingungen, Zuendkerzen/Kuehlmittel/Getriebeoel-Ausfuehrung, Trommelbremsen, Erstzulassung 19.12.2013),
+  MaintenanceItems (28 Punkte aus Bordbuch S. 8-3/8-4/8-6 + HU; Pruefen/Wechseln getrennt, doneAlsoBy "Wechsel zaehlt
+  als Pruefung", first/extremeFirst, Codes A-H), MaintenancePlan (resolve, due: ohne Eintrag Rechnung ab EZ/km 0 nur
+  zur Orientierung, Status "noch nie eingetragen"; ueberfaellig/bald (1 500 km / 60 Tage)/ok).
+  MaintenancePlanTest 10: Raster aller 24 Heftzeilen ueber die echte Rechnung nachgespielt, Monate passen zu km-Spalten,
+  km-oder-Monate, Kuehlmittel erst 150 000/96 dann 75 000/48, Wechsel=Pruefung, Codes A-H, HU erst 36 dann 24 Monate,
+  Ausfuehrungen, eigene Intervalle. Gegenprobe: doneAlsoBy beim Klimafilter weg -> Zeile "-ÜA-ÜA" rot.
+  Abweichung vom Heft, bewusst: einmalige Neuwagen-Pruefungen nach 15 000 km (Getriebeoel Ü*1, Handbremse) nur als Hinweis.
+  Beleg: Check Exit 0, 86 Tests.
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
