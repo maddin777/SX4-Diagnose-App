@@ -48,6 +48,9 @@ data class DueItem(
 
 fun formatKm(km: Int): String = "%,d".format(java.util.Locale.GERMANY, km)
 
+/** "1.252,89" */
+fun formatMoney(v: Double): String = "%,.2f".format(java.util.Locale.GERMANY, v)
+
 fun intervalText(i: Interval): String = listOfNotNull(
     i.km?.let { "${formatKm(it)} km" },
     i.months?.let { "$it Monate" },

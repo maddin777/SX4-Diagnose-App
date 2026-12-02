@@ -40,7 +40,7 @@ import de.sx4diag.ConnState
 import de.sx4diag.DiagViewModel
 import java.io.File
 
-private val tabs = listOf("Verbindung", "Fahrzeug", "Fehler", "Werte", "Log")
+private val tabs = listOf("Verbindung", "Fahrzeug", "Fehler", "Werte", "Log", "Wartung")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +89,8 @@ fun AppScreen(vm: DiagViewModel) {
                 2 -> FaultsTab(state, vm)
                 3 -> LiveTab(state, vm)
                 4 -> LogTab(state, vm)
+                // Wartungsbuch hat eigenes ViewModel, unabhängig von Adapter und Bus-Thread
+                5 -> WartungTab(androidx.lifecycle.viewmodel.compose.viewModel<de.sx4diag.wartung.WartungViewModel>())
             }
         }
     }

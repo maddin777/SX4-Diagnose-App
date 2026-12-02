@@ -24,7 +24,7 @@
 ### Vertrag 3: Wartungsbuch
 - [x] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
 - [x] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
-- [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
+- [x] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
 - [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
@@ -45,6 +45,15 @@
   SX4-Buch mit Eintraegen, T4-Datei mit eigener Meldung abgelehnt), MaintenanceStore (Datei, leeres Buch beim ersten
   Start, kaputte Datei -> Fehler ohne Ueberschreiben, Speichern ueber .tmp + Umbenennen). testImplementation org.json.
   MaintenanceStoreTest 10. Beleg: Check Exit 0, 96 Tests.
+- 2026-12-02 Vertrag 3, Einheit 3: WartungViewModel (lokal, MaintenanceStore, Schreib-Mutex, Sperre bei Ladefehler;
+  Fahrbedingungen/Ausstattung setzen), ui/WartungTab (km-Stand, "Faellig" mit Status-Etikett, erst 8 Punkte + "Alle
+  anzeigen", Intervalltext mit Quelle/Seite/Bedingung, Intervall-Dialog mit Bordbuch normal/extrem; Karte
+  "Fahrbedingungen und Ausstattung" mit A-H, Zuendkerzen, Kuehlmittel, Getriebeoel, Trommelbremsen; Historie mit
+  Eintrag-Dialog (Punkte nach Gruppen), Loeschen mit Rueckfrage). Reiter "Wartung" in AppScreen. Pixel: Screenshots
+  30-38 (Start 28 "noch nie eingetragen", km 121400, Testeintrag Bremsfluessigkeit+Reifen -> 2 ok, Bedingung A ->
+  Oel 7 500/6 "Bedingung A", Intervall-Dialog, Loeschen-Rueckfrage). Testdaten danach entfernt (Eintrag per App
+  geloescht, Datei per run-as entfernt). uiautomator liefert am Pixel weiter fremde Benachrichtigungen -> nicht benutzt.
+  Beleg: Check Exit 0, 96 Tests.
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
