@@ -22,9 +22,9 @@
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 3: Wartungsbuch (Entwurf)
-- [ ] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus S. 7-2 bis 7-12 (Pruefen/Wechseln, km/Monate, Erstintervall, Seite), Normal- und Extremplan, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
+- [ ] 1. Wartungsmodell SX4: alle Klasse-1-Punkte aus dem Bordbuch S. 8-3/8-4 (Pruefen/Wechseln, km/Monate, Sonderregeln, Seite), extreme Bedingungen A-H nach S. 8-5/8-6, HU/AU; Faelligkeitsrechnung (aus T4 angepasst) | Beleg: MaintenancePlanTest ⏸
 - [ ] 2. Historie und Speicher: Eintraege mit erledigten Punkten, Datum auch Monat/Jahr, km von Hand, eigene Intervalle, JSON lokal (aus T4) | Beleg: MaintenanceStoreTest
-- [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Plan umschalten, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
+- [ ] 3. Reiter Wartung: Faelligkeiten (ueberfaellig/bald/ok/unbekannt), Historie, Eintrag anlegen/bearbeiten/loeschen mit Rueckfrage, km-Stand, Fahrbedingungen A-H waehlen, Intervalle aendern | Beleg: Checks Exit 0, Screenshots ⏸
 - [ ] 4. Sicherung SX4-Wartungsbuch.md in Google Drive (Dateidialog, Laden) und Mail-Export mit CSV (aus T4) | Beleg: MaintenanceExportTest
 - [ ] 5. Pixel-Durchlauf (Drive speichern und wieder laden), README und Funktionsbaum | Beleg: Screenshots, Checks Exit 0
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
@@ -167,19 +167,42 @@
 ## Blockiert
 
 ## Material fuer spaetere Vertraege
-- Wartungsbuch (eigener Vertrag): Nutzer hat am 2026-12-02 Screenshots aus der SX4-Bedienungsanleitung, Kapitel
-  "Wartung und Instandhaltung" (S. 7-2 bis 7-12, ManualsLib), geschickt. Die Bilder lagen nur im temporaeren
-  Sitzungsordner - fuer den Wartungs-Vertrag den Nutzer erneut um die Seiten bitten (oder als Datei ins Projekt legen).
-  Sicher abgelesen, Klasse 1 = Benziner, Normalplan (Takt 20 000 km / 12 Monate, bis 240 000 km, danach wiederholen):
-  Oel+Filter mit ACEA/Original-Suzuki-Oel alle 20 000 km/12 Mon. (ohne ACEA 15 000/12); Kuehlmittel LLC Super (blau)
-  erstmals 160 000 km/96 Mon., dann alle 80 000/48 (Standard gruen 40 000/36); Zuendkerzen Iridium 100 000 km/84 Mon.,
-  Nickel 40 000/36 (50 000, falls gesetzlich vorgeschrieben); Luftfilter pruefen 20 000/12, wechseln 40 000/36;
-  Schaltgetriebeoel (Original 75W-80) pruefen 40 000/24, wechseln 160 000/96; Antriebsriemen Pruefung/Austausch
-  im 40 000er-Raster, Austausch bei 120 000 und 240 000. Plan "extreme Bedingungen" (Kurzstrecke < 6 km, Frost
-  < 16 km, Stop-and-go, Staub, Anhaenger ...): Takt 10 000 km / 6 Monate, Oel 7 500/6, Iridium 30 000/24, Nickel
-  10 000/8, Luftfilter pruefen 2 500, wechseln 30 000/24, Kurbelgehaeuseentlueftung pruefen 80 000/48,
-  Getriebeoel pruefen 20 000/12, wechseln 80 000/48. Die Pruefraster (Ue/-) der uebrigen Zeilen (Bremsen,
-  Fahrwerk, Leitungen, Kurbelgehaeuseentlueftung im Normalplan) beim Wartungs-Vertrag aus den Seiten neu ablesen.
+- WARTUNGSPLAN laut BORDBUCH DES NUTZERS (Fotos 02.12.2026, S. 8-3 bis 8-6) - massgeblich fuer Vertrag 3.
+  (Die vorher geschickten ManualsLib-Seiten 7-x mit Takt 20 000 km gelten NICHT fuer diesen Wagen.)
+  Raster S. 8-3/8-4: Spalten 15/30/45/60/75/90 tausend km = 12/24/36/48/60/72 Monate, "was zuerst eintritt";
+  Ue = pruefen (ggf. reinigen/einstellen/ersetzen), A = auswechseln. Klasse 1 = Benziner. Abgeleitete Intervalle:
+  MOTOR  1-1 Antriebsriemen Zusatzaggregate: - - Ue - - A -> pruefen 45 000/36, wechseln 90 000/72
+         1-2 Steuerriemen: nur Klasse 2 (M16A hat Steuerkette) - entfaellt
+         1-3 Ventilspiel: - Ue - Ue - Ue -> pruefen 30 000/24
+         1-4 Motoroel + Filter: A A A A A A -> 15 000/12
+         1-5 Kuehlmittel Standard (gruen): - - A - - A -> 45 000/36; Super (blau): erstmals 150 000 km/96 Mon.,
+             danach alle 75 000/48 (Fussnote: anderes Kuehlmittel nachgefuellt -> Plan "gruen")
+         1-6 Abgasanlage (ohne Kat): - Ue - Ue - Ue -> pruefen 30 000/24
+  ZUEND  2-1 Iridiumkerzen (empfohlen): 105 000/84; Nickelkerzen: - - A - - A -> 45 000/36 (50 000, falls gesetzlich)
+  KRAFTST 3-1 Luftfilter (asphaltierte Strasse): Ue Ue A Ue Ue A -> pruefen 15 000/12, wechseln 45 000/36
+         3-2 Kraftstoffleitungen: - Ue - Ue - Ue -> 30 000/24; 3-3 Kraftstofffilter: nur Klasse 2 - entfaellt
+         3-4 Kraftstofftank: - - Ue - - Ue -> 45 000/36
+  ABGAS  4-1 Kurbelgehaeuse-Entlueftungsventil: - - - - - Ue -> 90 000/72; 4-2 Kraftstoffverdunstung: gleich 90 000/72
+  BREMS  5-1 Scheiben/Kloetze: Ue x6 -> 15 000/12; Trommeln/Backen (falls vorhanden): - Ue - Ue - Ue -> 30 000/24
+         5-2 Leitungen/Schlaeuche: - Ue - Ue - Ue -> 30 000/24; 5-3 Bremsfluessigkeit: - A - A - A -> wechseln 30 000/24
+         5-4 Handbremse: Ue nur erste 15 000 km (Neuwagen) - nur als Hinweis
+  CHASSIS 6-1 Kupplung (Pedal, Fluessigkeit): - Ue - Ue - Ue -> 30 000/24; 6-2 Reifen/Raeder: Ue x6 -> 15 000/12
+         6-3 Antriebsachsmanschetten/Gelenkwellen (4WD): - - Ue - - Ue -> 45 000/36 (Manschetten auch bei 2WD?)
+         6-4 Aufhaengung: - Ue - Ue - Ue -> 30 000/24; 6-5 Lenkung: - Ue - Ue - Ue -> 30 000/24
+         6-6 Schaltgetriebeoel Original 75W-80: Ue*1 - Ue - - Ue (Ue*1 erst nach 15 000 km) -> pruefen 45 000/36,
+             wechseln 150 000/120; nicht original: Ue nur erste 15 000, dann A 45 000/36
+         6-7 Automatik, 6-8/6-9 4WD-Getriebe - entfallen
+         6-10 Verriegelungen/Scharniere/Schloesser: - Ue - Ue - Ue -> 30 000/24 (Zeile auf dem Foto versetzt, bestaetigen)
+         6-11 Klimafilter (falls vorhanden): - Ue A - Ue A -> wechseln 45 000/36, pruefen 30 000 nach letztem Pruefen/Wechsel
+             (Zeile auf dem Foto versetzt, bestaetigen)
+  EXTREM (S. 8-5/8-6) Codes: A Kurzstrecke, B schlechte/verschmutzte Strassen, C Staub, D extrem kalt und/oder Salz,
+         E Kurzstrecke bei extremer Kaelte, F verbleiter Kraftstoff, G (leer), H Anhaenger. Gilt, wenn einer der Codes zutrifft:
+         Antriebsriemen (B C D): Ue 15 000/12, A 45 000/36 | Motoroel Benziner (A C D E F H): 7 500/6 |
+         Zuendkerzen (A B C E F H): Iridium 30 000/24, Nickel 10 000/8 | Luftfilter (C): Ue alle 2 500 km, A 30 000/24 |
+         Radlager (B C D H): Ue 15 000/12 | Antriebsachsmanschetten/Gelenkwelle 4WD (B D E H): Ue 15 000/12 |
+         Getriebeoel nicht original (B E H): A erstmals 15 000/12, dann 30 000/24 | Original 75W-80 Schaltgetriebe
+         (B E H): Ue 15 000/12, A 75 000/60 | Klimafilter (C D): A 45 000/36 (haeufiger reinigen) |
+         Automatikgetriebefluessigkeit, Steuerriemen/Oel Diesel - entfallen.
 
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
