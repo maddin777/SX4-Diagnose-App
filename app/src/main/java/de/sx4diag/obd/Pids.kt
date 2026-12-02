@@ -1,9 +1,13 @@
 package de.sx4diag.obd
 
-/** Ein umgerechneter Wert, z. B. "Kühlmitteltemperatur 88 °C". */
-data class Reading(val label: String, val value: Double, val unit: String, val decimals: Int = 0) {
-    fun formatted(): String = String.format(java.util.Locale.GERMANY, "%.${decimals}f", value) +
-        if (unit.isEmpty()) "" else " $unit"
+/**
+ * Ein umgerechneter Wert, z. B. "Kühlmitteltemperatur 88 °C". Zustandswerte (z. B. Regelkreis) tragen
+ * zusätzlich [text] mit der Deutung; [value] ist dann der Rohcode.
+ */
+data class Reading(val label: String, val value: Double, val unit: String, val decimals: Int = 0, val text: String? = null) {
+    fun formatted(): String = text ?: (
+        String.format(java.util.Locale.GERMANY, "%.${decimals}f", value) + if (unit.isEmpty()) "" else " $unit"
+        )
 }
 
 /** Mode-01-PID nach SAE J1979: Name, Anzahl Datenbytes, Umrechnung. */
@@ -33,7 +37,26 @@ object Pids {
         }
     }
 
+    /** Prozent aus einem Byte (A * 100 / 255). */
+    private fun percent(pid: Int, name: String) = one(pid, name, "%", 1, 1) { it[0] * 100.0 / 255.0 }
+
+    /**
+     * PID 03 Kraftstoffsystem 1, Byte A (SAE J1979): genau ein Bit gesetzt. Byte B (System 2) hat der SX4 nicht.
+     */
+    fun fuelSystemText(a: Int): String = when (a) {
+        0x00 -> "kein Status (Motor aus?)"
+        0x01 -> "ungeregelt – Kaltstart/Warmlauf"
+        0x02 -> "geregelt – warm, Lambdaregelung aktiv"
+        0x04 -> "ungeregelt – Schub (Einspritzung aus) oder Volllast"
+        0x08 -> "ungeregelt – Fehler, Fehlerspeicher lesen"
+        0x10 -> "geregelt, aber Sondenfehler – Fehlerspeicher lesen"
+        else -> "unbekannt (%02X)".format(a)
+    }
+
     val all: Map<Int, PidDef> = listOf(
+        PidDef(0x03, "Regelkreisstatus", 2) { d ->
+            listOf(Reading("Regelkreisstatus", d[0].toDouble(), "", 0, fuelSystemText(d[0])))
+        },
         one(0x04, "Motorlast (berechnet)", "%", 1, 1) { it[0] * 100.0 / 255.0 },
         one(0x05, "Kühlmitteltemperatur", "°C", 1) { it[0] - 40.0 },
         one(0x06, "Kurzzeit-Gemischkorrektur Bank 1", "%", 1, 1) { trim(it[0]) },
@@ -62,7 +85,14 @@ object Pids {
                 Reading("Sondenstrom Bank 1 Sonde 1", (d[2] * 256 + d[3]) / 256.0 - 128.0, "mA", 2),
             )
         },
+        percent(0x2E, "Tankentlüftung (Soll)"),
         one(0x42, "Steuergerätespannung", "V", 2, 2) { (it[0] * 256 + it[1]) / 1000.0 },
+        one(0x43, "Motorlast (absolut)", "%", 2, 1) { (it[0] * 256 + it[1]) * 100.0 / 255.0 },
+        percent(0x45, "Drosselklappe (relativ)"),
+        percent(0x47, "Drosselklappe B (absolut)"),
+        percent(0x49, "Gaspedal D"),
+        percent(0x4A, "Gaspedal E"),
+        percent(0x4C, "Drosselklappe (Soll)"),
         one(0x46, "Umgebungstemperatur", "°C", 1) { it[0] - 40.0 },
     ).associateBy { it.pid }
 

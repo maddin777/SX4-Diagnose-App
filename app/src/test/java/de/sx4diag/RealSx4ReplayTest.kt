@@ -27,6 +27,10 @@ class RealSx4ReplayTest {
     private val session = DiagSession(replay, clock, TraceLog(clock))
 
     /** Gemeldete PIDs aus 41 00 BE 1F A8 13 / 41 20 80 05 B0 01 / 41 40 6A D0 00 00 (ohne Ketten-Bits 20, 40). */
+    /** Live-PIDs, die die App beim Mitschnitt (02.12.2026) gelesen hat. */
+    private val loggedLivePids =
+        listOf(0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x15, 0x1F, 0x21, 0x30, 0x31, 0x33, 0x34, 0x42)
+
     private val sx4Pids = setOf(
         0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x15, 0x1C, 0x1F,
         0x21, 0x2E, 0x30, 0x31, 0x33, 0x34,
@@ -63,8 +67,10 @@ class RealSx4ReplayTest {
             rd1.supported.map { it.name }.toSet(),
         )
         assertEquals(setOf("Katalysator", "Lambdasonde", "Lambdasondenheizung"), incomplete(rd1))
+        // Der Mitschnitt stammt von der App vor Vertrag 4: damals wurden diese 18 PIDs live gelesen.
+        // Seit Vertrag 4 rechnet die App auch 03, 2E, 43, 45, 47, 49, 4A, 4C um (vom SX4 gemeldet, im Mitschnitt nie abgefragt).
         assertEquals(
-            listOf(0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x15, 0x1F, 0x21, 0x30, 0x31, 0x33, 0x34, 0x42),
+            (loggedLivePids + listOf(0x03, 0x2E, 0x43, 0x45, 0x47, 0x49, 0x4A, 0x4C)).sorted(),
             v1.livePids.toList(),
         )
 
@@ -103,7 +109,7 @@ class RealSx4ReplayTest {
         assertEquals(setOf("Katalysator", "Lambdasonde"), incomplete(f.readiness!!))
 
         // ---- 7 Durchläufe Live-Werte
-        val cycles = (1..7).map { session.readLive(v1.livePids) }
+        val cycles = (1..7).map { session.readLive(loggedLivePids.toSet()) }
         cycles.forEach { c -> c.forEach { assertNull("PID %02X".format(it.pid) + ": " + it.error, it.error) } }
         val first = cycles.first().associate { it.pid to it.value!!.readings }
         val d = 1e-6

@@ -127,6 +127,34 @@ class ObdTest {
     }
 
     @Test
+    fun weiterePidsVomSx4() {
+        val d = 1e-9
+        // 03 Regelkreisstatus: Byte A, ein Bit je Zustand (SAE J1979); Byte B = System 2, beim SX4 00
+        fun status(hex: String) = Pids.decode(0x03, ints(hex))!!.readings.single()
+        assertEquals("geregelt – warm, Lambdaregelung aktiv", status("02 00").formatted())
+        assertEquals(2.0, status("02 00").value, d)
+        assertEquals("ungeregelt – Kaltstart/Warmlauf", status("01 00").formatted())
+        assertEquals("ungeregelt – Schub (Einspritzung aus) oder Volllast", status("04 00").formatted())
+        assertEquals("ungeregelt – Fehler, Fehlerspeicher lesen", status("08 00").formatted())
+        assertEquals("geregelt, aber Sondenfehler – Fehlerspeicher lesen", status("10 00").formatted())
+        assertEquals("kein Status (Motor aus?)", status("00 00").formatted())
+        assertEquals("unbekannt (03)", status("03 00").formatted())
+        assertNull("03 braucht 2 Bytes", Pids.decode(0x03, ints("02")))
+        // Prozentwerte aus einem Byte: A * 100 / 255
+        assertEquals(20 * 100.0 / 255, value(0x2E, "14"), d) // 7,8 %
+        assertEquals(100.0, value(0x45, "FF"), d)
+        assertEquals(36 * 100.0 / 255, value(0x47, "24"), d) // 14,1 %
+        assertEquals(38 * 100.0 / 255, value(0x49, "26"), d)
+        assertEquals(19 * 100.0 / 255, value(0x4A, "13"), d)
+        assertEquals(0.0, value(0x4C, "00"), d)
+        // 43 absolute Last: (256 A + B) * 100 / 255, kann über 100 % gehen
+        assertEquals(60 * 100.0 / 255, value(0x43, "00 3C"), d) // 23,5 %
+        assertEquals(300 * 100.0 / 255, value(0x43, "01 2C"), d) // 117,6 %
+        assertEquals("23,5 %", Pids.decode(0x43, ints("00 3C"))!!.readings[0].formatted())
+        assertEquals("Gaspedal D", Pids.decode(0x49, ints("26"))!!.name)
+    }
+
+    @Test
     fun oxygenSensorsWithAndWithoutTrim() {
         for (pid in 0x14..0x1B) {
             val v = Pids.decode(pid, ints("5A 83"))!!

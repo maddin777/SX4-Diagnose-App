@@ -25,7 +25,7 @@
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 4: CSV-Aufzeichnung
-- [ ] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
+- [x] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
 - [ ] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
 - [ ] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
 - [ ] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
@@ -33,6 +33,11 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 4, Einheit 1: Pids um 03 Regelkreisstatus (Reading.text mit Deutung: geregelt warm / Kaltstart /
+  Schub oder Volllast / Fehler / Sondenfehler / kein Status), 2E Tankentlueftung soll, 43 absolute Last (2 Byte),
+  45/47 Drosselklappe relativ/B, 49/4A Gaspedal D/E, 4C Drosselklappe soll ergaenzt. ObdTest.weiterePidsVomSx4 gegen
+  Handbeispiele. RealSx4ReplayTest liest live die 18 PIDs aus dem Mitschnitt (loggedLivePids) und prueft, dass
+  livePids jetzt zusaetzlich die 8 neuen enthaelt. Am echten SX4 unbestaetigt. Beleg: Check Exit 0, 108 Tests.
 - 2026-12-02 Vertrag 3, Einheit 1: Paket `de.sx4diag.wartung` - PartDate/EntryKind (aus T4), Model (Entry, MaintenanceBook
   mit Fahrbedingungen, Zuendkerzen/Kuehlmittel/Getriebeoel-Ausfuehrung, Trommelbremsen, Erstzulassung 19.12.2013),
   MaintenanceItems (28 Punkte aus Bordbuch S. 8-3/8-4/8-6 + HU; Pruefen/Wechseln getrennt, doneAlsoBy "Wechsel zaehlt
