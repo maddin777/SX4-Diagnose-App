@@ -80,8 +80,10 @@ Bewusste Abweichungen und Annahmen:
 ### Dashboard: Seiten, Abfrage und Deutungen
 
 Jede Seite fragt nur ihre eigenen Werte ab, dazu Kühlmittel, Drehzahl und Geschwindigkeit (für die Deutung) und
-Luftmasse und Lambda (Verbrauch und Fahrtschnitt laufen beim Blättern weiter): 7–11 statt 26 Werte, im Demo
-1,1–2,1 Aktualisierungen/s (mit allen Werten 0,4). Werte, die ein Wagen nicht meldet, fallen samt Kachel weg.
+Luftmasse und Lambda (Verbrauch und Fahrtschnitt laufen beim Blättern weiter): 5–11 statt 26 Werte. Die angezeigte
+Rate zählt die ganze Runde (Abfrage + 50 ms Pause), so wie die CSV-Zeilen kommen; im Demo etwa 1–2 je Sekunde
+(mit allen 26 Werten 0,4). Leerlauf heißt für die Deutungen: Motor läuft (über 400 1/min), Stand (unter 1 km/h) und
+unter 1500 1/min; warm heißt Kühlmittel ab 80 °C. Werte, die ein Wagen nicht meldet, fallen samt Kachel weg.
 
 **Die Grenzwerte sind allgemeines OBD- und Werkstattwissen für Benzin-Saugmotoren, keine Suzuki-Angaben – für den
 SX4 nicht geprüft.** Die App schreibt das unter jede Seite. Alle Grenzen stehen als Konstanten in `dash/Interpretation.kt` (`Limits`).
@@ -92,7 +94,7 @@ SX4 nicht geprüft.** Die App schreibt das unter jede Seite. Alle Grenzen stehen
 | Kühlmittel | 80–105 °C Betriebstemperatur | 105–112 °C heiß (Stau, Lüfter) | ab 112 °C: anhalten | unter 60 kalt, 60–80 wird warm |
 | Korrektur lang | ±5 % unauffällig | bis ±10 % leicht mager/fett | über +10 % Falschluft? / unter −10 % Einspritzdüse oder Sonde? | (kalt mit Vermerk) |
 | Korrektur kurz (erst warm) | ±10 % | bis ±25 % | darüber | kalt: nicht bewertet |
-| Lambda vor Kat | 0,97–1,03 | – | – | fett unter 0,97, mager darüber, ab 1,8 Schub |
+| Lambda vor Kat | 0,97–1,03 | – | – | unter 0,90 fett (Volllast/Kaltstart), 0,90–0,97 etwas fett, über 1,03 mager, ab 1,8 Schub |
 | Sonde hinter Kat | warm 0,5–0,9 V „Kat arbeitet“ | – | – | unter 0,2 V Schub; sonst Erklärung |
 | Bordspannung, Motor an | 13,5–14,8 V lädt | 13,2–13,5 schwach, 14,8–15,0 kräftig | unter 13,2 lädt nicht, über 15,0 Überspannung | – |
 | Bordspannung, Motor aus | ab 12,4 V voll | 12,0–12,4 halb | unter 12,0 schwach | – |
@@ -100,7 +102,8 @@ SX4 nicht geprüft.** Die App schreibt das unter jede Seite. Alle Grenzen stehen
 | Ansaugluft | – | über 60 °C | – | kühle Luft = mehr Leistung |
 | Luftmasse (warmer Leerlauf) | ab 1,5 g/s | unter 1,5 g/s (Luftmassenmesser/Falschluft?) | – | Fahrt: Erklärung |
 | Drehzahl | – | über 6000 1/min | – | Motor aus (bis 400), Leerlauf, Kaltstart-Leerlauf, Fahrbetrieb |
-| Verbrauch | Schub; unter 6 l/100 km | Leerlauf über 1,5 l/h; über 9 l/100 km | – | 6–9 normal |
+| Verbrauch jetzt und Schnitt der Fahrt | Schub; unter 6 l/100 km | Leerlauf über 1,5 l/h; über 9 l/100 km | – | 6–9 normal |
+| Last (berechnet) | – | – | – | unter 20 % wenig, 20–70 % Teillast, darüber hoch |
 | km mit Kontrollleuchte | 0 | – | über 0: Fehler lesen | – |
 | km seit Fehlerlöschen | – | unter 100 km (AU-Bereitschaft?) | – | 0 km: frisch gelöscht oder nicht gezählt |
 | Prüfprogramme (PID 01) | alle fertig | offene nennen | MIL an: AU nicht bestanden | – |

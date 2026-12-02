@@ -83,6 +83,9 @@ class DashboardTest {
         assertTrue(DashPages.valueOf(pages[1].tiles[0], vals2, null).verdict!!.text.contains("km/h"))
         assertTrue(DashPages.valueOf(pages[1].tiles[1], vals2, null).value.matches(Regex("0,8\\d")))
         assertEquals("6,4", DashPages.valueOf(pages[1].tiles[2], vals2, null, tripAverageL100 = 6.43).value)
+        // auch der Fahrtschnitt bekommt eine Deutung, sobald er einen Wert hat
+        assertEquals(Level.NEUTRAL, DashPages.valueOf(pages[1].tiles[2], vals2, null, tripAverageL100 = 6.43).verdict!!.level)
+        assertEquals(Level.GOOD, DashPages.valueOf(pages[1].tiles[2], vals2, null, tripAverageL100 = 5.2).verdict!!.level)
         // Lesefehler: Strich und Grund
         val err = DashPages.valueOf(pages[0].tiles[0], listOf(LiveValue(0x05, null, "NO DATA")), null)
         assertEquals("–", err.value)

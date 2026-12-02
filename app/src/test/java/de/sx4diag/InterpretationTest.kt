@@ -10,6 +10,7 @@ import de.sx4diag.sim.AdapterProfile
 import de.sx4diag.sim.SimulatedElm327
 import de.sx4diag.sim.SimulatedSx4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -163,6 +164,40 @@ class InterpretationTest {
         assertEquals(1000.0, Interpretation.altitudeM(89.876), 2.0)
         assertTrue(Interpretation.baro(99.0).text, Interpretation.baro(99.0).text.contains("200 m über dem Meer")) // ≈ 196 m
         assertEquals("seit Motorstart: 2 min 30 s", Interpretation.runTime(150.0).text)
+    }
+
+    @Test
+    fun restlicheGrenzenBeidseitig() {
+        // Lambda: knapp unter 0,97 nur "etwas fett", ab 0,97 gut
+        assertTrue(Interpretation.lambda(0.969).text.startsWith("etwas fett"))
+        level(Level.NEUTRAL, Interpretation.lambda(0.969), "0,969")
+        // Motor läuft erst über 400 1/min – steuert Drehzahl, Spannung, Luftmasse, Sonde hinter Kat
+        assertEquals("Motor aus", Interpretation.rpm(400.0, Context(400.0, 0.0, 30.0)).text)
+        assertTrue(Interpretation.rpm(401.0, Context(401.0, 0.0, 30.0)).text.contains("Kaltstart"))
+        assertTrue(Interpretation.voltage(14.0, Context(400.0, 0.0, 90.0)).text.startsWith("Motor aus"))
+        assertEquals("Lichtmaschine lädt", Interpretation.voltage(14.0, Context(401.0, 0.0, 90.0)).text)
+        assertEquals("Motor aus", Interpretation.maf(2.6, Context(400.0, 0.0, 90.0)).text)
+        assertEquals("Motor aus", Interpretation.rearO2(0.7, Context(400.0, 0.0, 90.0)).text)
+        // Leerlauf: unter 1500 1/min und unter 1 km/h
+        assertTrue(Context(1499.0, 0.0, 90.0).idle)
+        assertFalse(Context(Limits.IDLE_MAX_RPM, 0.0, 90.0).idle)
+        assertTrue(Context(800.0, 0.99, 90.0).idle)
+        assertFalse(Context(800.0, Limits.IDLE_MAX_SPEED, 90.0).idle)
+        // warm ab 80 °C: Kurzzeit-Korrektur wird erst dann bewertet
+        level(Level.NEUTRAL, Interpretation.shortTrim(15.0, Context(800.0, 0.0, 79.9)), "79,9 °C")
+        level(Level.HINT, Interpretation.shortTrim(15.0, Context(800.0, 0.0, Limits.COOLANT_WARM)), "80 °C")
+        level(Level.NEUTRAL, Interpretation.maf(1.0, Context(800.0, 0.0, 79.9)), "Luftmasse kalt")
+        level(Level.HINT, Interpretation.maf(1.0, Context(800.0, 0.0, Limits.COOLANT_WARM)), "Luftmasse warm")
+        // Last: unter 20 wenig, 20–70 Teillast, darüber hoch
+        assertTrue(Interpretation.load(19.9).text.startsWith("wenig Last"))
+        assertEquals("Teillast", Interpretation.load(Limits.LOAD_LOW).text)
+        assertEquals("Teillast", Interpretation.load(Limits.LOAD_HIGH).text)
+        assertTrue(Interpretation.load(70.1).text.startsWith("hohe Last"))
+        // Fahrtschnitt: gleiche Grenzen wie der Momentanverbrauch
+        level(Level.GOOD, Interpretation.tripAverage(5.9), "Ø 5,9")
+        level(Level.NEUTRAL, Interpretation.tripAverage(Limits.L100_ECONOMIC), "Ø 6,0")
+        level(Level.NEUTRAL, Interpretation.tripAverage(Limits.L100_HIGH), "Ø 9,0")
+        level(Level.HINT, Interpretation.tripAverage(9.1), "Ø 9,1")
     }
 
     @Test

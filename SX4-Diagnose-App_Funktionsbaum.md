@@ -55,10 +55,12 @@ Legende: ✅ fertig (Verträge 1 bis 5) · 🧪 nur gegen Simulation geprüft ·
   45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
 - 2.4.4 ✅ 🧪 📱 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 noch nicht
 - 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
-- 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, 6 Seiten, je Seite nur deren Werte, Hoch/Quer, Aufnahme) – am SX4 noch nicht
+- 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, Hoch/Quer, Aufnahme) mit 6 Seiten, je Seite nur deren Werte – am SX4 noch nicht:
+  Motor · Verbrauch · Gemisch und Abgas · Last und Zündung · Elektrik und Umgebung · AU-Bereitschaft
 - 2.4.7 ✅ 🧪 📱 Deutung jedes Werts mit Stufe und Farbe; Grenzwerte allgemeines OBD-Wissen, für den SX4 unverifiziert (README)
 - 2.4.8 ✅ 🧪 Fahrtwerte (Zeit, Strecke, Ø l/100 km, min/max) – nie mit echter Fahrt
 - 2.4.9 ⏳ Eingelegter Gang (Übersetzungen/Reifengröße fehlen)
+- 2.4.10 ⛔ Öltemperatur, Öldruck, Tankfüllstand, Außentemperatur, km-Stand – meldet der SX4 über OBD nicht
 
 ### 2.5 Protokoll
 - 2.5.1 ✅ 📱 🚗 Jede Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt` (TX/RX, Zeit ab Verbindungsbeginn), teilen, gespeicherte Sitzungen

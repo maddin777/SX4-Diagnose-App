@@ -90,6 +90,7 @@ fun DashboardScreen(state: UiState, vm: DiagViewModel, onClose: () -> Unit) {
             Column(Modifier.padding(24.dp)) {
                 Text("Dashboard", style = MaterialTheme.typography.headlineSmall)
                 Text(if (state.connection != ConnState.CONNECTED) "Nicht verbunden." else "Der Wagen meldet keine Werte für das Dashboard.")
+                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 TextButton(onClick = close) { Text("Schließen") }
             }
         }
@@ -99,7 +100,8 @@ fun DashboardScreen(state: UiState, vm: DiagViewModel, onClose: () -> Unit) {
     LaunchedEffect(Unit) { vm.startTrip() }
     val pager = rememberPagerState { pages.size }
     // Nur die Werte der sichtbaren Seite abfragen
-    LaunchedEffect(pager.currentPage, supported) {
+    // Auch neu, wenn die Abfrage nicht lief (Bus war beim Öffnen belegt) und der Bus frei geworden ist
+    LaunchedEffect(pager.currentPage, supported, state.live, state.busy) {
         vm.changeLiveSelection(DashPages.queryPids(pages[pager.currentPage.coerceIn(pages.indices)], supported))
     }
 

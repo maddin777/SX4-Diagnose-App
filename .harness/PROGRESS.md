@@ -4,7 +4,7 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Kein aktiver Vertrag. Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
+- Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
 - Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 vom Nutzer freigegeben ("Passt, freigeben"), aktiv.
   Haltepunkte nach 1 (Deutungen) und 4 (Bildschirm).
@@ -35,6 +35,15 @@
 - [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-02 Vertrag 5, Einheit 6, Pruefer-Durchgang 1 DURCHGEFALLEN. Befunde und Behebung: Fahrtschnitt ohne Deutung
+  sobald er einen Wert hat -> Interpretation.tripAverage; Grenzen nicht alle beidseitig getestet (LAMBDA_LOW,
+  ENGINE_RUNNING_RPM, IDLE_MAX_RPM, warm 80 °C, Last) -> neuer Test restlicheGrenzenBeidseitig; Literale Last 20/70 und
+  Leerlauf 1 km/h -> Limits; Funktionsbaum ohne Seitenliste und ohne "was nicht geht" -> ergaenzt; README 7-11 PIDs ->
+  5-11, Lambda-Stufen und Leerlauf/warm-Definition; Rate mass nur Bus-Zeit -> jetzt Runde von Start zu Start (mit
+  Pause); Dashboard zeigt nach Fehler state.error; Abfrage startet neu, wenn der Bus beim Oeffnen belegt war (Effekt auf
+  live/busy); schnelles Schliessen/Oeffnen: startLive beendet eine auslaufende Schleife zuerst (cancelAndJoin);
+  PROGRESS-Widersprueche korrigiert. Screenshots aller Seiten im aktuellen Layout fehlen noch (Pixel). Der Pruefer hatte
+  scratchpad/check.bat auf Log-Ausgabe umgeschrieben -> wiederhergestellt. Beleg: Check Exit 0, 141 Tests.
 - 2026-12-02 Vertrag 5, Einheit 6 (laeuft): Gesamt-Checks mit --rerun gruen (BUILD SUCCESSFUL, 140 Tests),
   Arbeitsstand sauber; harness-pruefer gestartet, Urteil steht aus. Danach Befunde einarbeiten und Vertrag schliessen.
 - 2026-12-02 Vertrag 5, Einheit 5: README (Dashboard-Zeile, Abschnitt "Dashboard: Seiten, Abfrage und Deutungen" mit
@@ -48,7 +57,8 @@
   im Reiter Werte. VM: startTrip (laeuft beim Drehen weiter), closeDashboard, UiState.trip. Pixel-Befunde behoben:
   Kopfzeile im dunklen Design unsichtbar (Surface), Kacheltexte abgeschnitten (Hoehe nach Inhalt), Titel mitten im
   Wort umbrochen (kuerzere Titel, Seitentitel eigene Zeile), Deutungen wiederholten die Zahl, Fahrt begann beim
-  Drehen neu. Pixel im Demo (dunkles Design): alle 6 Seiten hoch (50-53), quer (54-56), 1,1-2,1 Aktualisierungen/s;
+  Drehen neu. Pixel im Demo (dunkles Design): alle 6 Seiten hoch nur im Stand VOR den Layout-Korrekturen (50_*), danach
+  hoch 52/53 und quer 54_quer_motor/55/56 (Nachtrag: vollstaendiger Durchlauf in Einheit 6), 1,1-2,1 Aktualisierungen/s;
   Aufnahme aus dem Dashboard: Datei mit 13 Zeilen und den Spalten der Seite (56_..csv im Notizordner), danach
   geloescht. Nicht am Geraet gesehen: Fahrtwerte beim Drehen erhalten (nur Code), helles Design des Dashboards.
   Beleg: Check Exit 0, 140 Tests.
@@ -309,6 +319,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- Pruefer und Stop-Gate bauen gleichzeitig mit Gradle -> "Could not delete app/build/tmp/kotlin-classes" (Exit 1),
+  kein Code-Fehler. Waehrend der Pruefer laeuft, nicht beenden bzw. das als bewusste Pause melden.
 - adb ueber WLAN: "svc power stayon usb" greift nicht (kein USB-Strom), das Pixel sperrt sich nach kurzer Zeit;
   Durchlaeufe kurz halten und vorher dumpsys window (isKeyguardShowing) pruefen.
 - Thread-Pruefung ueber den Namen: im Test (Assertions an) haengt kotlinx-coroutines " @coroutine#N" an den Namen.

@@ -362,10 +362,17 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         if (!BusRules.canStartLive(s.connection, s.busy, s.live, selection)) return
         liveSelection = selection
         _state.update { it.copy(live = true, error = null, fuel = null) }
+        // Eine noch auslaufende Schleife (Dashboard schnell zu und wieder auf) erst beenden: nie zwei Abfragen
+        val previous = liveJob
         liveJob = viewModelScope.launch {
+            previous?.cancelAndJoin()
+            var lastRound = 0L
             try {
                 while (isActive && _state.value.live) {
                     val t0 = System.nanoTime()
+                    // Rate über die ganze Runde von Start zu Start (Bus-Zeit + Pause), so wie die CSV-Zeilen kommen
+                    val sec = if (lastRound > 0) (t0 - lastRound) / 1e9 else 0.0
+                    lastRound = t0
                     val (values, rows) = bus.run {
                         val sess = session ?: throw IOException("Nicht verbunden")
                         // Auswahl kann sich während der Abfrage ändern (Dashboard-Seite); Aufnahme-Spalten bleiben
@@ -373,14 +380,13 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                         recording?.add(v, System.currentTimeMillis())
                         v to recording?.rows
                     }
-                    val sec = (System.nanoTime() - t0) / 1e9
                     val tripStatus = trip?.let { t ->
                         t.add(values, System.currentTimeMillis())
                         TripStatus(t.durationMs, t.distanceKm, t.liters, t.averageL100, t.ranges())
                     }
                     _state.update {
                         it.copy(
-                            liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else 0.0, fuel = Fuel.fromRound(values),
+                            liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else it.liveRateHz, fuel = Fuel.fromRound(values),
                             trip = tripStatus,
                             recording = it.recording?.let { r -> if (rows != null) r.copy(rows = rows) else r },
                         )

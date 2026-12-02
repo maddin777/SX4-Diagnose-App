@@ -33,7 +33,7 @@ data class TileValue(val value: String, val unit: String, val verdict: Verdict?)
 
 /**
  * Die Dashboard-Seiten. Jede Seite fragt nur ihre eigenen PIDs ab (plus Drehzahl, Geschwindigkeit, Kühlmittel für
- * die Deutung und Luftmasse/Lambda für Verbrauch und Fahrtschnitt) – 7 bis 11 statt 26 PIDs je Durchlauf.
+ * die Deutung und Luftmasse/Lambda für Verbrauch und Fahrtschnitt) – 5 bis 11 statt 26 PIDs je Durchlauf.
  */
 object DashPages {
     private fun pid(title: String, pid: Int, label: String = Pids.all.getValue(pid).name) = Tile(title, TileSource.Pid(pid, label))
@@ -140,7 +140,7 @@ object DashPages {
                 f.litersPer100Km?.let { TileValue(n(it, 1), "l/100 km", Interpretation.fuel(f, ctx)) }
                     ?: TileValue("–", "l/100 km", Verdict(Level.NEUTRAL, "erst ab ${Fuel.MIN_SPEED_KMH.toInt()} km/h"))
             } ?: TileValue("–", "l/100 km", null)
-            TileSource.TripAverage -> tripAverageL100?.let { TileValue(n(it, 1), "l/100 km", null) }
+            TileSource.TripAverage -> tripAverageL100?.let { TileValue(n(it, 1), "l/100 km", Interpretation.tripAverage(it)) }
                 ?: TileValue("–", "l/100 km", Verdict(Level.NEUTRAL, "noch zu wenig Strecke"))
             TileSource.ReadinessMonitors -> readinessValue(readiness)
         }

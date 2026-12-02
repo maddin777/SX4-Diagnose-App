@@ -19,7 +19,7 @@ data class Verdict(val level: Level, val text: String)
 data class Context(val rpm: Double? = null, val speedKmh: Double? = null, val coolantC: Double? = null) {
     val engineRunning: Boolean get() = (rpm ?: 0.0) > Limits.ENGINE_RUNNING_RPM
     val warm: Boolean get() = (coolantC ?: 0.0) >= Limits.COOLANT_WARM
-    val idle: Boolean get() = engineRunning && (speedKmh ?: 0.0) < 1.0 && (rpm ?: 0.0) < Limits.IDLE_MAX_RPM
+    val idle: Boolean get() = engineRunning && (speedKmh ?: 0.0) < Limits.IDLE_MAX_SPEED && (rpm ?: 0.0) < Limits.IDLE_MAX_RPM
 
     companion object {
         fun of(values: List<LiveValue>): Context {
@@ -35,7 +35,14 @@ data class Context(val rpm: Double? = null, val speedKmh: Double? = null, val co
  */
 object Limits {
     const val ENGINE_RUNNING_RPM = 400.0
+
+    // Leerlauf = Motor läuft, Stand (unter 1 km/h) und unter 1500 1/min (erhöhter Kaltstart-Leerlauf eingeschlossen)
     const val IDLE_MAX_RPM = 1500.0
+    const val IDLE_MAX_SPEED = 1.0
+
+    // Berechnete Last (%): unter 20 kaum Last, über 70 hohe Last
+    const val LOAD_LOW = 20.0
+    const val LOAD_HIGH = 70.0
 
     // Kühlmittel (°C): Thermostat öffnet bei Motoren dieser Art um 80–90 °C, Lüfter um 95–105 °C
     const val COOLANT_COLD = 60.0
@@ -141,8 +148,8 @@ object Interpretation {
     }
 
     fun load(v: Double): Verdict = when {
-        v < 20 -> Verdict(Level.NEUTRAL, "wenig Last – Leerlauf, Rollen oder Schub")
-        v <= 70 -> Verdict(Level.NEUTRAL, "Teillast")
+        v < Limits.LOAD_LOW -> Verdict(Level.NEUTRAL, "wenig Last – Leerlauf, Rollen oder Schub")
+        v <= Limits.LOAD_HIGH -> Verdict(Level.NEUTRAL, "Teillast")
         else -> Verdict(Level.NEUTRAL, "hohe Last – kräftig Gas")
     }
 
@@ -244,6 +251,13 @@ object Interpretation {
             v >= Limits.BATTERY_WEAK -> Verdict(Level.HINT, "Motor aus: Batterie halb voll")
             else -> Verdict(Level.WARN, "Motor aus: Batterie schwach")
         }
+    }
+
+    /** Durchschnitt der Fahrt (l/100 km), gleiche Grenzen wie der Momentanverbrauch. */
+    fun tripAverage(l100: Double): Verdict = when {
+        l100 < Limits.L100_ECONOMIC -> Verdict(Level.GOOD, "sparsame Fahrt")
+        l100 <= Limits.L100_HIGH -> Verdict(Level.NEUTRAL, "normaler Schnitt")
+        else -> Verdict(Level.HINT, "hoher Schnitt – Kurzstrecke, Stadt oder Kälte")
     }
 
     fun fuel(f: FuelRate, ctx: Context): Verdict {
