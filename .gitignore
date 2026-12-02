@@ -1,0 +1,7 @@
+# claude-harness
+.harness/state.json
+.harness/state.tmp*
+.harness/trace.jsonl
+.harness/trace.old.jsonl
+.harness/check.log
+.claude/settings.json.bak-harness
