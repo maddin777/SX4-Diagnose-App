@@ -5,45 +5,51 @@ Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M1
 SAE J1979. Funktionsumfang und Ausbaustufen: siehe [SX4-Diagnose-App_Funktionsbaum.md](SX4-Diagnose-App_Funktionsbaum.md).
 Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (KW1281 über KKL-Kabel).
 
-## Stand 0.1.0 (Vertrag 1: OBD-II-Grundversion)
+## Stand 0.1.0 (Verträge 1 und 2)
 
-> **Noch nie am echten Auto gelaufen.** Alles unten ist gegen einen simulierten ELM327 und einen simulierten SX4
-> getestet und im Demo-Modus am Pixel 7 Pro durchgeklickt. Bluetooth-Verbindung und Berechtigungsdialog sind
-> gebaut, aber auf dem Handy noch nicht ausgeführt. Offen: ein erster Lauf mit dem blauen „OBD II Mini“ am SX4,
-> nur lesend.
+> **Erster echter Lauf am SX4 am 02.12.2026** – Pixel 7 Pro, blauer „OBD II Mini“-Adapter, nur gelesen:
+> Verbinden, Fahrzeug lesen, Adapter-Selbsttest, Fehler lesen, Live-Werte. Der Mitschnitt liegt als
+> `app/src/test/resources/real/SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt` im Projekt; `RealSx4ReplayTest`
+> spielt ihn ab. **Am Auto noch nie gemacht:** Fehler löschen (Mode 04), ein Freeze Frame mit echtem Fehler,
+> Fahrt mit Geschwindigkeit > 0.
 
 | Funktion | Stand |
 |---|---|
-| Bluetooth: Berechtigung „Geräte in der Nähe“ (ab Android 12), gekoppelte Geräte zur Auswahl (OBD-Adapter zuerst), gewähltes Gerät gemerkt | gebaut, am Handy nicht ausgeführt |
-| Verbinden in drei Anläufen: SPP sicher → SPP unsicher → RFCOMM Kanal 1 (Ausweg für billige Nachbauten), jeder Versuch im Log | gebaut, ungetestet |
-| ELM327-Schicht: Init `ATZ ATE0 ATL0 ATS0 ATH1 ATSP0`, Antwort bis `>`, `SEARCHING...`, Fehlermeldungen (`NO DATA`, `UNABLE TO CONNECT`, `CAN ERROR`, `BUS INIT: ...ERROR`, `?`, `STOPPED` …), Zeitüberschreitung mit Neusynchronisieren, ISO-TP-Mehrfachrahmen mit Kopfzeilen, mehrere antwortende Steuergeräte, K-Line-Zeilen | fertig, nur gegen Simulation (`Elm327Test`, 21 Tests) |
-| Robust gegen Nachbauten: Echo trotz ATE0, Leerzeichen trotz ATS0, Leerzeilen, unlesbare Zeichen, abgelehnte AT-Befehle; Füllbytes zählen nicht (Länge aus dem PCI-Byte) | fertig, nur gegen Simulation |
-| Adapter-Selbsttest: ATI, AT@1, ATDP/ATDPN, ATRV, ATIGN, ATCS, ATPPS, ATAT1, ATCAF1 + Fahrzeug ansprechen; Urteil „wie ein ELM327“ / „Nachbau, brauchbar“ / „ungeeignet“; Hinweis bei Kennung v1.5 (gab es nur bei Nachbauten). Nur lesende Befehle, danach erneute Init | fertig, gegen sauberen und schlechten simulierten Adapter (`AdapterCheckTest`); am Pixel im Demo gesehen |
-| Fahrzeug: Fahrgestellnummer (Mode 09), Protokoll, unterstützte PIDs (Ketten 0100/0120/0140/0160 …) | fertig, nur gegen Simulation |
-| Fehler: gespeichert (03), anstehend (07), permanent (0A), P/C/B/U, Einordnung nur aus der Codestruktur (z. B. P03xx = Zündung/Aussetzer), Freeze Frame (Mode 02) | fertig, nur gegen Simulation |
-| Bereitschaft (PID 01) für Benziner: Motorkontrollleuchte, Anzahl Fehler, je Prüfprogramm vorhanden/fertig; Hinweis, dass die AU mit leuchtender MIL nicht besteht | fertig, nur gegen Simulation |
-| **Fehler löschen (Mode 04)** nur nach Lesen, mit Rückfrage, Warnung zum AU-Bereitschaftsstatus und Pflicht-Haken „Verstanden“. Technisch abgesichert: ohne einmal verwendbare Bestätigung sendet die App nie `04`, mit ihr genau einmal (kein automatisches Wiederholen nach `STOPPED`, dann „bitte neu lesen“); leere Befehle und Steuerzeichen sind gesperrt (der ELM327 würde sonst den letzten Befehl wiederholen bzw. zwei Befehle ausführen) | fertig, getestet; am Pixel im Demo gelöscht |
-| Live-Werte: nur was der Wagen meldet und die App umrechnen kann (04, 05, 06–09, 0B–11, 14–1B, 1F, 21, 2F, 30, 31, 33, 34, 42, 46), Auswahl, Durchläufe/s | fertig, Formeln gegen J1979-Beispielbytes getestet, nicht gegen Messgerät |
+| Bluetooth: Berechtigung „Geräte in der Nähe“ (ab Android 12), gekoppelte Geräte zur Auswahl (OBD-Adapter zuerst), gewähltes Gerät gemerkt | **am SX4 gelaufen** |
+| Verbinden in drei Anläufen: SPP sicher → SPP unsicher → RFCOMM Kanal 1 (Ausweg für billige Nachbauten), jeder Versuch im Log | **SPP sicher am SX4 beim ersten Versuch**; die beiden Auswege ungetestet |
+| ELM327-Schicht: Init `ATZ ATE0 ATL0 ATS0 ATH1 ATSP0`, Antwort bis `>`, `SEARCHING...`, Fehlermeldungen (`NO DATA`, `UNABLE TO CONNECT`, `CAN ERROR`, `BUS INIT: ...ERROR`, `?`, `STOPPED` …), Zeitüberschreitung mit Neusynchronisieren, ISO-TP-Mehrfachrahmen mit Kopfzeilen, mehrere antwortende Steuergeräte, K-Line-Zeilen | **am SX4: Init, SEARCHING, NO DATA, Einzelrahmen**; der Rest nur gegen Simulation (`Elm327Test`) – der SX4 schickt bei diesen Diensten keine Mehrfachrahmen |
+| Robust gegen Nachbauten: Echo trotz ATE0, Leerzeichen trotz ATS0, Leerzeilen, unlesbare Zeichen, abgelehnte AT-Befehle; Füllbytes zählen nicht (Länge aus dem PCI-Byte) | nur gegen Simulation – der Mini-Adapter hält sich an E0/L0/S0 |
+| Adapter-Selbsttest: ATI, AT@1, ATDP/ATDPN, ATRV, ATIGN, ATCS, ATPPS, ATAT1, ATCAF1 + Fahrzeug ansprechen; Urteil „wie ein ELM327“ / „Nachbau, brauchbar“ / „ungeeignet“; Hinweise bei Kennung v1.5 (gab es nur bei Nachbauten) und bei Befehlen, die nur „OK“ statt eines Werts liefern | **am SX4 gelaufen**: „ELM327 v1.5“, ATPPS abgelehnt, ATIGN/ATCS nur „OK“ → „Nachbau, brauchbar“ |
+| Fahrzeug: Protokoll, unterstützte PIDs (Ketten 0100/0120/0140/0160 …), Fahrgestellnummer (Mode 09) | **am SX4**: CAN 11 Bit/500 kBit/s (A6), 29 PIDs. **Der SX4 liefert keine Fahrgestellnummer** (0902 → NO DATA); die App zeigt „vom Fahrzeug nicht geliefert“. VIN-Dekodierung nur gegen Simulation |
+| Fehler: gespeichert (03), anstehend (07), permanent (0A), P/C/B/U, Einordnung nur aus der Codestruktur (z. B. P03xx = Zündung/Aussetzer), Freeze Frame (Mode 02) | **am SX4: 03/07 gelesen (keine Fehler), 0A nicht unterstützt, Freeze-Frame-Abfrage (keiner gespeichert)**; Codes und Freeze-Frame-Werte nur gegen Simulation |
+| Bereitschaft (PID 01) für Benziner: Motorkontrollleuchte, Anzahl Fehler, je Prüfprogramm vorhanden/fertig; Hinweis, dass die AU mit leuchtender MIL nicht besteht | **am SX4**: Kat und Lambdasonde offen, Sondenheizung wurde während der Sitzung fertig |
+| **Fehler löschen (Mode 04)** nur nach Lesen, mit Rückfrage, Warnung zum AU-Bereitschaftsstatus und Pflicht-Haken „Verstanden“. Technisch abgesichert: ohne einmal verwendbare Bestätigung sendet die App nie `04`, mit ihr genau einmal (kein automatisches Wiederholen nach `STOPPED`, dann „bitte neu lesen“); leere Befehle und Steuerzeichen sind gesperrt (der ELM327 würde sonst den letzten Befehl wiederholen bzw. zwei Befehle ausführen) | fertig, getestet; am Pixel im Demo gelöscht; **am Auto nie gesendet** |
+| Live-Werte: nur was der Wagen meldet und die App umrechnen kann (04, 05, 06–09, 0B–11, 14–1B, 1F, 21, 2F, 30, 31, 33, 34, 42, 46), Auswahl, Durchläufe/s | **am SX4: 18 Werte**, Umrechnung im Abspieltest von Hand nachgerechnet; nicht mit einem Messgerät verglichen. Etwa 70–140 ms je Wert, 18 Werte ≈ 1,7 s |
 | Ein Bus-Thread für alle Adapterzugriffe (Live, Knöpfe, Selbsttest überlappen nie); Adapter-Ausfall trennt, „Zündung aus“ nicht | fertig; `BusRulesTest` prüft den Bus-Thread selbst, dass das ViewModel jeden Zugriff darüber leitet, ist nur durch Lesen des Codes belegt (Ausnahme: beim Beenden der App wird der Socket direkt geschlossen) |
-| Protokoll jeder Verbindung als Datei (letzte 20, je max. 20 MB), Rohzeilen an/aus, als Datei teilbar | fertig, am Pixel gesehen |
-| Demo-Modus: simulierter SX4 mit den PIDs und Prüfprogrammen des echten Wagens (Car-Scanner-Export 02.12.2026), erfundene Fehler P0420 (gespeichert, MIL an, Freeze Frame) und P0301 (anstehend), wahlweise mit schlechtem Nachbau | fertig, am Pixel durchgeklickt |
+| Protokoll jeder Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt\|demo>.txt` (Zeit ab Verbindungsbeginn, letzte 20, je max. 20 MB), Rohzeilen an/aus, als Datei teilbar; ältere `log_…`-Dateien bleiben sichtbar | **am SX4 gelaufen** (damals noch `log_…`) |
+| Demo-Modus: simulierter SX4 mit PIDs, Prüfprogrammen und fehlender VIN wie beim echten Wagen, Adapter wie der Mini (`OBD_II_MINI`, ~90 ms je Anfrage), erfundene Fehler P0420 (gespeichert, MIL an, Freeze Frame) und P0301 (anstehend); wahlweise schlechter Nachbau | fertig, am Pixel durchgeklickt |
 | CSV-Aufzeichnung, Dashboard, Wartungsbuch, Fehlerklartexte | später, eigene Verträge |
 
 ### Was über den echten SX4 bekannt ist
 
-Aus einem Car-Scanner-Export des Nutzers (02.12.2026): Der Wagen meldet die PIDs
-01 03 04 05 06 07 0C 0D 0E 0F 10 11 13 15 1C 1F 21 2E 30 31 33 34 42 43 45 47 49 4A 4C.
-Also **Luftmasse (10) statt Saugrohrdruck (0B)**, eine **Breitband-Lambdasonde vorn an PID 34** (nicht 14) und die
-Sprungsonde hinter dem Kat an 15. Prüfprogramme: Aussetzer, Kraftstoffsystem, Bauteile, Katalysator, Lambdasonde,
-Sondenheizung – keine Tankentlüftung, keine AGR. Car Scanner hat sich mit dem Mini-Adapter verbunden; das Protokoll
-(vermutlich CAN 11 Bit/500 kBit/s) ist damit nicht belegt.
+Aus dem ersten Lauf (02.12.2026) und einem Car-Scanner-Export:
+- Protokoll **ISO 15765-4 CAN 11 Bit/500 kBit/s**, ein Motorsteuergerät an **7E8**.
+- Gemeldete PIDs: 01 03 04 05 06 07 0C 0D 0E 0F 10 11 13 15 1C 1F 21 2E 30 31 33 34 42 43 45 47 49 4A 4C.
+  Also **Luftmasse (10) statt Saugrohrdruck (0B)**, eine **Breitband-Lambdasonde vorn an PID 34** und die
+  Sprungsonde hinter dem Kat an 15.
+- Prüfprogramme: Aussetzer, Kraftstoffsystem, Bauteile, Katalysator, Lambdasonde, Sondenheizung – keine
+  Tankentlüftung, keine AGR.
+- **Keine Fahrgestellnummer über OBD** (Mode 09 PID 02 bleibt ohne Antwort), keine permanenten Fehler (Mode 0A).
+- Am 02.12.2026: keine Fehler, MIL aus; Strecke und Warmläufe seit dem Löschen (PID 31/30) = 0 – der
+  Fehlerspeicher war also kurz vorher gelöscht worden (z. B. Batterie abgeklemmt), daher die offenen Prüfprogramme.
 
 ### Was die Tests prüfen – und was nicht
 
-66 Unit-Tests laufen gegen `SimulatedElm327` (Profile „sauber“ und „billiger Nachbau“) und `SimulatedSx4`.
-Beide sind nach Datenblatt bzw. J1979 und nach denselben Annahmen gebaut wie die App. Ein Abspieltest mit
-**echten** Adapterantworten fehlt noch: Sobald es eine Protokolldatei vom SX4 gibt, wird daraus ein Test, der
-die App Zeile für Zeile gegen den echten Mitschnitt laufen lässt (wie `RealEcuReplayTest` in der T4-App).
+Die meisten Unit-Tests laufen gegen `SimulatedElm327` (Profile „sauber“, „OBD II Mini“ und „billiger Nachbau“) und
+`SimulatedSx4`, die nach Datenblatt bzw. J1979 und nach denselben Annahmen gebaut sind wie die App.
+Zusätzlich spielt **`RealSx4ReplayTest`** den echten Mitschnitt ab: Die App muss Befehl für Befehl dasselbe senden
+wie am Auto (181 Befehle), die Werte sind von Hand aus den Rohbytes gerechnet. Derselbe Test prüft, dass das
+Demo-Profil „OBD II Mini“ im Selbsttest wie der echte Adapter antwortet.
 
 ## Bauen
 
@@ -66,16 +72,16 @@ D:\Android\Sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app
 
 Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekannten Quellen“ einmal erlauben).
 
-## Erster Test am Auto (nur lesend)
+## Am Auto (nur lesend)
 
-1. Adapter in die OBD-Buchse (dort, wo Car Scanner schon lief), Zündung an.
-2. In den Android-Einstellungen koppeln (Name meist „OBDII“, PIN 1234 oder 0000).
+1. Adapter in die OBD-Buchse, Zündung an.
+2. In den Android-Einstellungen koppeln (Name „OBDII“, PIN meist 1234 oder 0000).
 3. App: Demo-Modus aus, **Bluetooth erlauben**, Adapter auswählen, **Verbinden**.
 4. **Adapter-Selbsttest** im Reiter Verbindung – zeigt, was der Nachbau kann und was nicht.
-5. Reiter **Fahrzeug** (VIN, Protokoll, Bereitschaft), **Fehler lesen**, **Werte** live (Motor im Leerlauf).
+5. Reiter **Fahrzeug** (Protokoll, Bereitschaft), **Fehler lesen**, **Werte** live.
 6. **Nicht** „Löschen“ tippen – setzt den AU-Bereitschaftsstatus zurück.
 7. Reiter **Log** → **Teilen**: Die Protokolldatei
-   (`Android/data/de.sx4diag/files/logs/log_<Datum>_<Uhrzeit>_bt.txt`) ist die Grundlage für den Abspieltest.
+   (`Android/data/de.sx4diag/files/logs/SX4-Diagnose_<Datum>_<Uhrzeit>_bt.txt`) ist die Grundlage für weitere Abspieltests.
 
 **Wenn es nicht klappt:**
 - „Adapter nicht erreichbar“: Zündung an? Gekoppelt? Läuft gleichzeitig eine andere OBD-App (Car Scanner) mit dem Adapter? Im Log stehen alle drei Verbindungsversuche.
@@ -90,7 +96,7 @@ Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekan
 | `elm` | `ElmTransport`, `Elm327`, `ElmFrames` (ISO-TP), `AdapterCheck`, `ClearDtcConfirmation` |
 | `obd` | `ObdClient`, `Pids`, `Dtc`, `Readiness` |
 | `bt` | `BluetoothAccess`, `BluetoothElmTransport` |
-| `sim` | `SimulatedElm327`, `AdapterProfile`, `SimulatedSx4` (Tests und Demo) |
+| `sim` | `SimulatedElm327`, `AdapterProfile` (sauber, OBD II Mini, Nachbau), `SimulatedSx4` (Tests und Demo) |
 | Wurzel | `DiagSession` (Abläufe, ohne Android testbar), `DiagViewModel`, `BusRules`, `MainActivity` |
 | `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log |
 

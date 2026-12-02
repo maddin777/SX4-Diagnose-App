@@ -102,6 +102,8 @@ private fun SessionList(files: List<File>, running: File?, onShare: (File) -> Un
                     Text(TraceFileStore.displayName(f.name), style = MaterialTheme.typography.bodyMedium)
                     val size = String.format(java.util.Locale.GERMANY, "%.1f KB", f.length() / 1024.0)
                     Text(if (f == running) "$size · läuft" else size, style = MaterialTheme.typography.bodySmall)
+                    // Dateiname, wie er beim Teilen ankommt (z. B. SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt)
+                    Text(f.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(onClick = { onShare(f) }) { Text("Teilen") }
             }
