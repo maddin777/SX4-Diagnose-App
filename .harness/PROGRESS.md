@@ -4,7 +4,9 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Kein aktiver Vertrag. Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
+- Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C) am 2026-12-02 vom Nutzer freigegeben ("Nimm E5 und Freigabe"),
+  aktiv. Haltepunkte nach 2 und 4. Danach Vertrag 5 Dashboard (Skizze unter Material).
+- Vertrag 3 (Wartungsbuch) am 2026-12-02 abgeschlossen, Pruefer Durchgang 2 BESTANDEN
   (Durchgang 1 DURCHGEFALLEN, Befunde behoben), 107 Tests. Drive am Pixel gespeichert und wiederhergestellt; Verknuepfung
   zur Datei SX4-Wartungsbuch.md (googlemail-Drive, Meine Ablage) bleibt als Sicherung. Mail-Versand am Geraet nie ausgefuehrt.
 - Vertrag 2 (Echter Mitschnitt vom SX4) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN;
@@ -22,6 +24,13 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
+### Vertrag 4: CSV-Aufzeichnung
+- [ ] 1. Weitere PIDs umrechnen: 03 Regelkreisstatus (Text), 2E, 43, 45, 47, 49, 4A, 4C; Reading mit optionalem Text | Beleg: ObdTest/PidsTest gegen Handbeispiele
+- [ ] 2. CSV-Format und Recorder (rein JVM, aus T4 angepasst): Kopf aus den Readings der gewaehlten PIDs, Zeile je Durchlauf, BOM/Semikolon/Dezimalkomma, leere Zellen, Text-Spalten; Verbrauchsrechnung aus Luftmasse und Lambda | Beleg: CsvRecordingTest, FuelTest ⏸
+- [ ] 3. Einbindung: Recorder im Live-Durchlauf (Bus-Thread), eigener TraceFileStore "SX4-Aufzeichnung_"/".csv" (letzte 30), Ende bei Anhalten/Trennen/Fehler | Beleg: Test mit simuliertem SX4 und echtem Mitschnitt
+- [ ] 4. Reiter Werte: Aufnahme-Knopf, Dauer/Zeilen, Bildschirm an, Verbrauch als Wert, Liste Teilen/Loeschen; Pixel-Durchlauf im Demo | Beleg: Checks Exit 0, Screenshots ⏸
+- [ ] 5. README und Funktionsbaum | Beleg: Checks Exit 0
+- [ ] 6. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 3, Einheit 1: Paket `de.sx4diag.wartung` - PartDate/EntryKind (aus T4), Model (Entry, MaintenanceBook
@@ -182,6 +191,8 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 4, 2026-12-02: Verbrauchsrechnung mit Super E5 (Nutzer): stoechiometrisch 14,7 kg Luft je kg Kraftstoff,
+  Dichte 0,745 kg/l. Dashboard nicht in Vertrag 4, sondern als Vertrag 5 danach.
 - Vertrag 3, 2026-12-02 nach Pruefer-Befund, Nutzer: "der Wagen hat einen km Stand von ca 117000km, also alles was davor
   war kann abgehakt werden". Daher: einmalige Neuwagen-Pruefungen (Handbremse 5-4, Getriebeoel Ü*1 nach 15 000 km)
   nicht gerechnet, sondern als erledigter Hinweis. Vertragstext ("Lenkung bzw. Getriebeoel erste Pruefung") bleibt
@@ -226,6 +237,19 @@
 ## Blockiert
 
 ## Material fuer spaetere Vertraege
+- VERTRAG 5 DASHBOARD (Skizze, Nutzerwunsch 02.12.2026: "genauso wie vorgeschlagen", formell anlegen nach Vertrag 4).
+  Vorbild T4-App de.t4diag.dash (Dashboard.kt, DashboardScreen, DashGauges: Seiten, Grenzwerte, Kacheln, Tag/Nacht, Querformat).
+  NUTZERVORGABE: zu JEDEM Wert eine Erklaerung bzw. Deutung im Klartext, z. B. Regelkreis "warm / Kaltstart",
+  Kuehlmittel "kalt / Betriebstemperatur / heiss", Langzeit-Korrektur "unauffaellig / Falschluft? / zu fett?".
+  Grenzwerte sind allgemeines OBD-Wissen, fuer den SX4 unverifiziert -> so kennzeichnen.
+  Seiten mit je 4-6 Werten (~2 Aktualisierungen/s): Motor (Kuehlmittel °C, Ansaugluft, Regelkreis, Laufzeit),
+  Verbrauch (l/h, l/100 km, Fahrtdurchschnitt; aus Vertrag 4), Gemisch (Kurz-/Langzeit-Korrektur, Lambda vor Kat,
+  Sonde hinter Kat = Kat-Zustand), Last (berechnete/absolute Last, Gaspedal, Drosselklappe ist/soll, Zuendzeitpunkt =
+  Klopfregelung), Elektrik/Umgebung (Bordspannung = Lichtmaschine/Batterie, Luftdruck = Hoehe, Tankentlueftung),
+  AU-Bereitschaft (Warmlaufzyklen/Strecke seit Fehlerloeschen, Pruefprogramme).
+  Berechnet: eingelegter Gang aus Drehzahl/Geschwindigkeit (Uebersetzungen des SX4 noch beschaffen oder aus
+  Aufzeichnungen lernen), Max-/Durchschnittswerte der Fahrt. Aufnahme vom Dashboard aus (CSV aus Vertrag 4).
+  Nicht moeglich (SX4 meldet nicht): Oeltemperatur, Oeldruck, Tankfuellstand, Aussentemperatur, km-Stand.
 - WARTUNGSPLAN laut BORDBUCH DES NUTZERS (Fotos 02.12.2026, S. 8-3 bis 8-6) - massgeblich fuer Vertrag 3.
   (Die vorher geschickten ManualsLib-Seiten 7-x mit Takt 20 000 km gelten NICHT fuer diesen Wagen.)
   Raster S. 8-3/8-4: Spalten 15/30/45/60/75/90 tausend km = 12/24/36/48/60/72 Monate, "was zuerst eintritt";

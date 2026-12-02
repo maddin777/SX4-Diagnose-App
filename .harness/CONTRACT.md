@@ -10,8 +10,8 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: erledigt
-ziel: Reiter "Wartung" fuer den SX4 - Wartungsplan nach dem Bordbuch des Nutzers (S. 8-3 bis 8-6, Klasse 1 Benziner, Takt 15 000 km / 12 Monate, extreme Fahrbedingungen A-H einzeln waehlbar) mit Faelligkeiten nach km oder Monaten (was zuerst kommt), Wartungshistorie zum Pflegen, Sicherung als Datei in Google Drive und Export per Mail - nach dem Muster der T4-App
+status: aktiv
+ziel: Die App rechnet zusaetzlich die vom SX4 gemeldeten PIDs 03, 2E, 43, 45, 47, 49, 4A, 4C um, und die Live-Werte im Reiter "Werte" lassen sich als CSV-Datei aufzeichnen (eine Zeile je Durchlauf, Spalten wie in der App, deutsches Excel), dazu berechneter Momentanverbrauch aus der Luftmasse; Aufzeichnungen werden im Reiter gelistet, geteilt und geloescht - nach dem Muster der T4-App
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
   - app/**
@@ -21,15 +21,16 @@ nie:
   - local.properties
   - "**/build/**"
 fertig_wenn:
-  - Jeder Wartungspunkt des Bordbuchs fuer Klasse 1 (S. 8-3/8-4 Motor, Zuendung, Kraftstoffanlage, Abgasregelung, Bremsen, Chassis/Karosserie; ohne Diesel-, Automatik- und reine 4WD-Zeilen) steht im Code mit Pruefen/Wechseln, km- und Monatsintervall, Sonderregeln wie im Heft (Kuehlmittel blau erstmals 150 000 km/96 Mon., dann 75 000/48; Lenkung bzw. Getriebeoel erste Pruefung nach 15 000 km) und Seitenangabe; ein Wechsel zaehlt auch als Pruefung; die extremen Fahrbedingungen A-H (S. 8-5/8-6) sind einzeln waehlbar und verkuerzen nur die Punkte mit passendem Code; dazu HU/AU alle 24 Monate (Gesetz) (jetzt rot - es gibt kein Wartungsmodell)
-  - MaintenancePlanTest rechnet Faelligkeiten gegen von Hand gerechnete Beispiele (km oder Monate, was zuerst kommt; erster Wechsel vs. Folgeintervall; Wechsel setzt Pruefung zurueck; Bedingung gewaehlt/nicht gewaehlt; "ueberfaellig/bald/ok/unbekannt") und prueft die Tabelle gegen die Spalten 15-90 tkm des Hefts (jetzt rot - Test fehlt)
-  - Historie: Eintraege (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, loeschen mit Rueckfrage; km-Stand von Hand (der SX4 meldet keinen Kilometerstand ueber OBD); lokal als JSON gespeichert; Intervalle in der App aenderbar
-  - Sicherung "SX4-Wartungsbuch.md" in Google Drive ueber den Android-Dateidialog (lesbarer Teil + JSON-Block, "Aus Datei laden" stellt identisch wieder her) und Mail-Export mit CSV (Semikolon, Dezimalkomma, UTF-8 mit BOM), getestet wie in der T4-App
-  - Am Pixel gesehen (Screenshots): Reiter Wartung mit Faelligkeiten, Eintrag anlegen, Plan umschalten, Drive-Datei gespeichert und wieder geladen
-  - README und Funktionsbaum beschreiben das Wartungsbuch und woher jedes Intervall stammt
+  - Umrechnung nach SAE J1979 fuer 03 Regelkreisstatus als Text mit Deutung ("geregelt - warm, Lambdaregelung aktiv", "ungeregelt - Kaltstart/Warmlauf", "ungeregelt - Schub (Einspritzung aus) oder Volllast", "ungeregelt - Fehler, Fehlerspeicher lesen", "geregelt, aber Sondenfehler"), 2E Tankentlueftung soll %, 43 absolute Last %, 45 relative Drosselklappe %, 47 Drosselklappe B %, 49/4A Gaspedal D/E %, 4C Drosselklappe soll %; Test gegen von Hand gerechnete Rohbytes (jetzt rot - werden nicht umgerechnet); im Reiter Werte waehlbar und in der CSV; am echten SX4 unbestaetigt, bis der Adapter wieder dran ist
+  - CsvRecordingTest prueft das Format - UTF-8 mit BOM, Semikolon, Dezimalkomma, Kopfzeile "Zeit [s];Uhrzeit;<Wert> [Einheit];...", eine Zeile je Durchlauf, Spalten ab Start fest (PID 34 ergibt zwei Spalten Lambda und Sondenstrom), leere Zelle wenn ein Wert in einem Durchlauf fehlt, Felder mit Semikolon/Anfuehrungszeichen escaped (jetzt rot - Test fehlt)
+  - Berechneter Verbrauch (l/h, bei Fahrt auch l/100 km) aus Luftmasse (PID 10) und Lambda (PID 34, sonst 1,0) mit Kraftstoff-Kennwerten als Konstanten im Code; Test gegen von Hand gerechnete Beispiele (Stand, Fahrt, Schubabschaltung, Luftmasse fehlt) (jetzt rot)
+  - Aufzeichnung laeuft nur zusammen mit "Live" und ueber den Bus-Thread; Dateien "SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt|demo>.csv" in einem eigenen Ordner, die letzten 30 bleiben, Datei ohne Datenzeile wird verworfen; Test mit dem simulierten SX4 und mit dem echten Mitschnitt (RealSx4ReplayTest-Daten) ergibt eine lesbare CSV
+  - Reiter Werte: Aufnahme starten/stoppen, Anzeige Dauer und Zeilen, Bildschirm bleibt waehrend der Aufnahme an, Liste der Aufzeichnungen mit Teilen und Loeschen (Rueckfrage)
+  - Am Pixel im Demo-Modus gesehen (Screenshots): Aufnahme, Liste, Datei geteilt bzw. Inhalt per adb geprueft
+  - README und Funktionsbaum beschreiben Aufzeichnung, Spalten, Verbrauchsrechnung und ihre Genauigkeit
 checks:
   - set "JAVA_HOME=D:\Tools\jdk-17.0.21+9" && set "ANDROID_HOME=D:\Android\Sdk" && .\gradlew.bat testDebugUnitTest assembleDebug --console=plain
-haltepunkte: 1, 3
+haltepunkte: 2, 4
 ```
 
 `haltepunkte`: `keine` | `jede_einheit` | Einheitsnummern (`2, 4`). Nach einer
@@ -57,6 +58,10 @@ haltepunkte: jede_einheit
 
 ## Notizen
 
+- Vertrag 4 (Entwurf 2026-12-02): CSV-Aufzeichnung der Live-Werte. Vertraege 1-3 erledigt. Vorbild: T4-App
+  de.t4diag.rec.CsvRecording (CsvFormat, LiveRecorder) und TraceFileStore mit prefix/suffix/header=null.
+  Dashboard: als eigener Vertrag 5 nach diesem (Nutzer 02.12.2026, Skizze in PROGRESS unter Material). Dafuer die bisher nicht umgerechneten PIDs 03, 2E, 43, 45, 47,
+  49, 4A, 4C in diesen Vertrag (Nutzerfrage). Der Simulator beantwortet sie schon.
 - Vertrag 3 (Entwurf 2026-12-02): Wartungsbuch. Vertraege 1 und 2 erledigt (Plaene im Archiv von PROGRESS.md).
   Quelle der Intervalle: Fotos aus dem Bordbuch des Nutzers (S. 8-3 bis 8-6, Takt 15 000 km), 02.12.2026, Abschrift in
   PROGRESS.md unter "Material". Die frueheren ManualsLib-Screenshots (S. 7-x, Takt 20 000 km) gelten NICHT fuer diesen Wagen. Vorbild-Code: T4-App de.t4diag.wartung (Model, MaintenancePlan, MaintenanceJson, MaintenanceExport,
