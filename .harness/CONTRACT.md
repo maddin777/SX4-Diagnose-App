@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: aktiv
+status: erledigt
 ziel: Android-App "SX4 Diagnose" liest ueber einen ELM327-Bluetooth-Adapter Standard-OBD-II aus dem Suzuki SX4 (EY, M16A) - Fahrgestellnummer, Protokoll, Fehler mit Freeze Frame, AU-Bereitschaft und Live-Werte - mit Demo-Modus und Protokoll-Log
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README mit ehrlichem Stand
 scope:

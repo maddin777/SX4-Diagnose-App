@@ -4,32 +4,20 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 1 (OBD-II-Grundversion) vom Nutzer am 2026-12-02 freigegeben ("Passt, freigeben"), aktiv. Einheiten 1-6 fertig. HALTEPUNKT nach Einheit 6: Nutzer muss mit "weiter" freigeben, dann Einheit 7
-  (README, Funktionsbaum, /harness-abschluss). OFFEN: Test mit dem Mini-Adapter am echten SX4 (nur lesend, kein
-  Mode 04, nur wenn der Nutzer dabei ist) - bisher nur Demo/Simulation; Bluetooth-Berechtigung und -Verbindung
-  auf dem Pixel noch nie ausgefuehrt. Wenn der Nutzer am Auto ist: vor Einheit 7 nachholen, Protokolldatei sichern
-  und daraus den Abspieltest bauen.
-  Alles bisher nur gegen den simulierten Adapter geprueft, nicht am Auto.
-  Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
+- Kein aktiver Vertrag. Vertrag 1 (OBD-II-Grundversion) am 2026-12-02 abgeschlossen, Pruefer BESTANDEN.
+- OFFEN aus Vertrag 1 (naechster Schritt, sobald der Nutzer am Auto ist): erster Lauf mit dem Mini-Adapter am SX4,
+  nur lesend, kein Mode 04. Bluetooth-Berechtigung und -Verbindung liefen auf dem Pixel noch nie. Protokolldatei
+  sichern und daraus einen Abspieltest bauen (wie RealEcuReplayTest in der T4-App). Dabei Protokoll (ATDPN) bestaetigen.
+- Hinweise fuer kuenftige Sitzungen: Check selbst ausfuehren wie das Gate (cmd, nicht Git-Bash): Batch-Datei mit
   `cd /d <Projekt>` + der Check-Zeile aus CONTRACT.md, dann `cmd //c <bat>`. Direkt `cmd //c 'set "JAVA_HOME=..." && ...'`
-  aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49).
-  Hinweise aus der Planung: Adapter ist ein blauer "OBD II Mini"-Nachbau (Bluetooth Classic, Chip unbekannt).
-  Nutzer schickt evtl. echte Adapter-Antworten (Serial Bluetooth Terminal: ATZ, ATI, AT@1, ATE0, ATH1, ATSP0, 0100, ATDPN, 0120, 0140, 03, 07, 0902) -
-  wenn vorhanden, den simulierten ELM327 danach bauen und einen Abspieltest anlegen (wie RealEcuReplayTest in der T4-App).
-  ANDROID_HOME wird im Check gesetzt, local.properties ist geschuetzt und wird nicht angelegt.
+  aus Git-Bash verliert die Anfuehrungszeichen (JAVA_HOME nicht gesetzt, Exit 49). ANDROID_HOME wird im Check gesetzt,
+  local.properties ist geschuetzt. adb aus Git-Bash mit MSYS_NO_PATHCONV=1 (sonst wird /sdcard umgebogen).
+  Am Haltepunkt blockiert die Harness '>' im Befehl - Commit-Trailer "<noreply@...>" also VOR dem Abhaken committen.
 
 ## Plan
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 1: OBD-II-Grundversion (Entwurf)
-- [x] 1. Gradle-Projekt de.sx4diag (Versionen wie T4-App, Compose), App-Geruest, Trace-Log und Protokolldateien aus der T4-App uebernommen | Beleg: Checks Exit 0, TraceFileStoreTest
-- [x] 2. ELM327-Schicht: Transport-Schnittstelle, Befehl/Antwort bis '>', Init-Folge, Fehlermeldungen, Mehrfachrahmen; simulierter ELM327 (sauber und billiger Nachbau) | Beleg: Elm327Test
-- [x] 3. OBD-II-Dienste: unterstuetzte PIDs, Mode-01-Umrechnung, Fehlercodes 03/07/0A, Bereitschaft, Freeze Frame, VIN, Mode 04; Adapter-Selbsttest | Beleg: ObdTest, AdapterCheckTest ⏸
-- [x] 4. Bluetooth-Transport (SPP, gekoppelte Geraete, BLUETOOTH_CONNECT, Ersatzweg fuer billige Nachbauten: unsicheres RFCOMM bzw. Kanal 1), Bus-Thread im ViewModel, Demo-Modus mit simuliertem SX4 | Beleg: Checks Exit 0, BusRulesTest
-- [x] 5. Oberflaeche: Verbindung, Fahrzeug, Fehler (Loeschen mit Rueckfrage und AU-Warnung), Werte, Log | Beleg: Checks Exit 0
-- [x] 6. Pixel-Durchlauf im Demo-Modus; wenn der Nutzer dabei ist, mit dem Mini-Adapter am SX4 nur lesend | Beleg: Screenshots, Protokolldatei ⏸
-- [ ] 7. README und Funktionsbaum, Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Einheit 1: Gradle-Projekt de.sx4diag (AGP 8.7.3, Kotlin 2.0.21, Compose-BOM 2024.10.01, Gradle 8.10.2,
@@ -84,13 +72,26 @@
   (P0420 gesp./perm., P0301 anstehend, Freeze Frame), Loeschen-Dialog (ohne Haken gesperrt, mit Haken geloescht,
   danach Kat/Sonde/Heizung offen, PID 30/31 = 0), Live (1,2 Durchlaeufe/s bei 18 PIDs, Lambda 0,995), Log, Selbsttest
   Nachbau (USABLE, AT@1/ATIGN/ATCS/ATPPS/ATL0 abgelehnt). Protokolldatei: genau ein "TX 04" direkt nach
-  "Fehler loeschen (Mode 04) nach Bestaetigung". Befunde behoben (efa9bb1): Statuszeile abgeschnitten -> Kurzname +
+  "Fehler loeschen (Mode 04) nach Bestaetigung". Befunde behoben (30caa8a): Statuszeile abgeschnitten -> Kurzname +
   1 Zeile; Bezeichnungen brachen mitten im Wort -> Wert hoechstens 170 dp; Bereitschaft "gruen" trotz MIL -> Hinweis
   AU nicht bestanden; Knopftext; Live-Rate verdraengte "Auswahl"; Eigenheiten erst nach OBD-Antworten erfassen
-  (+Test); "brauchbar" nicht mehr rosa. Nachher erneut am Geraet geprueft. Beleg: 18 Screenshots + Protokolldatei
+  (+Test); "brauchbar" nicht mehr rosa. Nachher erneut am Geraet geprueft (Screenshot 18; Fehler, Live, Selbsttest
+  erst in Einheit 7 nachgeholt: 19-21). Beleg: Screenshots + Protokolldatei
   im Notizordner der Sitzungsgruppe (side-session-notes/local_5673e0de-.../sx4-screens, ausserhalb des Repos),
   Check Exit 0, 66 Tests. Bluetooth-Berechtigungsdialog nicht ausgeloest (erteilt der Nutzer selbst).
   Echter Adapter am SX4: OFFEN (Nutzer war nicht am Auto).
+- 2026-12-02 Einheit 7: README.md (Stand mit Kasten "noch nie am echten Auto", Tabelle je Funktion mit Pruefstand,
+  Wissen ueber den echten SX4, Bauen, aufs Pixel, erster Test am Auto, Aufbau), SX4-Diagnose-App_Funktionsbaum.md
+  (Legende Simulation/Pixel/Auto, Baum, Ausbaustufen), CLAUDE.md-Projektkarte aktualisiert (3c0f8fc).
+  /harness-abschluss: Pruefer BESTANDEN, nur niedrige Befunde. Behoben (2797d7e): 04 bei STOPPED nicht automatisch
+  wiederholen ("bitte neu lesen"), Steuerzeichen im Befehl gesperrt ("ATI\r04"), Bereitschaft nach "Fahrzeug lesen"
+  auch im Fehler-Stand aktualisiert, README-Aussagen zu 04 und Bus-Thread praezisiert; Tests +2 (Gegenprobe:
+  mit Wiederholung wird clearIsNotRepeatedWhenAdapterSaysStopped rot). Screenshots 19-21 am korrigierten Stand.
+  Nicht behoben (bewusst, niedrig): onCleared schliesst den Socket ausserhalb des Bus-Threads (damit haengende
+  Lesevorgaenge abbrechen); readFaults fragt 0101 ohne Pruefung der Bitmaske (schlimmstenfalls Fehlermeldung);
+  VIN ohne 0900-Maske; kein ViewModel-Test fuer "alles ueber den Bus" (nur Code-Lesen).
+  Beleg: Check Exit 0, 68 Tests.
+- Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
 - Code von ELM/OBD ohne android.*-Importe (reine JVM-Tests). Pakete: core (Log, Uhr), elm (Adapter-Schicht,
@@ -136,3 +137,11 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 1: OBD-II-Grundversion (abgeschlossen 2026-12-02, Pruefer BESTANDEN)
+- 1. Gradle-Projekt, Trace-Log, Protokolldateien (52a44df)
+- 2. ELM327-Schicht mit simuliertem Adapter (f2afe54)
+- 3. OBD-II-Dienste, Adapter-Selbsttest (196f79d) - Haltepunkt
+- 4. Bluetooth-SPP, Bus-Thread, DiagSession, ViewModel, Demo (2bb8bfa)
+- 5. Oberflaeche mit fuenf Reitern (e97d1a6)
+- 6. Pixel-Durchlauf im Demo, Befunde behoben (30caa8a) - Haltepunkt; Test am Auto offen
+- 7. README, Funktionsbaum, Abschluss (3c0f8fc, 2797d7e)
