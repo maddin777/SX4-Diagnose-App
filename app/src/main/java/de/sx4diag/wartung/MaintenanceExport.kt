@@ -56,6 +56,7 @@ object MaintenanceExport {
             append(" (zuletzt ").append(lastText(d)).append(")")
             append(" – ").append(intervalDescription(d.active)).append('\n')
         }
+        MaintenanceItems.newCarText(book).takeIf { it.isNotEmpty() }?.let { append(it).append('\n') }
         append("\nHistorie (neu nach alt)\n")
         append("=======================\n")
         book.entries.asReversed().forEach { e ->
@@ -92,6 +93,7 @@ object MaintenanceExport {
                 .append(listOf(d.status.label, d.item.title, due, lastText(d), intervalDescription(d.active)).joinToString(" | ") { cell(it) })
                 .append(" |\n")
         }
+        MaintenanceItems.newCarText(book).takeIf { it.isNotEmpty() }?.let { append('\n').append(it).append('\n') }
 
         append("\n## Historie (neu nach alt)\n")
         book.entries.asReversed().forEach { e ->

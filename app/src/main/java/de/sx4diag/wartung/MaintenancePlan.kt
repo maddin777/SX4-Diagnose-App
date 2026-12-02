@@ -91,7 +91,9 @@ object MaintenancePlan {
      */
     fun resolve(item: MaintenanceItem, book: MaintenanceBook): ActiveItem? {
         if (!item.appliesTo(book)) return null
-        val extremeBy = if (item.extreme != null) item.extremeCodes.intersect(book.conditions) else emptySet()
+        // Bedingung nur, wenn sie das Intervall wirklich ändert (Klimafilter: im Heft unter C/D, aber gleiches Intervall)
+        val changes = item.extreme != null && (item.extreme != item.normal || item.extremeFirst != item.first)
+        val extremeBy = if (changes) item.extremeCodes.intersect(book.conditions) else emptySet()
         val useExtreme = extremeBy.isNotEmpty()
         val base = (if (useExtreme) item.extreme else item.normal) ?: return null
         val first = if (useExtreme) item.extremeFirst else item.first

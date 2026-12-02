@@ -28,11 +28,51 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Ein Bus-Thread für alle Adapterzugriffe (Live, Knöpfe, Selbsttest überlappen nie); Adapter-Ausfall trennt, „Zündung aus“ nicht | fertig; `BusRulesTest` prüft den Bus-Thread selbst, dass das ViewModel jeden Zugriff darüber leitet, ist nur durch Lesen des Codes belegt (Ausnahme: beim Beenden der App wird der Socket direkt geschlossen) |
 | Protokoll jeder Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt\|demo>.txt` (Zeit ab Verbindungsbeginn, letzte 20, je max. 20 MB), Rohzeilen an/aus, als Datei teilbar; ältere `log_…`-Dateien bleiben sichtbar | **am SX4 gelaufen** (damals noch `log_…`) |
 | Demo-Modus: simulierter SX4 mit PIDs, Prüfprogrammen und fehlender VIN wie beim echten Wagen, Adapter wie der Mini (`OBD_II_MINI`, ~90 ms je Anfrage), erfundene Fehler P0420 (gespeichert, MIL an, Freeze Frame) und P0301 (anstehend); wahlweise schlechter Nachbau | fertig, am Pixel durchgeklickt |
-| Reiter **Wartung**: Wartungsplan nach dem **Bordbuch des SX4** (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate; 28 Punkte mit Prüfen/Wechseln und Seitenangabe, dazu HU/AU 3 Jahre, dann 2), es gilt was zuerst kommt; ein Wechsel zählt auch als Prüfung; Kühlmittel blau erstmals 150.000 km / 96 Monate, dann 75.000 / 48; extreme Fahrbedingungen A–H einzeln wählbar (nur Punkte mit passendem Code werden kürzer, Radlager nur bei B/C/D/H); Ausstattung wählbar (Iridium/Nickel, Kühlmittel blau/grün, Getriebeöl original/anderes, Trommelbremsen); Status überfällig / noch nie eingetragen / bald (≤ 1.500 km oder ≤ 60 Tage) / ok; Intervalle änderbar | fertig; `MaintenancePlanTest` spielt alle 24 Rasterzeilen des Hefts mit der echten Rechnung nach; am Pixel durchgeklickt |
+| Reiter **Wartung**: Wartungsplan nach dem **Bordbuch des SX4** (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate; 28 Punkte mit Prüfen/Wechseln und Seitenangabe, dazu HU/AU nach Gesetz 3 Jahre, dann 2; Herkunft je Punkt siehe unten), es gilt was zuerst kommt; ein Wechsel zählt auch als Prüfung; Kühlmittel blau erstmals 150.000 km / 96 Monate, dann 75.000 / 48; extreme Fahrbedingungen A–H einzeln wählbar (nur Punkte mit passendem Code werden kürzer, Radlager nur bei B/C/D/H); Ausstattung wählbar (Iridium/Nickel, Kühlmittel blau/grün, Getriebeöl original/anderes, Trommelbremsen); Status überfällig / noch nie eingetragen / bald (≤ 1.500 km oder ≤ 60 Tage) / ok; Intervalle änderbar | fertig; `MaintenancePlanTest` spielt alle 24 Rasterzeilen des Hefts mit der echten Rechnung nach; am Pixel durchgeklickt |
 | Historie: Einträge (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, löschen mit Rückfrage; km-Stand von Hand (der SX4 meldet keinen über OBD); Hauptkopie `files/wartung/wartungsbuch.json`, kaputte Datei sperrt Änderungen statt sie zu überschreiben | fertig, am Pixel gesehen; keine Vorbelegung – frühere Wartungen trägt der Nutzer ein |
 | Sicherung **`SX4-Wartungsbuch.md` in Google Drive** über den Android-Dateidialog (keine Google-Anmeldung in der App): nach jeder Änderung überschrieben, oben lesbar, unten die Daten als JSON-Block; „Aus Drive laden“ / vorhandene Datei wählen stellt den Stand wieder her; nur ein echtes SX4-Wartungsbuch mit Einträgen wird geladen (nie ein leeres, fremdes oder das des T4) | Logik getestet (`MaintenanceExportTest`); am Pixel am 02.12.2026 gespeichert und nach Löschen der lokalen Datei aus Drive wiederhergestellt |
 | Export per Mail: nur Mail-Apps, Empfänger vorbelegt (änderbar), Fälligkeiten und Historie als Text, CSV `SX4-Wartungsbuch_<Datum>.csv` (Semikolon, Dezimalkomma, UTF-8 mit BOM) | Logik getestet; am Pixel nicht gesendet |
 | CSV-Aufzeichnung der Live-Werte, Dashboard, Fehlerklartexte | später, eigene Verträge |
+
+### Woher die Wartungsintervalle stammen
+
+Quelle ist das **Bordbuch des Nutzers** (Fotos der Seiten 8-3 bis 8-6 vom 02.12.2026; nicht die ManualsLib-Seiten
+mit Takt 20.000 km, die für diesen Wagen nicht gelten). Raster S. 8-3/8-4: Spalten 15–90 tausend km = 12–72 Monate,
+Ü = prüfen, A = auswechseln. Die App zeigt an jeder Zeile die Quelle: „Bordbuch S. …“, „Gesetz“ oder „eigene Angabe“
+(vom Nutzer im Reiter geändert; ersetzt auch ein Erstintervall).
+
+| Punkt | normal (km / Monate) | bei Bedingung | Quelle |
+|---|---|---|---|
+| Antriebsriemen prüfen / wechseln | 45.000 / 36 · 90.000 / 72 | B C D: 15.000 / 12 · 45.000 / 36 | Bordbuch 8-3, 8-6 |
+| Ventilspiel prüfen | 30.000 / 24 | – | Bordbuch 8-3 |
+| Motoröl und Ölfilter wechseln | 15.000 / 12 | A C D E F H: 7.500 / 6 | Bordbuch 8-3, 8-6 |
+| Kühlmittel blau (LLC Super) / grün wechseln | erstmals 150.000 / 96, dann 75.000 / 48 · grün 45.000 / 36 | – | Bordbuch 8-3 |
+| Abgasanlage prüfen | 30.000 / 24 | – | Bordbuch 8-3 |
+| Zündkerzen Iridium / Nickel wechseln | 105.000 / 84 · 45.000 / 36 | A B C E F H: 30.000 / 24 · 10.000 / 8 | Bordbuch 8-3, 8-6 |
+| Luftfilter prüfen / wechseln | 15.000 / 12 · 45.000 / 36 | C: alle 2.500 km · 30.000 / 24 | Bordbuch 8-3, 8-6 |
+| Kraftstoffleitungen / Kraftstofftank prüfen | 30.000 / 24 · 45.000 / 36 | – | Bordbuch 8-3 |
+| Kurbelgehäuse-Entlüftung / Kraftstoffverdunstung prüfen | 90.000 / 72 | – | Bordbuch 8-4 |
+| Bremsscheiben und -klötze / Trommeln (falls vorhanden) prüfen | 15.000 / 12 · 30.000 / 24 | – | Bordbuch 8-4 |
+| Bremsleitungen prüfen / Bremsflüssigkeit wechseln | 30.000 / 24 | – | Bordbuch 8-4 |
+| Kupplung, Aufhängung, Lenkung prüfen | 30.000 / 24 | – | Bordbuch 8-4 |
+| Reifen/Räder prüfen | 15.000 / 12 | – | Bordbuch 8-4 |
+| Antriebsachsmanschetten prüfen | 45.000 / 36 | B D E H: 15.000 / 12 | Bordbuch 8-4, 8-6 |
+| Schaltgetriebeöl original 75W-80 prüfen / wechseln | 45.000 / 36 · 150.000 / 120 | B E H: 15.000 / 12 · 75.000 / 60 | Bordbuch 8-4, 8-6 |
+| Schaltgetriebeöl nicht original wechseln | 45.000 / 36 | B E H: erstmals 15.000 / 12, dann 30.000 / 24 | Bordbuch 8-4, 8-6 |
+| Radlager prüfen | nur bei Bedingung | B C D H: 15.000 / 12 | Bordbuch 8-6 |
+| Verriegelungen, Scharniere, Schlösser prüfen | 30.000 / 24 | – | Bordbuch 8-4 |
+| Filtereinsatz Klimaanlage prüfen / wechseln | 30.000 / 24 · 45.000 / 36 | C D: gleiches Intervall, häufiger reinigen | Bordbuch 8-4, 8-6 |
+| Hauptuntersuchung mit AU | erstmals 36 Monate, dann 24 | – | Gesetz (StVZO), nicht Bordbuch |
+
+Bewusste Abweichungen und Annahmen:
+- **Einmalige Neuwagen-Prüfungen** nach 15.000 km / 12 Monaten (5-4 Handbremse, 6-6 Getriebeöl „Ü*1“) werden nicht
+  gerechnet, sondern als erledigter Hinweis gezeigt: der Wagen hat rund 117.000 km (Entscheidung des Nutzers, 02.12.2026).
+  Der Rastertest prüft die Heftzeilen trotzdem wörtlich und verlangt für diese Spalte den Hinweis.
+- Weggelassen: Diesel (Klasse 2: Steuerriemen, Kraftstofffilter), Automatik und reine 4WD-Zeilen (Verteiler-/Hinterachsgetriebe).
+- **Antriebsachsmanschetten** stehen im Heft als „(4WD)“, sind aber aufgenommen, weil auch der Frontantrieb sie hat.
+- Die Zeilen **6-10 Verriegelungen** und **6-11 Klimafilter** waren auf dem Foto versetzt und wurden nach der
+  Zeilenreihenfolge zugeordnet; vom Nutzer nicht einzeln bestätigt.
+- Vorbelegt sind Iridiumkerzen, Kühlmittel blau, Original-Getriebeöl und Trommelbremsen; alles in der App umstellbar.
 
 ### Was über den echten SX4 bekannt ist
 

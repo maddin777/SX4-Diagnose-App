@@ -82,16 +82,61 @@ class MaintenancePlanTest {
             Triple(normal, "manschetten" to null, "--Ü--Ü"), // 6-3
             Triple(normal, "aufhaengung" to null, "-Ü-Ü-Ü"), // 6-4
             Triple(normal, "lenkung" to null, "-Ü-Ü-Ü"), // 6-5
-            // 6-6 Original: Heft "Ü*1 - Ü - - Ü"; Ü*1 = einmalige Erstprüfung beim Neuwagen (nur Hinweis), danach 45 000
-            Triple(normal, "getriebeoel_pruefen" to "getriebeoel_wechseln", "--Ü--Ü"),
-            // 6-6 nicht original: Heft "Ü - A - - A"; das Ü ist die einmalige Prüfung nach 15 000 km (nur Hinweis)
-            Triple(MaintenanceBook(gearOil = GearOil.ANDERES), null to "getriebeoel_wechseln", "--A--A"),
+            // 6-6 Original: Heft "Ü*1 - Ü - - Ü" (Ü*1 = einmalige Erstprüfung beim Neuwagen, siehe unten)
+            Triple(normal, "getriebeoel_pruefen" to "getriebeoel_wechseln", "Ü-Ü--Ü"),
+            // 6-6 nicht original: Heft "Ü - A - - A" (das Ü ist die einmalige Prüfung nach 15 000 km)
+            Triple(MaintenanceBook(gearOil = GearOil.ANDERES), null to "getriebeoel_wechseln", "Ü-A--A"),
             Triple(normal, "verriegelungen" to null, "-Ü-Ü-Ü"), // 6-10
             Triple(normal, "klimafilter_pruefen" to "klimafilter_wechseln", "-ÜA-ÜA"), // 6-11
         )
-        for ((book, ids, expected) in rows) {
-            assertEquals("${ids.first ?: ids.second}", expected, row(book, ids.first, ids.second))
+        // Spalte 15 000 km dieser Zeilen ist eine einmalige Neuwagen-Prüfung (MaintenanceItems.newCarChecks)
+        val oneTimeFirstColumn = setOf("getriebeoel_pruefen", "getriebeoel_wechseln")
+        for ((book, ids, heft) in rows) {
+            val id = ids.first ?: ids.second!!
+            val expected = if (id in oneTimeFirstColumn) {
+                assertEquals("$id: einmalige Prüfung im Heft", 'Ü', heft[0])
+                assertTrue(id, MaintenanceItems.newCarChecksFor(book).any { it.name == "Schaltgetriebeöl" && it.after == Interval(15000, 12) })
+                "-" + heft.substring(1)
+            } else heft
+            assertEquals(id, expected, row(book, ids.first, ids.second))
         }
+        // 5-4 Handbremse: Heft "Ü - - - - -" – nur die einmalige Neuwagen-Prüfung
+        val hb = MaintenanceItems.newCarChecksFor(MaintenanceBook()).single { it.name == "Handbremse" }
+        assertEquals(Action.PRUEFEN, hb.action)
+        assertEquals(Interval(15000, 12), hb.after)
+        assertEquals("8-4", hb.page)
+    }
+
+    @Test
+    fun neuwagenPruefungenAlsErledigterHinweis() {
+        val t = MaintenanceItems.newCarText(MaintenanceBook())
+        assertEquals(
+            "Einmalig beim Neuwagen nach 15.000 km oder 1 Jahr (Bordbuch S. 8-4): Handbremse prüfen, Schaltgetriebeöl prüfen" +
+                " – liegt lange zurück, gilt als erledigt.",
+            t,
+        )
+        // Sie erscheinen nicht als fällige Punkte
+        assertFalse(MaintenancePlan.activeItems(MaintenanceBook()).any { it.item.name == "Handbremse" })
+    }
+
+    @Test
+    fun nurJahresangabeRechnetAbDemErstenJanuar() {
+        val book = MaintenanceBook(entries = listOf(entry("b", null, PartDate(2016), "bremsfluessigkeit")))
+        val d = MaintenancePlan.due(active("bremsfluessigkeit", book), book.entries, null, LocalDate.of(2017, 6, 1), ez)
+        assertEquals(LocalDate.of(2018, 1, 1), d.dueDate) // 01.01.2016 + 24 Monate
+        assertNull(d.dueKm) // Eintrag ohne km
+        assertEquals(DueStatus.OK, d.status)
+        assertEquals(DueStatus.UEBERFAELLIG,
+            MaintenancePlan.due(active("bremsfluessigkeit", book), book.entries, null, LocalDate.of(2018, 1, 2), ez).status)
+    }
+
+    @Test
+    fun bedingungOhneAenderungWirdNichtGenannt() {
+        // Klimafilter steht im Heft unter C/D, das Intervall bleibt aber 45 000 / 36
+        val a = active("klimafilter_wechseln", MaintenanceBook(conditions = setOf(Condition.C)))
+        assertEquals(Interval(45000, 36), a.interval)
+        assertTrue(a.extremeBy.isEmpty())
+        assertFalse(de.sx4diag.wartung.intervalDescription(a).contains("Bedingung"))
     }
 
     @Test

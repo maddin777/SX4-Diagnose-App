@@ -38,7 +38,8 @@
   MaintenancePlanTest 10: Raster aller 24 Heftzeilen ueber die echte Rechnung nachgespielt, Monate passen zu km-Spalten,
   km-oder-Monate, Kuehlmittel erst 150 000/96 dann 75 000/48, Wechsel=Pruefung, Codes A-H, HU erst 36 dann 24 Monate,
   Ausfuehrungen, eigene Intervalle. Gegenprobe: doneAlsoBy beim Klimafilter weg -> Zeile "-ÜA-ÜA" rot.
-  Abweichung vom Heft, bewusst: einmalige Neuwagen-Pruefungen nach 15 000 km (Getriebeoel Ü*1, Handbremse) nur als Hinweis.
+  Abweichung vom Heft, bewusst: einmalige Neuwagen-Pruefungen nach 15 000 km (Getriebeoel Ü*1, Handbremse) nur als Hinweis
+  (so geplant; tatsaechlich erst in Einheit 6 nach Pruefer-Befund als Hinweis umgesetzt, siehe dort).
   Beleg: Check Exit 0, 86 Tests.
 - 2026-12-02 Vertrag 3, Einheit 2: MaintenanceJson (Format "sx4diag-wartungsbuch", aus T4 + bedingungen, zuendkerzen,
   kuehlmittel, getriebeoel, trommelbremsen, erstzulassung; Unbekanntes ignoriert; readStrict fuer Drive: nur
@@ -69,6 +70,15 @@
   -> Testeintrag wieder da, lokal wieder geschrieben. Testeintrag danach per UI mit Rueckfrage geloescht (auch in Drive).
   Verknuepfung bleibt als Sicherung des Nutzers bestehen. Screenshots 39-43 im Notizordner (keine privaten Ordnerlisten).
   Mail-Export am Geraet nicht gesendet (braucht Zustimmung), nur logisch getestet.
+- 2026-12-02 Vertrag 3, Einheit 6 (Abschluss), Pruefer-Durchgang 1 DURCHGEFALLEN. Befunde und Behebung:
+  Handbremse 5-4 fehlte ganz, Getriebeoel-Erstpruefung nur als note, Rastertest erwartete fuer 6-6 die angepasste Rechnung
+  statt des Hefts, README ohne Herkunft je Intervall. Behoben: MaintenanceItems.newCarChecks (OneTimeCheck Handbremse und
+  Schaltgetriebeoel, pruefen nach 15 000/12, S. 8-4) mit newCarText als erledigter Hinweis in Faellig-Karte, Mail und
+  Drive; Rastertest 6-6 wieder woertlich ("Ü-Ü--Ü", "Ü-A--A"), Spalte 15 000 nur maskiert, wenn der Neuwagen-Hinweis
+  existiert, dazu Handbremse "Ü-----" geprueft. Klimafilter: Bedingung C/D aendert das Intervall nicht -> keine
+  "Bedingung CD" mehr (resolve). Intervall-Dialog: "<Quelle> normal" (HU = Gesetz), Hinweis "eigene Angabe ersetzt auch
+  das Erstintervall". Neue Tests: Neuwagen-Hinweis, reines Jahresdatum in due(), Bedingung ohne Aenderung.
+  README-Abschnitt "Woher die Wartungsintervalle stammen" (Tabelle je Punkt, Gesetz/eigene Angabe, Abweichungen).
 - 2026-12-02 Vertrag 2, Einheit 1: TraceFileStore.PREFIX = "SX4-Diagnose_" (Datei z. B.
   SX4-Diagnose_2026-12-02_12-08-54-710_bt.txt), LEGACY_PREFIXES "log_" weiter gelistet/teilbar/aufgeraeumt,
   Sortierung nach Zeitstempel statt Name; displayName versteht beide. TraceLog.restartClock() beim Verbinden
@@ -175,6 +185,12 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 3, 2026-12-02 nach Pruefer-Befund, Nutzer: "der Wagen hat einen km Stand von ca 117000km, also alles was davor
+  war kann abgehakt werden". Daher: einmalige Neuwagen-Pruefungen (Handbremse 5-4, Getriebeoel Ü*1 nach 15 000 km)
+  nicht gerechnet, sondern als erledigter Hinweis. Vertragstext ("Lenkung bzw. Getriebeoel erste Pruefung") bleibt
+  unveraendert; gemeint war die Handbremse (Lenkung hat laut Heft keine Sonderregel) - so umgesetzt.
+  Bewusst gelassen (niedrig): eigene Angabe ersetzt auch das Erstintervall (nur Kuehlmittel blau betroffen, im Dialog
+  genannt); Kosten "1.252" ohne Komma wird als 1,252 gelesen (Punkt als Dezimaltrenner wie "9.65").
 - Vertrag 3, Annahmen nach Freigabe ohne Einzelantworten (2026-12-02): Zeilen 6-10 Verriegelungen "- Ue - Ue - Ue" und
   6-11 Klimafilter "- Ue A - Ue A" wie abgelesen; Manschetten (6-3) auch fuer 2WD aufgenommen; verbaut: Iridiumkerzen,
   Kuehlmittel blau (LLC Super), Original-Getriebeoel 75W-80 - als Auswahl in der App umstellbar (Nickel, gruen, nicht

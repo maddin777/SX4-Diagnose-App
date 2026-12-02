@@ -44,6 +44,21 @@ class MaintenanceItem(
 }
 
 /**
+ * Einmalige Prüfung beim Neuwagen (im Heft nur in der Spalte 15 000 km / 12 Monate). Wird nicht gerechnet:
+ * der SX4 des Nutzers hat rund 117 000 km, sie gilt als erledigt (Entscheidung des Nutzers, 02.12.2026).
+ */
+class OneTimeCheck(
+    val name: String,
+    val action: Action,
+    val group: Group,
+    val page: String,
+    val after: Interval,
+    val appliesTo: (MaintenanceBook) -> Boolean = { true },
+) {
+    val title: String get() = "$name ${action.label}"
+}
+
+/**
  * Wartungsplan Suzuki SX4 (EY), Klasse 1 = Benzinmotor, nach dem Bordbuch des Nutzers S. 8-3 bis 8-6
  * (Takt 15 000 km / 12 Monate). Diesel- (Klasse 2), Automatik- und reine 4WD-Zeilen fehlen bewusst.
  * Die Raster-Zeilen des Hefts (Spalten 15-90 tausend km) stehen im Kommentar und werden in
@@ -133,7 +148,7 @@ object MaintenanceItems {
         MaintenanceItem("getriebeoel_pruefen", "Schaltgetriebeöl", Action.PRUEFEN, Group.CHASSIS, "8-4",
             Interval(45000, 36), extreme = Interval(15000, 12),
             extremeCodes = setOf(Condition.B, Condition.E, Condition.H), doneAlsoBy = setOf("getriebeoel_wechseln"),
-            note = "beim Neuwagen zusätzlich einmal nach 15 000 km",
+            note = "beim Neuwagen zusätzlich einmal nach 15 000 km (siehe newCarChecks, gilt als erledigt)",
             appliesTo = { it.gearOil == GearOil.ORIGINAL }),
         MaintenanceItem("getriebeoel_wechseln", "Schaltgetriebeöl (Original 75W-80)", Action.WECHSELN, Group.CHASSIS, "8-4",
             Interval(150000, 120), extreme = Interval(75000, 60),
@@ -143,7 +158,7 @@ object MaintenanceItems {
         MaintenanceItem("getriebeoel_wechseln", "Schaltgetriebeöl (nicht original)", Action.WECHSELN, Group.CHASSIS, "8-4",
             Interval(45000, 36), extreme = Interval(30000, 24), extremeFirst = Interval(15000, 12),
             extremeCodes = setOf(Condition.B, Condition.E, Condition.H),
-            note = "beim Neuwagen nach 15 000 km prüfen",
+            note = "beim Neuwagen nach 15 000 km prüfen (siehe newCarChecks, gilt als erledigt)",
             appliesTo = { it.gearOil == GearOil.ANDERES }),
         // Radlager: nur bei extremen Bedingungen, S. 8-6
         MaintenanceItem("radlager", "Radlager", Action.PRUEFEN, Group.CHASSIS, "8-6",
@@ -163,6 +178,26 @@ object MaintenanceItems {
         MaintenanceItem("hu", "Hauptuntersuchung mit AU (TÜV)", Action.PRUEFEN, Group.GESETZ, null,
             Interval(null, 24), first = Interval(null, 36), source = Source.GESETZ),
     )
+
+    /**
+     * Einmalige Neuwagen-Prüfungen nach 15 000 km / 12 Monaten (Bordbuch S. 8-4): 5-4 Handbremse "Ü - - - - -",
+     * 6-6 Schaltgetriebeöl "Ü*1" (original) bzw. "Ü" vor dem ersten Wechsel (nicht original).
+     */
+    val newCarChecks: List<OneTimeCheck> = listOf(
+        OneTimeCheck("Handbremse", Action.PRUEFEN, Group.BREMSEN, "8-4", Interval(15000, 12)),
+        OneTimeCheck("Schaltgetriebeöl", Action.PRUEFEN, Group.CHASSIS, "8-4", Interval(15000, 12)),
+    )
+
+    fun newCarChecksFor(book: MaintenanceBook): List<OneTimeCheck> = newCarChecks.filter { it.appliesTo(book) }
+
+    /** "Einmalig beim Neuwagen nach 15.000 km oder 1 Jahr (Bordbuch S. 8-4): Handbremse prüfen, … – gilt als erledigt." */
+    fun newCarText(book: MaintenanceBook): String {
+        val checks = newCarChecksFor(book)
+        if (checks.isEmpty()) return ""
+        val after = checks.first().after
+        return "Einmalig beim Neuwagen nach ${intervalWords(after)} (Bordbuch S. ${checks.map { it.page }.distinct().joinToString()}): " +
+            checks.joinToString(", ") { it.title } + " – liegt lange zurück, gilt als erledigt."
+    }
 
     /** Für diesen Wagen geltende Definitionen (eine je ID). */
     fun forBook(book: MaintenanceBook): List<MaintenanceItem> = all.filter { it.appliesTo(book) }

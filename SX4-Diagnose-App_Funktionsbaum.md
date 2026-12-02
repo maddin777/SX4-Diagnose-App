@@ -58,9 +58,10 @@ Legende: ✅ fertig (Verträge 1 bis 3) · 🧪 nur gegen Simulation geprüft ·
 - 2.5.1 ✅ 📱 🚗 Jede Verbindung als Datei `SX4-Diagnose_<Datum>_<Uhrzeit>_<bt|demo>.txt` (TX/RX, Zeit ab Verbindungsbeginn), teilen, gespeicherte Sitzungen
 
 ### 2.6 Wartung
-- 2.6.1 ✅ 🧪 📱 Wartungsplan nach dem Bordbuch (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate), 28 Punkte + HU/AU
+- 2.6.1 ✅ 🧪 📱 Wartungsplan nach dem Bordbuch (S. 8-3 bis 8-6, Benziner, Takt 15.000 km / 12 Monate), 28 Punkte + HU/AU (Gesetz); Herkunft je Intervall und Abweichungen in README „Woher die Wartungsintervalle stammen“
+- 2.6.1a ✅ 🧪 Einmalige Neuwagen-Prüfungen (Handbremse, Getriebeöl nach 15.000 km) als erledigter Hinweis – Wagen hat ~117.000 km
 - 2.6.2 ✅ 🧪 📱 Extreme Fahrbedingungen A–H einzeln, Ausstattung (Zündkerzen, Kühlmittel, Getriebeöl, Trommelbremsen)
-- 2.6.3 ✅ 🧪 📱 Fälligkeiten (km oder Monate, Wechsel zählt als Prüfung, Erstintervalle), Intervalle änderbar
+- 2.6.3 ✅ 🧪 📱 Fälligkeiten (km oder Monate, Wechsel zählt als Prüfung, Erstintervalle), Intervalle änderbar (dann Quelle „eigene Angabe“)
 - 2.6.4 ✅ 🧪 📱 Historie, km-Stand von Hand, lokal gespeichert
 - 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`, 📱 gespeichert und wiederhergestellt), Export per Mail mit CSV (Versand am Gerät nicht ausgeführt)
 - 2.6.6 ⏳ Befund aus der Fehlerkarte ins Wartungsbuch (mit der Fehlerhilfe)

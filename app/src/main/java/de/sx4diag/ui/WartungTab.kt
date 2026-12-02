@@ -114,9 +114,10 @@ fun WartungTab(vm: WartungViewModel, extra: @Composable () -> Unit = {}) {
                 }
             }
             Hint(
-                "Intervalle nach dem Bordbuch (S. 8-3 bis 8-6), es gilt was zuerst kommt. Ein Wechsel zählt auch als " +
-                    "Prüfung. Antippen zum Ändern.",
+                "Intervalle nach dem Bordbuch (S. 8-3 bis 8-6), HU/AU nach Gesetz; es gilt was zuerst kommt. Ein Wechsel " +
+                    "zählt auch als Prüfung. Antippen zum Ändern.",
             )
+            de.sx4diag.wartung.MaintenanceItems.newCarText(book).takeIf { it.isNotEmpty() }?.let { Hint(it) }
         }
 
         SectionCard("Fahrbedingungen und Ausstattung") {
@@ -408,7 +409,8 @@ private fun IntervalDialog(active: ActiveItem, overridden: Boolean, onSave: (Int
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.note.isNotBlank()) Text(item.note, style = MaterialTheme.typography.bodySmall)
                 Hint("Gerade gilt: ${activeIntervalText(active)}")
-                item.normal?.let { Hint("Bordbuch normal: alle ${intervalWords(it)}") }
+                item.normal?.let { Hint("${item.source.label} normal: alle ${intervalWords(it)}") }
+                if (active.item.first != null) Hint("Eine eigene Angabe ersetzt auch das Erstintervall.")
                 item.extreme?.let { e ->
                     Hint("Bei Bedingung ${item.extremeCodes.sortedBy { it.ordinal }.joinToString("") { it.code.toString() }}: alle ${intervalWords(e)}")
                 }
