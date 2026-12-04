@@ -33,10 +33,13 @@
 - [x] 1. Echten Fahrt-Mitschnitt 04.12. als Testresource, RecordingGaps (Abstaende, Luecken > 3 s, Ende) | Beleg: RecordingGapsTest (Luecken ab 667 s, Ende 772,6 s)
 - [x] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
 - [x] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
-- [ ] 4. README und Funktionsbaum | Beleg: Checks Exit 0
+- [x] 4. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-04 Vertrag 6, Einheit 4: README (Stand bis Vertrag 6; CSV-Zeile "am SX4 aufgenommen", neue Zeile
+  "Laeuft bei ausgeschaltetem Bildschirm weiter" mit Grenzen und Beleg; Abschnitt "Warum die Aufnahme am 04.12.2026
+  abbrach"; Pakete rec/live) und Funktionsbaum (2.4.4 mit Fahrt, 2.4.4a Bildschirm aus). Beleg: Check Exit 0.
 - 2026-12-04 Vertrag 6, Einheit 3: Pixel (WLAN-adb neu gekoppelt, Nutzer selbst), Demo, alle 26 Werte: Live-Start ->
   Frage nach Benachrichtigungen (70_benachrichtigung_frage.png, Nutzer: "Erlauben"), Dienst isForeground types=0x10
   (connectedDevice), PARTIAL_WAKE_LOCK sx4diag:live gehalten. Aufnahme 23:09:37, Bildschirm aus (keyevent SLEEP)

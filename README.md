@@ -5,7 +5,7 @@ Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M1
 SAE J1979. Funktionsumfang und Ausbaustufen: siehe [SX4-Diagnose-App_Funktionsbaum.md](SX4-Diagnose-App_Funktionsbaum.md).
 Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (KW1281 über KKL-Kabel).
 
-## Stand 0.1.0 (Verträge 1 bis 5)
+## Stand 0.1.0 (Verträge 1 bis 6)
 
 > **Erster echter Lauf am SX4 am 02.12.2026** – Pixel 7 Pro, blauer „OBD II Mini“-Adapter, nur gelesen:
 > Verbinden, Fahrzeug lesen, Adapter-Selbsttest, Fehler lesen, Live-Werte. Der Mitschnitt liegt als
@@ -32,7 +32,8 @@ Vorbild für Aufbau, Protokolldateien und Demo-Ansatz ist die T4-Diagnose-App (K
 | Historie: Einträge (Datum auch nur Monat/Jahr, km, Art, Text, Kosten, Werkstatt, erledigte Punkte) anlegen, bearbeiten, löschen mit Rückfrage; km-Stand von Hand (der SX4 meldet keinen über OBD); Hauptkopie `files/wartung/wartungsbuch.json`, kaputte Datei sperrt Änderungen statt sie zu überschreiben | fertig, am Pixel gesehen; keine Vorbelegung – frühere Wartungen trägt der Nutzer ein |
 | Sicherung **`SX4-Wartungsbuch.md` in Google Drive** über den Android-Dateidialog (keine Google-Anmeldung in der App): nach jeder Änderung überschrieben, oben lesbar, unten die Daten als JSON-Block; „Aus Drive laden“ / vorhandene Datei wählen stellt den Stand wieder her; nur ein echtes SX4-Wartungsbuch mit Einträgen wird geladen (nie ein leeres, fremdes oder das des T4) | Logik getestet (`MaintenanceExportTest`); am Pixel am 02.12.2026 gespeichert und nach Löschen der lokalen Datei aus Drive wiederhergestellt |
 | Export per Mail: nur Mail-Apps, Empfänger vorbelegt (änderbar), Fälligkeiten und Historie als Text, CSV `SX4-Wartungsbuch_<Datum>.csv` (Semikolon, Dezimalkomma, UTF-8 mit BOM) | Logik getestet; am Pixel nicht gesendet |
-| **CSV-Aufzeichnung** im Reiter Werte, während Live läuft: eine Zeile je Durchlauf, Spalten „Zeit [s]; Uhrzeit; <Wert> [Einheit] …“ in Leserichtung, fest ab Start (fehlender Wert = leere Zelle), Zustände als Text; Semikolon, Dezimalkomma, UTF-8 mit BOM (deutsches Excel). Dateien `SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt\|demo>.csv` unter `Android/data/de.sx4diag/files/recordings`, letzte 30, je max. 50 MB; Liste mit Teilen und Löschen; Bildschirm bleibt während der Aufnahme an; Anhalten/Trennen/Fehler beenden die Datei. Selten: kommt der Speicher nicht nach oder ist die Datei 50 MB groß, steht dort eine Hinweiszeile „# …“ statt Werten | Format und Ablauf getestet (`CsvRecordingTest`, `RecordingTest`, echte Durchläufe im `RealSx4ReplayTest`); am Pixel im Demo aufgenommen und gelöscht; **am SX4 noch nicht aufgenommen**. Alle 26 Werte ≈ 2,5 s je Zeile – für feinere Zeitauflösung weniger Werte wählen |
+| **CSV-Aufzeichnung** im Reiter Werte, während Live läuft: eine Zeile je Durchlauf, Spalten „Zeit [s]; Uhrzeit; <Wert> [Einheit] …“ in Leserichtung, fest ab Start (fehlender Wert = leere Zelle), Zustände als Text; Semikolon, Dezimalkomma, UTF-8 mit BOM (deutsches Excel). Dateien `SX4-Aufzeichnung_<Datum>_<Uhrzeit>_<bt\|demo>.csv` unter `Android/data/de.sx4diag/files/recordings`, letzte 30, je max. 50 MB; Liste mit Teilen und Löschen; Bildschirm bleibt während der Aufnahme an; Anhalten/Trennen/Fehler beenden die Datei. Selten: kommt der Speicher nicht nach oder ist die Datei 50 MB groß, steht dort eine Hinweiszeile „# …“ statt Werten | Format und Ablauf getestet (`CsvRecordingTest`, `RecordingTest`, echte Durchläufe im `RealSx4ReplayTest`); **am SX4 aufgenommen (Fahrt 04.12.2026, 12:51 min bis 95 km/h)** – dabei brach die Aufnahme nach dem Ausschalten des Bildschirms ab (vor Vertrag 6, siehe unten). Alle 26 Werte ≈ 2,5 s je Zeile – für feinere Zeitauflösung weniger Werte wählen |
+| **Läuft bei ausgeschaltetem Bildschirm weiter** (Vertrag 6): solange Live läuft (Werte, Aufnahme, Dashboard), hält ein Vordergrunddienst (`connectedDevice`) die App im Vordergrund und die CPU wach; Benachrichtigung „SX4 Diagnose: Aufnahme läuft“ mit „123 Zeilen · 4:05 min · 1,4 /s“ und Knopf **Beenden** (ab Android 13 fragt die App einmal nach Benachrichtigungen; ohne Erlaubnis läuft der Dienst unsichtbar). Grenzen: App aus der Übersicht wischen beendet alles; Hersteller-Akkusparen kann trotzdem eingreifen (Pixel: nicht beobachtet); Wach-Halter höchstens 6 h | **am Pixel belegt**: Demo-Aufnahme 5:34 min mit Bildschirm aus (Gerät „Dozing“), 133 Zeilen, Abstand höchstens 2,73 s, keine Lücke über 3 s (`RecordingGapsTest` mit der gezogenen Datei); „Beenden“ stoppt Dienst, Wach-Halter und Aufnahme. **Am SX4 noch nicht mit Bildschirm aus gefahren** |
 | **Verbrauch berechnet** (Karte im Reiter Werte und zwei CSV-Spalten): l/h = Luftmasse (PID 10) / (14,4 × Lambda) × 3600 / 745 g/l – Super E5 (14,4 kg Luft je kg bei bis 5 % Ethanol), Lambda aus der Breitbandsonde (PID 34, sonst 1,0); Lambda ≥ 1,8 gilt als Schubabschaltung (0 l/h); l/100 km ab 5 km/h | gegen Handrechnung getestet (`FuelTest`); eine **Schätzung, etwa ±10 %** (Toleranz Luftmassenmesser, Kraftstoffdichte, Lambda); nicht mit Tankquittungen verglichen. **Schuberkennung und l/100 km nie mit echten Daten gesehen** – es gibt noch keinen Mitschnitt einer Fahrt |
 | **Dashboard** (Reiter Werte → „Dashboard (Vollbild)“): 6 Seiten zum Wischen – Motor, Verbrauch, Gemisch und Abgas, Last und Zündung, Elektrik und Umgebung, AU-Bereitschaft; je Kachel große Zahl, Einheit, **Deutung im Klartext** mit Farbe (grün gut / grau neutral / gelb Hinweis / rot Warnung) und min/max der Fahrt; Fahrtwerte ab Öffnen (Zeit, Strecke, Ø l/100 km ab 0,5 km); Aufnahme als CSV; Hoch- (2 Spalten) und Querformat (3 Spalten); Bildschirm bleibt an; Schließen beendet Abfrage und Aufnahme | Deutungen und Fahrtwerte gegen Handrechnung getestet (`InterpretationTest`, `TripTest`, `DashboardTest`); am Pixel im Demo (dunkles Design) hoch und quer gesehen; **am SX4 noch nicht**, Fahrtwerte nie mit echter Fahrt |
 | Fehlerklartexte | später, eigener Vertrag |
@@ -127,6 +128,15 @@ Aus dem ersten Lauf (02.12.2026) und einem Car-Scanner-Export:
 - Am 02.12.2026: keine Fehler, MIL aus; Strecke und Warmläufe seit dem Löschen (PID 31/30) = 0 – der
   Fehlerspeicher war also kurz vorher gelöscht worden (z. B. Batterie abgeklemmt), daher die offenen Prüfprogramme.
 
+### Warum die Aufnahme am 04.12.2026 abbrach
+
+Die echte Fahrt (Datei liegt als `app/src/test/resources/real/SX4-Aufzeichnung_2026-12-04_13-56-38-680_bt.csv` im
+Projekt) lief 11 Minuten mit einer Zeile etwa alle 1,5 s. Nach dem Ausschalten des Bildschirms (≈ 14:08) kamen nur noch
+alle 3–7 s Zeilen, um 14:09:31 hörte sie bei 86 km/h ganz auf: Ohne Vordergrunddienst drosselt Android eine App im
+Hintergrund und friert sie dann ein. `RecordingGapsTest` belegt beides – die Lücken der echten Fahrt (17 über 3 s, erste
+bei 667 s) und die lückenlose Pixel-Aufnahme mit Dienst. T4- und Kamiq-App haben dasselbe Muster (kein Dienst);
+dort ist es noch nicht behoben (eigene Projekte).
+
 ### Was die Tests prüfen – und was nicht
 
 Die meisten Unit-Tests laufen gegen `SimulatedElm327` (Profile „sauber“, „OBD II Mini“ und „billiger Nachbau“) und
@@ -183,7 +193,8 @@ Alternativ die APK aufs Handy kopieren und antippen („Installation aus unbekan
 | `sim` | `SimulatedElm327`, `AdapterProfile` (sauber, OBD II Mini, Nachbau), `SimulatedSx4` (Tests und Demo) |
 | Wurzel | `DiagSession` (Abläufe, ohne Android testbar), `DiagViewModel`, `BusRules`, `MainActivity` |
 | `dash` | `Interpretation` (Deutung, `Limits`), `DashPages` (Seiten, Abfrage je Seite, Kachelwerte), `Trip` (Fahrtwerte) |
-| `rec` | `CsvFormat`, `LiveRecorder` (CSV-Zeilen), `Fuel` (Verbrauch), `Recordings`/`CsvRecording` (Dateien) |
+| `rec` | `CsvFormat`, `LiveRecorder` (CSV-Zeilen), `Fuel` (Verbrauch), `Recordings`/`CsvRecording` (Dateien), `RecordingGaps` (Lücken einer Aufnahme) |
+| `live` | `LiveService` (Vordergrunddienst, Wach-Halter, Benachrichtigung), `LiveServiceRules` (wann, welcher Text), `LiveControl` (ViewModel ↔ Dienst) |
 | `wartung` | `MaintenanceItems` (Plan laut Bordbuch), `MaintenancePlan` (Fälligkeiten), `Model`/`PartDate`, `MaintenanceJson`, `MaintenanceStore`, `MaintenanceExport` (CSV, Mail, Drive-Markdown), `WartungViewModel` (lokal + Drive) |
 | `ui` | Compose-Reiter Verbindung, Fahrzeug, Fehler, Werte, Log, Wartung (`WartungTab`, `WartungSync`) |
 

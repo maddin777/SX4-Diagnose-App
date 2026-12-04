@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Verträge 1 bis 5) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -53,7 +53,8 @@ Legende: ✅ fertig (Verträge 1 bis 5) · 🧪 nur gegen Simulation geprüft ·
   (am SX4 für 04–07, 0C–11, 15, 1F, 21, 30, 31, 33, 34, 42 aus echten Rohbytes nachgerechnet, die übrigen nur 🧪)
 - 2.4.3 ✅ 🧪 📱 Weitere vom SX4 gemeldete PIDs: 03 Regelkreis (als Satz mit Deutung), 2E Tankentlüftung, 43 absolute Last,
   45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
-- 2.4.4 ✅ 🧪 📱 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 noch nicht
+- 2.4.4 ✅ 🧪 📱 🚗 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 eine Fahrt aufgenommen (04.12.2026)
+- 2.4.4a ✅ 🧪 📱 Abfrage und Aufnahme laufen bei ausgeschaltetem Bildschirm weiter (Vordergrunddienst, Benachrichtigung mit „Beenden“) – am Pixel 5:34 min ohne Lücke belegt, am SX4 noch nicht
 - 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
 - 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, Hoch/Quer, Aufnahme) mit 6 Seiten, je Seite nur deren Werte – am SX4 noch nicht:
   Motor · Verbrauch · Gemisch und Abgas · Last und Zündung · Elektrik und Umgebung · AU-Bereitschaft
