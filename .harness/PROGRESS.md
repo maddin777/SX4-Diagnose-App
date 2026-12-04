@@ -4,6 +4,7 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
+- Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-04 vom Nutzer freigegeben ("Passt, freigeben"), aktiv. Haltepunkt nach 2.
 - Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
 - Kein aktiver Vertrag. Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 abgeschlossen, Pruefer
@@ -28,6 +29,12 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
+### Vertrag 6: Aufnahme bei Bildschirm aus
+- [ ] 1. Echten Fahrt-Mitschnitt 04.12. als Testresource, RecordingGaps (Abstaende, Luecken > 3 s, Ende) | Beleg: RecordingGapsTest (Luecken ab 667 s, Ende 772,6 s)
+- [ ] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
+- [ ] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
+- [ ] 4. README und Funktionsbaum | Beleg: Checks Exit 0
+- [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
 - 2026-12-02 Vertrag 5, Einheit 6 (Abschluss): Pruefer Durchgang 3 BESTANDEN (Checks mit --rerun-tasks, 141 Tests).

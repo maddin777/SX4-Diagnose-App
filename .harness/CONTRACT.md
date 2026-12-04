@@ -10,8 +10,8 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: erledigt
-ziel: Neuer Bildschirm "Dashboard" fuer die Fahrt - Seiten mit je 4-6 grossen Werten des SX4, zu JEDEM Wert eine Deutung im Klartext (z. B. Regelkreis "warm / Kaltstart", Kuehlmittel "kalt / Betriebstemperatur / heiss", Langzeit-Korrektur "unauffaellig / Falschluft? / zu fett?"), Fahrtwerte (Maximum, Durchschnitt, Durchschnittsverbrauch) und Aufnahme als CSV vom Dashboard aus - nach dem Muster der T4-App
+status: aktiv
+ziel: Live-Abfrage, CSV-Aufnahme und Dashboard-Fahrtwerte laufen weiter, wenn der Bildschirm ausgeht oder die App im Hintergrund ist - ueber einen Vordergrunddienst mit Benachrichtigung ("SX4 Diagnose: Aufnahme laeuft, 123 Zeilen", Knopf Beenden) und Wake-Lock, solange abgefragt wird
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
   - app/**
@@ -20,16 +20,17 @@ scope:
 nie:
   - local.properties
   - "**/build/**"
+  - ../T4-Diagnose-App/**
+  - ../Kamiq-Diagnose-App/**
 fertig_wenn:
-  - Deutung fuer jeden Wert, den der SX4 meldet und die App umrechnet (26 PIDs + berechneter Verbrauch): Stufe (gut / Hinweis / Warnung / neutral) und Satz; Grenzwerte als Konstanten mit Quelle, als "allgemeines OBD-Wissen, fuer den SX4 unverifiziert" gekennzeichnet; InterpretationTest prueft jede Grenze von beiden Seiten (jetzt rot - es gibt keine Deutungen)
-  - Seiten-Modell: Motor, Verbrauch, Gemisch und Abgas, Last und Zuendung, Elektrik und Umgebung, AU-Bereitschaft; jede Seite fragt nur ihre eigenen PIDs ab (plus was die Rechnung braucht), PIDs, die der Wagen nicht meldet, fallen weg; Test mit dem simulierten SX4 (jetzt rot)
-  - Fahrtwerte ab Start des Dashboards: Maximum/Minimum je Wert, Durchschnittsverbrauch l/100 km aus Liter (Integral l/h ueber die Zeit) und Strecke (Integral Geschwindigkeit), Fahrzeit; Test gegen von Hand gerechnete Beispiele (jetzt rot)
-  - Bildschirm: Vollbild, Seiten wischen, Kacheln mit grosser Zahl, Einheit, Deutung und Farbe der Stufe, Hoch- und Querformat, Bildschirm bleibt an, Aufnahme-Knopf (CSV aus Vertrag 4), Hinweis "nicht waehrend der Fahrt bedienen"; Aktualisierung je Seite gemessen und angezeigt
-  - Am Pixel im Demo-Modus gesehen (Screenshots jeder Seite, Hoch- und Querformat)
-  - README und Funktionsbaum beschreiben Seiten, Deutungen mit Grenzwerten und Herkunft, und was das Dashboard nicht kann (Oeltemperatur, Oeldruck, Tank, Aussentemperatur, km-Stand)
+  - Der echte Fahrt-Mitschnitt vom 04.12.2026 (SX4-Aufzeichnung_2026-12-04_13-56-38-680_bt.csv, 490 Zeilen) liegt als Testresource; RecordingGaps (rein JVM) findet darin die Luecken ab 667 s und das Ende bei 772,6 s; Test gegen diese Werte (jetzt rot - es gibt keine Lueckenauswertung)
+  - Vordergrunddienst (foregroundServiceType connectedDevice) laeuft genau solange Live laeuft, haelt einen Partial-Wake-Lock und zeigt eine Benachrichtigung mit Stand (Abfrage / Aufnahme mit Zeilenzahl) und Knopf "Beenden"; Start und Stopp hangen an einer reinen Entscheidungsfunktion mit Test (jetzt rot - es gibt keinen Dienst); Manifest-Berechtigungen FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, WAKE_LOCK, POST_NOTIFICATIONS (Abfrage ab Android 13 beim ersten Start)
+  - Am Pixel im Demo-Modus: Aufnahme starten, Bildschirm aus (Power-Taste), mindestens 5 Minuten warten, wieder an - die CSV hat keine Luecke ueber 3 s; die gezogene Datei liegt als Testresource und RecordingGaps belegt das im Test; Screenshot der Benachrichtigung
+  - Trennen, Fehler, "Beenden" in der Benachrichtigung und Schliessen der App beenden Dienst, Wake-Lock und Aufnahme
+  - README und Funktionsbaum beschreiben das Verhalten, die Benachrichtigung und was weiter nicht geht (App wischen beendet alles; Stromsparmodus/Hersteller-Akkubegrenzung)
 checks:
   - set "JAVA_HOME=D:\Tools\jdk-17.0.21+9" && set "ANDROID_HOME=D:\Android\Sdk" && .\gradlew.bat testDebugUnitTest assembleDebug --console=plain
-haltepunkte: 1, 4
+haltepunkte: 2
 ```
 
 `haltepunkte`: `keine` | `jede_einheit` | Einheitsnummern (`2, 4`). Nach einer
@@ -57,6 +58,10 @@ haltepunkte: jede_einheit
 
 ## Notizen
 
+- Vertrag 6 (Entwurf 2026-12-04): Echtfahrt-Aufnahme brach nach Bildschirm aus ab (Zeilenabstand ab 14:08:02 von
+  1,5 s auf 3-7 s, Ende 14:09:31 bei 86 km/h). Ursache: Abfrage laeuft nur im ViewModel ohne Vordergrunddienst ->
+  Android drosselt und friert die App ein. T4- und Kamiq-App haben dasselbe Muster (kein Service, kein Wake-Lock);
+  die werden hier NICHT geaendert (eigene Projekte, eigene Vertraege).
 - Vertrag 5 (Entwurf 2026-12-02): Dashboard mit Deutung jedes Werts (Nutzerwunsch). Vertraege 1-4 erledigt.
   Vorbild: T4-App de.t4diag.dash (Dashboard.kt: Seiten, Grenzwerte, Kacheln) und ui/DashboardScreen, ui/DashGauges.
   Skizze in PROGRESS unter Material.
