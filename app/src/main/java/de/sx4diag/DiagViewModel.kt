@@ -13,6 +13,9 @@ import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.AdapterCheck
 import de.sx4diag.elm.ClearDtcConfirmation
 import de.sx4diag.elm.ElmTransport
+import de.sx4diag.live.LiveControl
+import de.sx4diag.live.LiveService
+import de.sx4diag.live.LiveServiceRules
 import de.sx4diag.rec.CsvRecording
 import de.sx4diag.rec.Fuel
 import de.sx4diag.rec.FuelRate
@@ -137,6 +140,24 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         trace.sink = traceFiles::append
+        // Vordergrunddienst genau so lange wie die Live-Abfrage: sonst drosselt und friert Android die App bei
+        // ausgeschaltetem Bildschirm ein (echte Fahrt 04.12.2026, Aufnahme brach ab)
+        LiveControl.onStop = { stopLive() }
+        viewModelScope.launch {
+            var running = false
+            _state.collect { s ->
+                val st = LiveServiceRules.Status(
+                    live = s.live, recordingRows = s.recording?.rows, recordingStartedAtMs = s.recording?.startedAtMs,
+                    rateHz = s.liveRateHz, demo = s.demoMode,
+                )
+                LiveControl.update(st)
+                val want = LiveServiceRules.shouldRun(st)
+                if (want != running) {
+                    running = want
+                    if (want) startLiveService() else LiveService.stop(getApplication())
+                }
+            }
+        }
         refreshSessions()
         refreshRecordings()
         refreshBluetooth()
@@ -511,7 +532,19 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Dienst starten; geht das nicht (Android verweigert), läuft die Abfrage weiter, aber nur mit Bildschirm an. */
+    private fun startLiveService() {
+        try {
+            LiveService.start(getApplication())
+        } catch (e: Exception) {
+            trace.log("Hintergrund-Dienst nicht gestartet: ${e.message ?: e}")
+            _state.update { it.copy(error = "Abfrage läuft nur bei eingeschaltetem Bildschirm (Hintergrund-Dienst verweigert)") }
+        }
+    }
+
     override fun onCleared() {
+        LiveControl.onStop = null
+        LiveService.stop(getApplication())
         liveJob?.cancel()
         // Socket schließen, auch wenn der ViewModel-Scope schon beendet ist
         try {

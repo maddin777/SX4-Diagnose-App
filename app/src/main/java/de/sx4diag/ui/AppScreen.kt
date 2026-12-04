@@ -49,6 +49,22 @@ fun AppScreen(vm: DiagViewModel) {
     val state by vm.state.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var dashboard by rememberSaveable { mutableStateOf(false) }
+    // Ab Android 13 einmal nach Benachrichtigungen fragen, sobald die Abfrage läuft (Hinweis "Aufnahme läuft" bei
+    // ausgeschaltetem Bildschirm); ohne Erlaubnis läuft der Dienst trotzdem, nur ohne sichtbare Meldung
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var notifAsked by rememberSaveable { mutableStateOf(false) }
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { }
+    androidx.compose.runtime.LaunchedEffect(state.live) {
+        if (state.live && !notifAsked && android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notifAsked = true
+            notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     // Während einer Aufnahme und im Dashboard bleibt der Bildschirm an (sonst schläft das Handy, die Aufnahme reißt ab)
     val view = androidx.compose.ui.platform.LocalView.current
     val screenOn = state.recording != null || dashboard

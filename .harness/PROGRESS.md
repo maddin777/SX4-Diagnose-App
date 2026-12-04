@@ -31,12 +31,22 @@
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 ### Vertrag 6: Aufnahme bei Bildschirm aus
 - [x] 1. Echten Fahrt-Mitschnitt 04.12. als Testresource, RecordingGaps (Abstaende, Luecken > 3 s, Ende) | Beleg: RecordingGapsTest (Luecken ab 667 s, Ende 772,6 s)
-- [ ] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
+- [x] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
 - [ ] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
 - [ ] 4. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-04 Vertrag 6, Einheit 2: Paket `live` - LiveServiceRules (rein JVM: Dienst genau solange live; Titel
+  "Abfrage/Aufnahme laeuft (Demo)", Text "123 Zeilen · 4:05 min · 1,4 /s"), LiveControl (Stand vom ViewModel, "Beenden"
+  zurueck ans ViewModel), LiveService (Vordergrunddienst connectedDevice, Partial-Wake-Lock max. 6 h, Kanal
+  "Abfrage und Aufnahme" IMPORTANCE_LOW, Benachrichtigung jede Sekunde aufgefrischt, Knopf "Beenden" -> stopLive,
+  Antippen oeffnet die App, START_NOT_STICKY). DiagViewModel startet/stoppt den Dienst aus dem Zustand (live),
+  Fehler beim Start -> Hinweis "nur bei eingeschaltetem Bildschirm"; onCleared stoppt ihn. Manifest: FOREGROUND_SERVICE,
+  FOREGROUND_SERVICE_CONNECTED_DEVICE, WAKE_LOCK, POST_NOTIFICATIONS, CHANGE_NETWORK_STATE (Voraussetzung fuer
+  connectedDevice ab Android 14 auch im Demo ohne BT-Berechtigung). AppScreen fragt ab Android 13 einmal nach
+  Benachrichtigungen, sobald live. LiveServiceRulesTest 2. Am Geraet noch nicht gestartet (Einheit 3).
+  Beleg: Check Exit 0.
 - 2026-12-04 Vertrag 6, Einheit 1: Echtfahrt-Aufnahme 04.12. als Testresource (real/SX4-Aufzeichnung_2026-12-04_...
   _bt.csv, 490 Zeilen, Fahrt bis 95 km/h, Schub erkannt). rec/RecordingGaps (Zeit-Spalte, Median, Luecken > 3 s,
   Hinweiszeilen "#" ignoriert). RecordingGapsTest 3: echte Fahrt -> Median 1,47 s, erste Luecke 667,4->670,8 s, keine
