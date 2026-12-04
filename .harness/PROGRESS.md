@@ -32,11 +32,21 @@
 ### Vertrag 6: Aufnahme bei Bildschirm aus
 - [x] 1. Echten Fahrt-Mitschnitt 04.12. als Testresource, RecordingGaps (Abstaende, Luecken > 3 s, Ende) | Beleg: RecordingGapsTest (Luecken ab 667 s, Ende 772,6 s)
 - [x] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
-- [ ] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
+- [x] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
 - [ ] 4. README und Funktionsbaum | Beleg: Checks Exit 0
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-04 Vertrag 6, Einheit 3: Pixel (WLAN-adb neu gekoppelt, Nutzer selbst), Demo, alle 26 Werte: Live-Start ->
+  Frage nach Benachrichtigungen (70_benachrichtigung_frage.png, Nutzer: "Erlauben"), Dienst isForeground types=0x10
+  (connectedDevice), PARTIAL_WAKE_LOCK sx4diag:live gehalten. Aufnahme 23:09:37, Bildschirm aus (keyevent SLEEP)
+  23:09:48, Geraet "Dozing", Datei gezogen 23:15:22: 133 Zeilen, Median 2,59 s, max 2,73 s, keine Luecke > 3 s ->
+  Testresource real/SX4-Aufzeichnung_2026-12-04_23-09-37-795_demo.csv, RecordingGapsTest.pixelMitDienstUndBildschirmAus.
+  Benachrichtigung (71_benachrichtigung_aufnahme.png, nur die SX4-Karte ausgeschnitten): "SX4 Diagnose: Aufnahme
+  laeuft (Demo)", "164 Zeilen · 7:06 min · 0,4 /s", Knopf "Beenden"; Kanal "Lautlos" (IMPORTANCE_LOW): Text und Knopf
+  erst nach Aufklappen sichtbar. "Beenden" angetippt: Dienst weg, Datei waechst nicht mehr (170 Zeilen), Wake-Lock
+  REL 23:16:53. Demo-Datei danach auf dem Pixel geloescht; die zwei echten bt-Aufnahmen des Nutzers unangetastet.
+  Schoenheitsfehler: Benachrichtigungs-Symbol zeigt den Android-Roboter (App ohne eigenes Symbol). Beleg: Check Exit 0.
 - 2026-12-04 Vertrag 6, Einheit 2: Paket `live` - LiveServiceRules (rein JVM: Dienst genau solange live; Titel
   "Abfrage/Aufnahme laeuft (Demo)", Text "123 Zeilen · 4:05 min · 1,4 /s"), LiveControl (Stand vom ViewModel, "Beenden"
   zurueck ans ViewModel), LiveService (Vordergrunddienst connectedDevice, Partial-Wake-Lock max. 6 h, Kanal
@@ -360,6 +370,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- 2026-12-04 erneut: `export MSYS_NO_PATHCONV=1` (fuer adb) im SELBEN Bash-Aufruf wie `cmd //c check.bat` -> cmd
+  startet interaktiv und haengt (diesmal 10 min bis zum Abbruch). adb-Befehle und Check immer in getrennten Aufrufen.
 - Pruefer und Stop-Gate bauen gleichzeitig mit Gradle -> "Could not delete app/build/tmp/kotlin-classes" (Exit 1),
   kein Code-Fehler. Waehrend der Pruefer laeuft, nicht beenden bzw. das als bewusste Pause melden.
 - adb ueber WLAN: "svc power stayon usb" greift nicht (kein USB-Strom), das Pixel sperrt sich nach kurzer Zeit;

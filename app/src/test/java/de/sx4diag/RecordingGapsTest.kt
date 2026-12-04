@@ -29,6 +29,22 @@ class RecordingGapsTest {
         assertEquals(6.94, r.maxIntervalS, 0.01)
     }
 
+    /**
+     * Pixel 7 Pro, Demo-Modus, Vertrag 6 mit Vordergrunddienst: Aufnahme mit allen 26 Werten gestartet 23:09:37,
+     * Bildschirm per Power-Taste aus um 23:09:48 (Gerät "Dozing"), Datei gezogen um 23:15:22 bei ausgeschaltetem
+     * Bildschirm. Ohne Dienst kamen bei der echten Fahrt nach ~10 s Bildschirm aus nur noch Zeilen alle 3–7 s.
+     */
+    @Test
+    fun pixelMitDienstUndBildschirmAus() {
+        val r = RecordingGaps.analyze(resource("/real/SX4-Aufzeichnung_2026-12-04_23-09-37-795_demo.csv"))
+        assertEquals(133, r.rows)
+        assertTrue("über 5 min, davon ~5:34 Bildschirm aus: ${r.endS}", r.endS > 330.0)
+        assertTrue("keine Lücke über 3 s: ${r.gaps}", r.gaps.isEmpty())
+        // gleichmäßig wie mit Bildschirm an: 26 Werte im Demo ≈ 2,6 s je Runde, längster Abstand 2,73 s
+        assertEquals(2.59, r.medianIntervalS, 0.05)
+        assertTrue(r.maxIntervalS < 2.8)
+    }
+
     @Test
     fun gleichmaessigOhneLuecke() {
         val csv = CsvFormat.BOM + "Zeit [s];Uhrzeit;X\r\n" +
