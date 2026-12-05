@@ -66,7 +66,8 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(WartungState())
     val state: StateFlow<WartungState> = _state.asStateFlow()
 
-    private val store = MaintenanceStore(File(File(app.filesDir, "wartung"), "wartungsbuch.json"))
+    /** Ein Stand für die ganze App: auch die Diagnose schreibt hinein (Fehlerscan der Aufnahme). */
+    private val repo = MaintenanceRepository.ofApp(app.filesDir)
     private val prefs = app.getSharedPreferences("wartung", Context.MODE_PRIVATE)
     private val resolver get() = getApplication<Application>().contentResolver
 
@@ -75,15 +76,16 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         _state.update { it.copy(drive = loadDriveLink()) }
+        // Buch, geladen, gesperrt kommen aus dem gemeinsamen Stand – auch Einträge, die die Diagnose schreibt
+        viewModelScope.launch {
+            repo.state.collect { r -> _state.update { it.copy(book = r.book, loaded = r.loaded, loadFailed = r.loadFailed) } }
+        }
         viewModelScope.launch(Dispatchers.IO) {
-            store.load().onSuccess { b ->
-                _state.update { it.copy(book = b, loaded = true) }
-            }.onFailure { e ->
+            val r = repo.ensureLoaded()
+            if (r.loadFailed) {
                 _state.update {
                     it.copy(
-                        loaded = true,
-                        loadFailed = true,
-                        message = "Wartungsbuch konnte nicht geladen werden (${e.message}). Änderungen sind gesperrt, " +
+                        message = "Wartungsbuch konnte nicht geladen werden (${r.loadError}). Änderungen sind gesperrt, " +
                             "damit nichts überschrieben wird. „Aus Drive laden“ stellt den Stand wieder her.",
                     )
                 }
@@ -124,29 +126,33 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
 
     private val writable get() = _state.value.loaded && !_state.value.loadFailed
 
+    /** Ändert den gemeinsamen Stand (wendet [f] auf den neuesten an, speichert lokal), danach Drive. */
     private fun change(f: (MaintenanceBook) -> MaintenanceBook) {
         if (!writable) return
-        _state.update { s -> s.copy(book = f(s.book)) }
-        persist()
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.update(f).onFailure { e -> _state.update { it.copy(message = "Speichern fehlgeschlagen: ${e.message}") } }
+            persist()
+        }
     }
 
     /** Ersetzt das ganze Buch (aus Drive geladen); hebt eine Sperre nach Ladefehler auf. */
     private fun replaceBook(b: MaintenanceBook) {
-        _state.update { it.copy(book = b, loadFailed = false) }
-        persist()
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.replace(b).onFailure { e -> _state.update { it.copy(message = "Speichern fehlgeschlagen: ${e.message}") } }
+            persist()
+        }
     }
 
     /**
-     * Schreibt lokal und (falls verknüpft) nach Drive. Der Stand wird erst im Lock gelesen: kommen zwei
-     * Aufträge in vertauschter Reihenfolge an, schreiben beide den neuesten Stand.
+     * Schreibt (falls verknüpft) nach Drive; lokal speichert schon [MaintenanceRepository]. Der Stand wird erst im
+     * Lock gelesen: kommen zwei Aufträge in vertauschter Reihenfolge an, schreiben beide den neuesten Stand.
+     * Einträge der Diagnose (Fehlerscan) kommen mit der nächsten Änderung hier oder "Jetzt in Drive speichern" nach Drive.
      */
     private fun persist() {
-        if (!writable) return
+        if (!repo.state.value.writable) return
         viewModelScope.launch(Dispatchers.IO) {
             writeLock.withLock {
-                val book = _state.value.book
-                runCatching { store.save(book) }
-                    .onFailure { e -> _state.update { it.copy(message = "Speichern fehlgeschlagen: ${e.message}") } }
+                val book = repo.state.value.book
                 _state.value.drive?.let { writeDrive(it, MaintenanceExport.driveMarkdown(book, LocalDate.now())) }
             }
         }

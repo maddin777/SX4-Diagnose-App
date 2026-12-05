@@ -22,6 +22,9 @@ object FaultScanReport {
 
     private val TIME = DateTimeFormatter.ofPattern("HH:mm:ss")
 
+    /** Ins Wartungsbuch nur bei echtem Auto: der Demo-Modus liest den simulierten SX4 (Trace-Log ja, Eintrag nein). */
+    fun writesEntry(demoMode: Boolean): Boolean = !demoMode
+
     /** Zeilen fürs Trace-Log; [phase] = "Start" oder "Ende". */
     fun logLines(phase: String, f: FaultInfo): List<String> =
         listOf("Fehlerscan $phase: " + listOf(mil(f), dtcs(f.stored, DtcKind.STORED), dtcs(f.pending, DtcKind.PENDING), dtcs(f.permanent, DtcKind.PERMANENT), readiness(f))
