@@ -4,10 +4,13 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-04 vom Nutzer freigegeben ("Passt, freigeben"), aktiv. Haltepunkt nach 2.
+- Kein aktiver Vertrag. Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
+  Pruefer Durchgang 4 BESTANDEN (1-3 DURCHGEFALLEN, Befunde behoben), 154 Tests. Am Pixel belegt (Demo, Android 17);
+  am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo). Naechster Schritt: Vertrag 7
+  (alle Werte aufnehmen, Fehlerscan bei Start/Ende) entwerfen und vorlegen - Auftrag unter "Material".
 - Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
-- Kein aktiver Vertrag. Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 abgeschlossen, Pruefer
+- Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 abgeschlossen, Pruefer
   Durchgang 3 BESTANDEN (1 und 2 DURCHGEFALLEN, Befunde behoben), 141 Tests. Am SX4 nie gelaufen; Grenzwerte der
   Deutungen allgemeines OBD-Wissen, fuer den SX4 unverifiziert; Fahrtwerte nie mit echter Fahrt; Gang fehlt.
   Moegliche naechste Schritte: am Auto lesend testen (neue PIDs, Dashboard, Aufnahme einer Fahrt), Fehlerhilfe.
@@ -29,14 +32,12 @@
 <!-- Einheiten in Reihenfolge, jede klein und pruefbar: "- [ ] 1. Was | Beleg: welcher Test/Check".
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
-### Vertrag 6: Aufnahme bei Bildschirm aus
-- [x] 1. Echten Fahrt-Mitschnitt 04.12. als Testresource, RecordingGaps (Abstaende, Luecken > 3 s, Ende) | Beleg: RecordingGapsTest (Luecken ab 667 s, Ende 772,6 s)
-- [x] 2. Vordergrunddienst LiveService (connectedDevice, Wake-Lock, Benachrichtigung mit Stand und "Beenden"), Start/Stopp ueber reine Entscheidungsfunktion an live, Berechtigungen, Abfrage POST_NOTIFICATIONS | Beleg: LiveServiceRulesTest, Checks Exit 0 ⏸
-- [x] 3. Pixel im Demo: Aufnahme, Bildschirm 5+ min aus, CSV ziehen; als Testresource, RecordingGaps: keine Luecke > 3 s; Screenshot Benachrichtigung; Beenden ueber Benachrichtigung | Beleg: Test mit der Pixel-CSV, Screenshots
-- [x] 4. README und Funktionsbaum | Beleg: Checks Exit 0
-- [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 6, Einheit 5 (Abschluss): Pruefer Durchgang 4 BESTANDEN (Checks --rerun-tasks, 154 Tests).
+  Danach niedrig behoben: Controller-Uhr monoton (SystemClock.elapsedRealtime statt Wanduhr). Bewusst gelassen:
+  zweite Zeitlogik in LiveService.stop ohne eigenen Test; Startzaehler vor startForegroundService gesetzt (theoretisch).
+  Commits Vertrag 6: e92affe..(Abschluss-Commit).
 - 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 3 DURCHGEFALLEN (Doku-Widerspruch README "am SX4 noch nicht" vs.
   Funktionsbaum "laut Fahrt 05.12. ohne Luecke"; Entscheidung (c) falsch begruendet). Behoben: beide Dokumente nennen
   jetzt gleich "laut Auswertung der Fahrt 05.12. (Planungssitzung), Datei nicht im Projekt, im Test nicht belegt" (kein
@@ -446,7 +447,7 @@
   T4 und Kamiq bekommen dasselbe in eigenen Sitzungen; Loesung moeglichst gleich halten (Kamiq ist Kopie dieser App).
 - ZUSTAND SX4 aus Fahrt 05.12.2026 (Protokoll SX4-Diagnose_2026-12-05_10-18-52-084_bt.txt beim Nutzer in C:\Downloads,
   nicht im Repo; ausgewertet in der Planungssitzung, ohne Code-Aenderung): 27 min, ~19 km, Kaltstart, Dashboard-Seite Motor
-  (nur 03/05/0C/0D/0F/10/1F/34). Keine Luecke > 3 s (Bildschirm-aus-Aufnahme am Auto belegt). MIL aus, 0 Fehler, 0 anstehend,
+  (nur 03/05/0C/0D/0F/10/1F/34). Keine Luecke > 3 s (Bildschirm-aus-Aufnahme am Auto - Aussage dieser Auswertung, Datei nicht im Repo, im Test nicht belegt). MIL aus, 0 Fehler, 0 anstehend,
   alle Monitore fertig. Kuehlmittel 15 -> 80 °C in ~5 min, Fahrt 81-91 °C. Leerlauf warm 701 /min (sd 12), MAF 1,86 g/s,
   kalt ~1380. Regelkreis ab 15 °C; warm Lambda Median 0,996, p5-p95 0,963-1,020. Verbrauch grob ~6,7 l/100 km.
   Urteil: unauffaellig. Offen: Kraftstoffkorrekturen (06/07) und Sonde hinter Kat (15) - naechste Fahrt Seite "Gemisch und Abgas".
@@ -504,6 +505,12 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 6: Aufnahme bei Bildschirm aus (abgeschlossen 2026-12-05, Pruefer BESTANDEN im 4. Durchgang; Commits e92affe..)
+- 1. Echtfahrt 04.12. als Testresource, RecordingGaps | RecordingGapsTest
+- 2. Vordergrunddienst, Wake-Lock, Benachrichtigung | LiveServiceRulesTest, LiveServiceControllerTest
+- 3. Pixel Bildschirm aus 5:34 min ohne Luecke, Beenden | Test mit Pixel-CSV, Screenshots 70-72
+- 4. README, Funktionsbaum | Checks
+- 5. Abschluss, Pruefer-Befunde (4 Durchgaenge), Pixel: Beenden im Dashboard, Trennen/Wegwischen mit Aufnahme | Pruefer BESTANDEN
 ### Vertrag 5: Dashboard (abgeschlossen 2026-12-02, Pruefer BESTANDEN im 3. Durchgang; Commits 3a50eb8..)
 - 1. Deutungen fuer 26 Werte + Verbrauch, Limits | InterpretationTest
 - 2. Seiten-Modell, Abfrage je Seite | DashboardTest

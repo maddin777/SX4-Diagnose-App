@@ -118,7 +118,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     private val serviceController = LiveServiceController(
         start = ::startLiveService,
         stop = { LiveService.stop(getApplication()) },
-        nowMs = System::currentTimeMillis,
+        // monotone Uhr: eine verstellte Wanduhr darf den Stopp-Aufschub nicht verlängern
+        nowMs = android.os.SystemClock::elapsedRealtime,
         schedule = { d, block -> viewModelScope.launch { delay(d); block() } },
     )
 
