@@ -74,6 +74,14 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
     /** Schreibvorgänge nacheinander; jeder schreibt den Stand, der beim Schreiben aktuell ist (nie einen älteren). */
     private val writeLock = Mutex()
 
+    // Vor init: der Collect in init läuft sofort (Main.immediate) und darf nicht von einem späteren Initialisierer
+    // überschrieben werden
+    /** Zuletzt nach Drive gegebene Änderung des gemeinsamen Stands in diesem Prozess (nur im Main-Thread). */
+    private var syncedRevision = 0L
+
+    /** Änderungen nacheinander in Aufrufreihenfolge (nicht parallel auf IO, sonst überholt eine spätere die frühere). */
+    private val writes = Dispatchers.IO.limitedParallelism(1)
+
     init {
         _state.update { it.copy(drive = loadDriveLink()) }
         // Buch, geladen, gesperrt kommen aus dem gemeinsamen Stand – auch Einträge, die die Diagnose schreibt
@@ -91,6 +99,8 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch(Dispatchers.IO) {
             val r = repo.ensureLoaded()
+            // Offene Änderung aus einem früheren Lauf (z. B. Befund einer Aufnahme, App danach beendet): jetzt nach Drive
+            if (r.writable && repo.drivePending()) persist()
             if (r.loadFailed) {
                 _state.update {
                     it.copy(
@@ -135,12 +145,6 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
 
     private val writable get() = _state.value.loaded && !_state.value.loadFailed
 
-    /** Zuletzt nach Drive gegebene Änderung des gemeinsamen Stands (nur im Main-Thread). */
-    private var syncedRevision = 0L
-
-    /** Änderungen nacheinander in Aufrufreihenfolge (nicht parallel auf IO, sonst überholt eine spätere die frühere). */
-    private val writes = Dispatchers.IO.limitedParallelism(1)
-
     /**
      * Ändert den gemeinsamen Stand (wendet [f] auf den neuesten an, speichert lokal); Drive folgt über die Beobachtung
      * oben. Die Anzeige ändert sich sofort (wie vor Vertrag 7), damit z. B. das Empfängerfeld beim Tippen nichts verliert.
@@ -169,8 +173,9 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
         if (!repo.state.value.writable) return
         viewModelScope.launch(Dispatchers.IO) {
             writeLock.withLock {
-                val book = repo.state.value.book
-                _state.value.drive?.let { writeDrive(it, MaintenanceExport.driveMarkdown(book, LocalDate.now())) }
+                val snap = repo.state.value
+                val link = _state.value.drive ?: return@withLock
+                if (writeDrive(link, MaintenanceExport.driveMarkdown(snap.book, LocalDate.now()))) repo.driveSynced(snap.revision)
             }
         }
     }
@@ -260,7 +265,8 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(drive = null) }
     }
 
-    private fun writeDrive(link: DriveLink, text: String) {
+    /** @return true, wenn die Datei geschrieben wurde. */
+    private fun writeDrive(link: DriveLink, text: String): Boolean {
         val uri = Uri.parse(link.uri)
         val result = runCatching {
             // "wt" kürzt die Datei; bei "w" bleiben manche Anbieter auf der alten Länge und hinten stünde Müll
@@ -268,13 +274,14 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
             out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
         }
         // Nur aktualisieren, wenn die Datei inzwischen nicht getrennt oder gewechselt wurde
-        val current = _state.value.drive?.takeIf { it.uri == link.uri } ?: return
+        val current = _state.value.drive?.takeIf { it.uri == link.uri } ?: return false
         val next = result.fold(
             onSuccess = { current.copy(savedAtMs = System.currentTimeMillis(), error = null) },
             onFailure = { e -> current.copy(error = "Speichern in Drive fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}") },
         )
         saveDriveLink(next)
         _state.update { it.copy(drive = next) }
+        return result.isSuccess
     }
 
     private fun readUri(uri: Uri): String =

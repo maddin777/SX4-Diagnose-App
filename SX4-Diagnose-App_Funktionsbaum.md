@@ -76,7 +76,7 @@ Legende: ✅ fertig (Verträge 1 bis 7) · 🧪 nur gegen Simulation geprüft ·
 - 2.6.4 ✅ 🧪 📱 Historie, km-Stand von Hand, lokal gespeichert
 - 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`, 📱 gespeichert und wiederhergestellt), Export per Mail mit CSV (Versand am Gerät nicht ausgeführt)
 - 2.6.6 ⏳ Befund aus der Fehlerkarte ins Wartungsbuch (mit der Fehlerhilfe)
-- 2.6.7 ✅ 🧪 📱 Je Aufnahme ein Befund „Fehlerscan Aufnahme: …“ mit Start- und Endscan (ohne Endscan: Grund); nicht im Demo-Modus (📱: Wartungsbuch blieb unverändert); ein gemeinsamer Speicher für Wartungs-Tab und Diagnose; Drive sofort bzw. beim nächsten Öffnen des Reiters Wartung; App wegwischen während der Aufnahme: kein Eintrag (📱: Prozess sofort beendet) – am SX4 noch kein Eintrag
+- 2.6.7 ✅ 🧪 📱 Je Aufnahme ein Befund „Fehlerscan Aufnahme: …“ mit Start- und Endscan (ohne Endscan: Grund); nicht im Demo-Modus (📱: Wartungsbuch blieb unverändert); ein gemeinsamer Speicher für Wartungs-Tab und Diagnose; Drive sofort bzw. beim nächsten Öffnen des Reiters Wartung (auch nach Neustart der App); App wegwischen während der Aufnahme: kein Eintrag (📱: Prozess sofort beendet) – am SX4 noch kein Eintrag
 
 ### 2.7 Nicht geplant
 - ⛔ Komfortfunktionen, Codierung, schreibende Zugriffe auf Suzuki-Steuergeräte

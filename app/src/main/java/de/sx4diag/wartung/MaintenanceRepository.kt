@@ -27,6 +27,28 @@ class MaintenanceRepository(private val store: MaintenanceStore) {
 
     private val lock = Any()
     private val _state = MutableStateFlow(Snapshot())
+
+    /**
+     * Merker "lokal geändert, noch nicht in Drive" – als Datei neben dem Buch, damit er einen Neustart der App übersteht
+     * (Befund der Diagnose, Reiter Wartung erst am nächsten Tag offen). Gehen die App-Daten verloren, ist auch der
+     * Merker weg: ein leeres Buch überschreibt die Drive-Sicherung also nie von selbst.
+     */
+    private val pendingFile = File(store.file.parentFile, store.file.name + ".drive-offen")
+
+    /** Gibt es lokale Änderungen, die noch nicht nach Drive geschrieben wurden? */
+    fun drivePending(): Boolean = pendingFile.exists()
+
+    /** Drive hat den Stand [revision] bekommen; nur wenn seitdem nichts geändert wurde, ist nichts mehr offen. */
+    fun driveSynced(revision: Long) = synchronized(lock) {
+        if (_state.value.revision == revision) pendingFile.delete()
+    }
+
+    private fun markPending() {
+        runCatching {
+            pendingFile.parentFile?.mkdirs()
+            pendingFile.createNewFile()
+        }
+    }
     val state: StateFlow<Snapshot> = _state.asStateFlow()
 
     /** Lädt beim ersten Aufruf; danach nichts. */
@@ -49,12 +71,14 @@ class MaintenanceRepository(private val store: MaintenanceStore) {
         if (!s.writable) return Result.failure(IllegalStateException("Wartungsbuch gesperrt: ${s.loadError}"))
         val next = f(s.book)
         _state.value = s.copy(book = next, revision = s.revision + 1)
+        markPending()
         runCatching { store.save(next) }.map { next }
     }
 
     /** Ersetzt das ganze Buch (aus Drive geladen) und hebt eine Sperre nach Ladefehler auf. */
     fun replace(book: MaintenanceBook): Result<MaintenanceBook> = synchronized(lock) {
         _state.value = Snapshot(book = book, loaded = true, revision = _state.value.revision + 1)
+        markPending()
         runCatching { store.save(book) }.map { book }
     }
 

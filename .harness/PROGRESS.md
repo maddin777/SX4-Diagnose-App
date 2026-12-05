@@ -46,6 +46,13 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 7, Pruefer-Durchgang 2 DURCHGEFALLEN -> behoben: M-A Befund kam nach Neustart nie nach
+  Drive (Revision je Prozess 0) - jetzt Merker-Datei wartungsbuch.json.drive-offen (gesetzt bei update/replace,
+  geloescht nach erfolgreichem Drive-Schreiben des neuesten Stands), WartungViewModel schreibt beim Oeffnen, wenn
+  offen; Tests Neustart, nur neuester Stand, Datenverlust loescht Merker. M-B closing kam zu spaet (Scope wird vor
+  onCleared abgebrochen) - finally wertet zusaetzlich den abgebrochenen viewModelScope. Niedrig: syncedRevision/writes
+  vor init; Hinweis "nicht im Demo-Modus". Bewusst gelassen: join-Timeout vor bus.close, doppeltes endSession,
+  kurzes Zurueckspringen der Anzeige, Laden aus Drive ohne writeLock. Checks --rerun-tasks Exit 0, 183 Tests.
 - 2026-12-05 Vertrag 7, Einheit 7, Pruefer-Durchgang 1 DURCHGEFALLEN -> behoben: M1 Kriterium 6 mit Nutzer angepasst,
   Pixel-Protokoll als Testresource + Test (beide Scans, kein TX 04, kein Eintrag im Demo); M2 onCleared ohne
   runBlocking (Deadlock bus.run/Main), Aufraeumen nach join der Schleife, Flag closing, RecordingEnd.afterLoop mit
@@ -477,6 +484,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- 2026-12-05 Ein --rerun-tasks-Lauf brach einmal mit "Daemon compilation failed: null" und mergeProjectDexDebug ab
+  (Tests gruen); der naechste identische Lauf war sauber. Kein Codefehler - bei Wiederholung Gradle-Daemon stoppen.
 - 2026-12-05 Test "Adapter weg" mit readByte = -1 und FakeClock hing den Gradle-Lauf auf (Elm327 wartet bis zur
   Frist nach Uhr, die FakeClock lief nicht weiter). Loesung: der tote Transport rueckt die FakeClock um die Wartezeit vor.
 - 2026-12-05: Mehrere Sitzungen (SX4, T4, Kamiq) teilen sich das Pixel ueber adb. Die T4-Sitzung tippte um 12:52 in

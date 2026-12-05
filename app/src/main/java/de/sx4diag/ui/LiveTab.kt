@@ -164,7 +164,7 @@ private fun RecordingControls(state: UiState, vm: DiagViewModel) {
         OutlinedButton(onClick = vm::startRecording) { Text("● Aufnahme starten") }
         Hint(
             "Nimmt alle Werte des Wagens als CSV auf (eine Zeile je Durchlauf, für Excel): die gewählten in jeder " +
-                "Zeile, die übrigen reihum. Liest bei Start und Ende die Fehler (nur lesen) und trägt sie ins Wartungsbuch ein.",
+                "Zeile, die übrigen reihum. Liest bei Start und Ende die Fehler (nur lesen) und trägt sie ins Wartungsbuch ein (nicht im Demo-Modus).",
         )
     } else {
         Button(

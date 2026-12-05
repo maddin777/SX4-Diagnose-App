@@ -498,7 +498,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                 // Eine überholte Schleife (neuere Laufnummer) fasst den Zustand der neuen Abfrage nicht an.
                 if (run == liveRun) {
                     _state.update { it.copy(live = false) }
-                    val end = RecordingEnd.afterLoop(closing, disconnecting, loopError)
+                    // App wird geschlossen: der Scope wird VOR onCleared abgebrochen (Lifecycle), das Flag closing käme
+                    // zu spät, wenn die Schleife gerade in delay stand – deshalb auch den abgebrochenen Scope werten
+                    val appClosing = closing || !viewModelScope.coroutineContext.isActive
+                    val end = RecordingEnd.afterLoop(appClosing, disconnecting, loopError)
                     withContext(NonCancellable) {
                         bus.run { endRecording(end.scanEnd, end.note) }
                         _state.update { it.copy(recording = null) }

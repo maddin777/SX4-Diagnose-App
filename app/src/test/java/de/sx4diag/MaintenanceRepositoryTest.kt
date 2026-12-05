@@ -85,6 +85,46 @@ class MaintenanceRepositoryTest {
         assertEquals("frisch geladen: 0", 0L, again.ensureLoaded().revision)
     }
 
+    /** Prüfer Vertrag 7 (M-A): ein Befund, der lokal steht, kommt auch nach einem Neustart der App noch nach Drive. */
+    @Test
+    fun driveOffenUeberstehtNeustart() {
+        val file = tmp.root.resolve("wartung/wartungsbuch.json")
+        val repo = MaintenanceRepository(MaintenanceStore(file))
+        repo.ensureLoaded()
+        assertFalse("frisches Buch: nichts offen", repo.drivePending())
+        repo.update { it.upsert(entry("befund")) } // Diagnose schreibt den Befund, Reiter Wartung nicht offen
+        assertTrue(repo.drivePending())
+        // "Neustart": neuer Prozess, Revision wieder 0 – der Merker bleibt
+        val restarted = MaintenanceRepository(MaintenanceStore(file))
+        assertEquals(0L, restarted.ensureLoaded().revision)
+        assertTrue("nach Neustart noch offen", restarted.drivePending())
+        restarted.driveSynced(0)
+        assertFalse(restarted.drivePending())
+    }
+
+    @Test
+    fun driveSyncedNurFuerDenNeuestenStand() {
+        val repo = MaintenanceRepository(MaintenanceStore(tmp.root.resolve("d.json")))
+        repo.update { it.upsert(entry("a")) }
+        val written = repo.state.value.revision
+        repo.update { it.upsert(entry("b")) } // kam während des Drive-Schreibens dazu
+        repo.driveSynced(written)
+        assertTrue("b ist noch nicht in Drive", repo.drivePending())
+        repo.driveSynced(repo.state.value.revision)
+        assertFalse(repo.drivePending())
+    }
+
+    @Test
+    fun datenverlustLoeschtAuchDenMerker() {
+        val dir = tmp.root.resolve("wartung")
+        val repo = MaintenanceRepository(MaintenanceStore(dir.resolve("wartungsbuch.json")))
+        repo.update { it.upsert(entry("a")) }
+        dir.deleteRecursively() // App-Daten gelöscht
+        val fresh = MaintenanceRepository(MaintenanceStore(dir.resolve("wartungsbuch.json")))
+        assertTrue(fresh.ensureLoaded().book.entries.isEmpty())
+        assertFalse("leeres Buch überschreibt Drive nie von selbst", fresh.drivePending())
+    }
+
     @Test
     fun demoModusSchreibtKeinenEintrag() {
         assertFalse(FaultScanReport.writesEntry(demoMode = true))

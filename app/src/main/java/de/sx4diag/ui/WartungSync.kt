@@ -99,7 +99,7 @@ fun WartungDriveCard(vm: WartungViewModel) {
             }
             Text(
                 "Jede Änderung wird sofort auch in diese Datei geschrieben – Fehlerscan-Befunde aus Aufnahmen spätestens beim " +
-                    "Öffnen dieses Reiters. Ohne Netz übernimmt die Drive-App das später.",
+                    "nächsten Öffnen dieses Reiters, auch nach einem Neustart der App. Ohne Netz übernimmt die Drive-App das später.",
                 style = MaterialTheme.typography.bodySmall,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
