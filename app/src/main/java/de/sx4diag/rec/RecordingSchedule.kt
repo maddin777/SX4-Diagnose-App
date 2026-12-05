@@ -46,5 +46,11 @@ class RecordingSchedule(val perRound: Int = 4) {
          */
         fun recordingPids(vehicleLivePids: Set<Int>, selection: Set<Int>): Set<Int> =
             vehicleLivePids.ifEmpty { selection }
+
+        /**
+         * Was Werte-Liste und Dashboard aus einer Runde zeigen: nur die Auswahl. Die reihum gelesenen Aufnahme-Werte
+         * kämen sonst jede 5. Runde dazu und verschwänden wieder (Flackern).
+         */
+        fun <T : Any> shown(round: List<T>, selection: Set<Int>, pid: (T) -> Int): List<T> = round.filter { pid(it) in selection }
     }
 }

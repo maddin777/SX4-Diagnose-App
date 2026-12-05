@@ -96,6 +96,27 @@ class FaultScanReportTest {
     }
 
     @Test
+    fun nichtsGelesenIstNichtKeineFehler() {
+        // Zündung aus beim Stoppen: 03/07/0A ohne Antwort, 0101 nicht lesbar – der Endscan zählt als nicht gelesen
+        val ignitionOff = clean.copy(
+            stored = DtcReadout(DtcKind.STORED, emptyList(), answered = false),
+            pending = DtcReadout(DtcKind.PENDING, emptyList(), answered = false),
+            readiness = null,
+            errors = listOf("Bereitschaft: NO DATA"),
+        )
+        val e = FaultScanReport.entry("n1", "f.csv", FaultScan(t0, clean), FaultScan(t0, ignitionOff), null, null, utc)
+        assertEquals("Fehlerscan Aufnahme: keine Fehler (Ende nicht gelesen)", e.title)
+        assertTrue(e.text, e.text.contains("Hinweis: Fehlerspeicher nicht gelesen"))
+        // Startscan ganz gescheitert (Adapter weg), Ende auch nicht: nie "keine Fehler"
+        val failed = FaultInfo(null, null, null, null, null, listOf("Fehlerscan: Zeitüberschreitung"))
+        val e2 = FaultScanReport.entry("n2", "f.csv", FaultScan(t0, failed), null, "Verbindung getrennt", null, utc)
+        assertEquals("Fehlerscan Aufnahme: keine Fehler gelesen (Start nicht gelesen, Ende nicht gelesen)", e2.title)
+        // Fehler aus dem gelesenen Ende bleiben im Titel, der fehlende Start wird genannt
+        val e3 = FaultScanReport.entry("n3", "f.csv", FaultScan(t0, failed), FaultScan(t0, faulty), null, null, utc)
+        assertEquals("Fehlerscan Aufnahme: P0301, P0420 (Start nicht gelesen)", e3.title)
+    }
+
+    @Test
     fun endscanFehltMitHinweis() {
         val e = FaultScanReport.entry("id4", "f.csv", FaultScan(t0, faulty), null, "Verbindung getrennt", null, utc)
         assertEquals("Fehlerscan Aufnahme: P0301, P0420 (Ende nicht gelesen)", e.title)

@@ -3,6 +3,7 @@ package de.sx4diag
 import de.sx4diag.core.TraceLog
 import de.sx4diag.elm.ElmTransport
 import de.sx4diag.rec.Recordings
+import de.sx4diag.rec.RecordingEnd
 import de.sx4diag.rec.RecordingSchedule
 import de.sx4diag.rec.ScannedRecording
 import de.sx4diag.sim.AdapterProfile
@@ -130,6 +131,18 @@ class ScannedRecordingTest {
         val e = r.stop(session, scanEnd = true, note = null, nowMs = { now }, km = { null }, newId = { "e4" })!!
         assertTrue(e.title, e.title.endsWith("(Ende nicht gelesen)"))
         assertTrue(e.text, e.text.contains("Ende: nicht gelesen – Endscan fehlgeschlagen"))
+    }
+
+    /** Welcher Weg mit Endscan endet: nur das reguläre Ende; Schließen geht vor Trennen geht vor Fehler. */
+    @Test
+    fun endeMitOderOhneEndscan() {
+        assertEquals(RecordingEnd(true, null), RecordingEnd.afterLoop(closing = false, disconnecting = false, error = null))
+        assertEquals(RecordingEnd(false, "Verbindung getrennt"), RecordingEnd.afterLoop(false, true, null))
+        assertEquals(RecordingEnd(false, "Abfrage mit Fehler beendet (Zeitüberschreitung)"),
+            RecordingEnd.afterLoop(false, false, java.io.IOException("Zeitüberschreitung")))
+        // App wird geschlossen: der Socket ist schon zu, der Lesefehler ist Folge, nicht Grund
+        assertEquals(RecordingEnd(false, "App geschlossen"), RecordingEnd.afterLoop(true, false, java.io.IOException("Socket closed")))
+        assertEquals(RecordingEnd(false, "Verbindung getrennt"), RecordingEnd.afterLoop(false, true, java.io.IOException("x")))
     }
 
     @Test

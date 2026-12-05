@@ -46,6 +46,14 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 7, Pruefer-Durchgang 1 DURCHGEFALLEN -> behoben: M1 Kriterium 6 mit Nutzer angepasst,
+  Pixel-Protokoll als Testresource + Test (beide Scans, kein TX 04, kein Eintrag im Demo); M2 onCleared ohne
+  runBlocking (Deadlock bus.run/Main), Aufraeumen nach join der Schleife, Flag closing, RecordingEnd.afterLoop mit
+  Test; am Pixel Wegwischen waehrend Aufnahme: Prozess sofort beendet, Dienst/Wach-Halter weg, CSV vollstaendig, kein
+  Eintrag (Doku korrigiert); M3 Drive-Sync ueber Revision; M4 Titel nie "keine Fehler", wenn Mode 03 nicht gelesen
+  (wasRead) + Test; N1 shown() + Test; N2 fail beendet die Aufnahme vor dem Protokollende; N5 Aenderungen seriell,
+  Anzeige sofort. Hinweistext im Werte-Tab ("alle Werte", Fehlerscan). Bewusst gelassen: N3 (UI bleibt nach
+  Endscan-Fehler verbunden bis zur naechsten Aktion), N4 (flush bis 1 s im Bus-Thread beim Dateinamen). 181 Tests.
 - 2026-12-05 Vertrag 7, Einheit 6: README (Stand Vertraege 1-7, neue Zeile "Aufnahme mit allen Werten und
   Fehlerscan" mit gerechneten Raten, Scan, Eintrag, Grenzen; Aufbau rec/wartung) und Funktionsbaum (2.3.6, 2.4.4b,
   2.6.7, Ausbaustufe 2). Checks Exit 0.
@@ -411,9 +419,12 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
-- 2026-12-05 Vertrag 7: Fehlerscan-Eintraege der Diagnose landen sofort in der lokalen Datei, aber erst mit der
-  naechsten Aenderung im Wartungs-Tab (oder "Jetzt in Drive speichern") in Drive - die Drive-Verknuepfung haengt am
-  WartungViewModel (Berechtigungen, Fehleranzeige). Im Vertrag ist nur lokal Pflicht.
+- 2026-12-05 Vertrag 7: Fehlerscan-Eintraege der Diagnose landen sofort in der lokalen Datei; nach Drive ueber die
+  Beobachtung im WartungViewModel (Revision des gemeinsamen Stands, Laden zaehlt nicht) - sofort, wenn der Reiter
+  Wartung in der Sitzung offen war, sonst beim naechsten Oeffnen (Pruefer M3: vorher erst bei der naechsten Aenderung,
+  "Aus Drive laden" haette den Befund geloescht).
+- 2026-12-05 Vertrag 7, Kriterium 6 auf Wunsch des Nutzers angepasst (AskUserQuestion "Anpassen"): l/100 km und
+  Sonde-2-Kurzzeit-Korrektur duerfen in der Demo-CSV leer sein (stehender Simulator).
 - Vertrag 6, 2026-12-05 (Pruefer-Durchgang 2, dem Nutzer im Bericht genannt): bewusst gelassen - (a) keine Gegenprobe
   ohne Dienst am Pixel; als Gegenprobe dient die echte Fahrt 04.12. (andere Bedingungen). (b) Scheitert startForeground
   im Dienst, kann Android die App trotzdem beenden (nicht abfangbar); praktisch ausgeschlossen, weil nur aus der

@@ -72,6 +72,19 @@ class MaintenanceRepositoryTest {
         assertEquals(2, MaintenanceStore(f).load().getOrThrow().entries.size)
     }
 
+    /** Drive-Sicherung richtet sich nach der Revision: Laden zählt nicht (ein leeres Buch überschriebe sonst Drive). */
+    @Test
+    fun revisionNurBeiAenderung() {
+        val repo = MaintenanceRepository(MaintenanceStore(tmp.root.resolve("r.json")))
+        assertEquals(0L, repo.ensureLoaded().revision)
+        repo.update { it.upsert(entry("a")) }
+        assertEquals(1L, repo.state.value.revision)
+        repo.replace(MaintenanceBook())
+        assertEquals(2L, repo.state.value.revision)
+        val again = MaintenanceRepository(MaintenanceStore(tmp.root.resolve("r.json")))
+        assertEquals("frisch geladen: 0", 0L, again.ensureLoaded().revision)
+    }
+
     @Test
     fun demoModusSchreibtKeinenEintrag() {
         assertFalse(FaultScanReport.writesEntry(demoMode = true))

@@ -67,6 +67,15 @@ class RecordingScheduleTest {
     }
 
     @Test
+    fun anzeigeNurDieAuswahl() {
+        val s = RecordingSchedule()
+        val selection = setOf(0x0B, 0x0C)
+        val round = s.next(selection, all).toList()
+        assertTrue("Runde liest mehr als die Auswahl", round.size > selection.size)
+        assertEquals(selection.toList(), RecordingSchedule.shown(round.sorted(), selection) { it })
+    }
+
+    @Test
     fun allesGewaehltKeinRest() {
         val s = RecordingSchedule()
         assertEquals(all, s.next(all, all))

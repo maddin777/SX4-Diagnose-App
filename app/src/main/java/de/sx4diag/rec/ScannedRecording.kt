@@ -75,3 +75,22 @@ class ScannedRecording private constructor(
         private fun failed(why: String) = FaultInfo(null, null, null, null, null, listOf("Fehlerscan: $why"))
     }
 }
+
+/** Wie eine Aufnahme endet: mit Endscan oder ohne, dann mit Grund im Wartungsbuch-Eintrag. */
+data class RecordingEnd(val scanEnd: Boolean, val note: String?) {
+    companion object {
+        /** Aufnahme stoppen, Anhalten, "Beenden", Dashboard schließen: Endscan, solange verbunden. */
+        val STOP = RecordingEnd(scanEnd = true, note = null)
+
+        /**
+         * Ende der Live-Abfrage (finally der Schleife bzw. Fehler). Kein Endscan, wenn die App geschlossen wird, gerade
+         * getrennt wird oder die Abfrage mit Fehler endete – der Adapter ist dann weg oder soll nicht mehr warten.
+         */
+        fun afterLoop(closing: Boolean, disconnecting: Boolean, error: Throwable?): RecordingEnd = when {
+            closing -> RecordingEnd(false, "App geschlossen")
+            disconnecting -> RecordingEnd(false, "Verbindung getrennt")
+            error != null -> RecordingEnd(false, "Abfrage mit Fehler beendet (${error.message ?: error})")
+            else -> STOP
+        }
+    }
+}

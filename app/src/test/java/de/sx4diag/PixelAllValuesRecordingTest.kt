@@ -41,6 +41,25 @@ class PixelAllValuesRecordingTest {
         assertTrue("$rest", rest in 12..20)
     }
 
+    /** Protokoll derselben Sitzung am Pixel: beide Scans, kein Eintrag im Demo-Modus, nie Mode 04. */
+    @Test
+    fun protokollMitBeidenScansOhneMode04() {
+        val trace = javaClass.getResource("/real/SX4-Diagnose_2026-12-05_17-53-28-057_demo.txt")!!.readText(Charsets.UTF_8).lines()
+        val start = trace.indexOfFirst { it.contains("Fehlerscan Start: ") }
+        val end = trace.indexOfFirst { it.contains("Fehlerscan Ende: ") }
+        assertTrue("Startscan", start >= 0)
+        assertTrue("Endscan nach dem Start", end > start)
+        assertTrue(trace[start], trace[start].contains("gespeichert (03): P0420") && trace[start].contains("anstehend (noch nicht bestätigt) (07): P0301"))
+        assertTrue(trace.any { it.contains("Fehlerscan nicht ins Wartungsbuch (Demo-Modus)") })
+        assertTrue("kein Eintrag geschrieben", trace.none { it.contains("Wartungsbuch: Fehlerscan") })
+        val sent = trace.mapNotNull { Regex("""\sTX (\S+)""").find(it)?.groupValues?.get(1) }
+        assertTrue(sent.size > 100)
+        assertTrue("nie Mode 04", sent.none { it.startsWith("04") })
+        // Scan liest 03, 07, 0A, Freeze Frame und 0101
+        for (c in listOf("03", "07", "0A", "0101")) assertTrue(c, c in sent)
+        assertTrue(sent.any { it.startsWith("02") })
+    }
+
     @Test
     fun keineLueckeErsteZeileNachDemStartscan() {
         val r = RecordingGaps.analyze(csv)

@@ -18,6 +18,7 @@ import de.sx4diag.live.LiveService
 import de.sx4diag.live.LiveServiceController
 import de.sx4diag.live.LiveServiceRules
 import de.sx4diag.rec.RecordingSchedule
+import de.sx4diag.rec.RecordingEnd
 import de.sx4diag.rec.ScannedRecording
 import de.sx4diag.wartung.MaintenanceRepository
 import de.sx4diag.rec.Fuel
@@ -27,6 +28,7 @@ import de.sx4diag.sim.AdapterProfile
 import de.sx4diag.sim.SimulatedElm327
 import de.sx4diag.sim.SimulatedSx4
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -38,7 +40,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -120,6 +121,10 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     /** Trennen läuft: die Aufnahme endet ohne Endscan (Vertrag 7: bei Trennen nur Hinweis). */
     @Volatile
     private var disconnecting = false
+
+    /** App wird geschlossen (onCleared): Aufnahme ohne Endscan, Grund "App geschlossen". */
+    @Volatile
+    private var closing = false
 
     /** PIDs der laufenden Live-Abfrage (für die Spalten einer Aufnahme). */
     @Volatile
@@ -356,8 +361,15 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun fail(e: Exception) {
         if (BusRules.failAction(e, _state.value.connection) == BusRules.FailAction.IGNORE) return
         trace.log("FEHLER: ${e.message ?: e.toString()}")
+        // Aufnahme vor dem Ende der Protokolldatei beenden: sonst fehlt dort die Zeile zum Wartungsbuch-Eintrag
+        val end = RecordingEnd.afterLoop(closing, disconnecting, e)
+        withContext(NonCancellable) {
+            bus.run {
+                endRecording(end.scanEnd, end.note)
+                closeSession()
+            }
+        }
         endTraceSession()
-        withContext(NonCancellable) { bus.run { closeSession() } }
         _state.update {
             it.copy(connection = ConnState.DISCONNECTED, error = BusRules.userMessage(e), busy = null, live = false)
         }
@@ -460,7 +472,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     // Angezeigt wird nur die Auswahl: die reihum gelesenen Aufnahme-Werte würden in der Liste flackern.
                     // Verbrauch und Fahrt rechnen mit der ganzen Runde (0D/10/34 liest der schnelle Satz jede Runde).
-                    val values = round.filter { it.pid in selection }
+                    val values = RecordingSchedule.shown(round, selection) { it.pid }
                     val tripStatus = trip?.let { t ->
                         t.add(round, System.currentTimeMillis())
                         TripStatus(t.durationMs, t.distanceKm, t.liters, t.averageL100, t.ranges())
@@ -486,15 +498,9 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                 // Eine überholte Schleife (neuere Laufnummer) fasst den Zustand der neuen Abfrage nicht an.
                 if (run == liveRun) {
                     _state.update { it.copy(live = false) }
-                    val err = loopError
+                    val end = RecordingEnd.afterLoop(closing, disconnecting, loopError)
                     withContext(NonCancellable) {
-                        bus.run {
-                            when {
-                                disconnecting -> endRecording(scanEnd = false, note = "Verbindung getrennt")
-                                err != null -> endRecording(scanEnd = false, note = "Abfrage mit Fehler beendet (${err.message ?: err})")
-                                else -> endRecording(scanEnd = true)
-                            }
-                        }
+                        bus.run { endRecording(end.scanEnd, end.note) }
                         _state.update { it.copy(recording = null) }
                         refreshRecordings()
                     }
@@ -540,7 +546,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
      * Beendet die Aufnahme; nur im Bus-Thread. [scanEnd]: Endscan lesen (Stopp, Anhalten, "Beenden"), sonst steht
      * [note] als Grund im Eintrag. Außer im Demo-Modus kommt ein Befund mit beiden Scans ins Wartungsbuch.
      */
-    private fun endRecording(scanEnd: Boolean, note: String? = null) {
+    private fun endRecording(scanEnd: Boolean = true, note: String? = null) {
         recordingPids = emptySet()
         val rec = recording ?: return
         recording = null
@@ -626,22 +632,30 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        closing = true
         LiveControl.onStop = null
         LiveControl.onStartFailed = null
         LiveService.stop(getApplication())
-        liveJob?.cancel()
+        val job = liveJob
+        job?.cancel()
         // Socket schließen, auch wenn der ViewModel-Scope schon beendet ist
         try {
             session?.close()
         } catch (_: Exception) {
         }
-        traceFiles.endSession()
-        traceFiles.shutdown()
-        // Laufende Aufnahme im Bus-Thread beenden, bevor der Speicher schließt (leere Datei wird so noch verworfen).
-        // viewModelScope ist hier schon abgebrochen, das finally der Live-Abfrage käme womöglich zu spät.
-        runBlocking { withTimeoutOrNull(2000) { bus.run { endRecording(scanEnd = false, note = "App geschlossen") } } }
-        recordFiles.shutdown()
-        bus.close()
+        // Aufräumen ohne den Main-Thread zu blockieren: bus.run gibt seine Sperre erst frei, wenn der Aufrufer (die
+        // Live-Schleife, Main) weiterläuft – ein runBlocking auf Main wartete darauf vergeblich (Prüfer Vertrag 7).
+        // Erst die Schleife auslaufen lassen (ihr finally beendet die Aufnahme mit "App geschlossen"), dann die Speicher.
+        CoroutineScope(Dispatchers.Default).launch {
+            withContext(NonCancellable) {
+                withTimeoutOrNull(5000) { job?.join() }
+                withTimeoutOrNull(5000) { bus.run { endRecording(scanEnd = false, note = "App geschlossen") } }
+                traceFiles.endSession()
+                traceFiles.shutdown()
+                recordFiles.shutdown()
+                bus.close()
+            }
+        }
         super.onCleared()
     }
 

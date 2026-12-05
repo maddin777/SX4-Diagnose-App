@@ -19,6 +19,8 @@ class MaintenanceRepository(private val store: MaintenanceStore) {
         /** Lokale Datei unlesbar: Änderungen gesperrt, bis [replace] einen Stand setzt (sonst wären die Daten weg). */
         val loadFailed: Boolean = false,
         val loadError: String? = null,
+        /** Zählt jede Änderung (update/replace), nicht das Laden – danach richtet sich die Drive-Sicherung. */
+        val revision: Long = 0,
     ) {
         val writable: Boolean get() = loaded && !loadFailed
     }
@@ -46,13 +48,13 @@ class MaintenanceRepository(private val store: MaintenanceStore) {
         val s = ensureLoaded()
         if (!s.writable) return Result.failure(IllegalStateException("Wartungsbuch gesperrt: ${s.loadError}"))
         val next = f(s.book)
-        _state.value = s.copy(book = next)
+        _state.value = s.copy(book = next, revision = s.revision + 1)
         runCatching { store.save(next) }.map { next }
     }
 
     /** Ersetzt das ganze Buch (aus Drive geladen) und hebt eine Sperre nach Ladefehler auf. */
     fun replace(book: MaintenanceBook): Result<MaintenanceBook> = synchronized(lock) {
-        _state.value = Snapshot(book = book, loaded = true)
+        _state.value = Snapshot(book = book, loaded = true, revision = _state.value.revision + 1)
         runCatching { store.save(book) }.map { book }
     }
 

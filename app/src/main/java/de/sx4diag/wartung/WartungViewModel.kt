@@ -78,7 +78,16 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(drive = loadDriveLink()) }
         // Buch, geladen, gesperrt kommen aus dem gemeinsamen Stand – auch Einträge, die die Diagnose schreibt
         viewModelScope.launch {
-            repo.state.collect { r -> _state.update { it.copy(book = r.book, loaded = r.loaded, loadFailed = r.loadFailed) } }
+            repo.state.collect { r ->
+                _state.update { it.copy(book = r.book, loaded = r.loaded, loadFailed = r.loadFailed) }
+                // Jede Änderung nach Drive – auch Fehlerscan-Befunde, die die Diagnose schreibt (ist dieser Reiter erst
+                // später offen, gleich beim Öffnen). Das bloße Laden schreibt nie: ein leeres Buch nach Datenverlust
+                // überschriebe sonst die Sicherung.
+                if (r.revision > syncedRevision) {
+                    syncedRevision = r.revision
+                    persist()
+                }
+            }
         }
         viewModelScope.launch(Dispatchers.IO) {
             val r = repo.ensureLoaded()
@@ -126,27 +135,35 @@ class WartungViewModel(app: Application) : AndroidViewModel(app) {
 
     private val writable get() = _state.value.loaded && !_state.value.loadFailed
 
-    /** Ändert den gemeinsamen Stand (wendet [f] auf den neuesten an, speichert lokal), danach Drive. */
+    /** Zuletzt nach Drive gegebene Änderung des gemeinsamen Stands (nur im Main-Thread). */
+    private var syncedRevision = 0L
+
+    /** Änderungen nacheinander in Aufrufreihenfolge (nicht parallel auf IO, sonst überholt eine spätere die frühere). */
+    private val writes = Dispatchers.IO.limitedParallelism(1)
+
+    /**
+     * Ändert den gemeinsamen Stand (wendet [f] auf den neuesten an, speichert lokal); Drive folgt über die Beobachtung
+     * oben. Die Anzeige ändert sich sofort (wie vor Vertrag 7), damit z. B. das Empfängerfeld beim Tippen nichts verliert.
+     */
     private fun change(f: (MaintenanceBook) -> MaintenanceBook) {
         if (!writable) return
-        viewModelScope.launch(Dispatchers.IO) {
+        _state.update { it.copy(book = f(it.book)) }
+        viewModelScope.launch(writes) {
             repo.update(f).onFailure { e -> _state.update { it.copy(message = "Speichern fehlgeschlagen: ${e.message}") } }
-            persist()
         }
     }
 
     /** Ersetzt das ganze Buch (aus Drive geladen); hebt eine Sperre nach Ladefehler auf. */
     private fun replaceBook(b: MaintenanceBook) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(writes) {
             repo.replace(b).onFailure { e -> _state.update { it.copy(message = "Speichern fehlgeschlagen: ${e.message}") } }
-            persist()
         }
     }
 
     /**
      * Schreibt (falls verknüpft) nach Drive; lokal speichert schon [MaintenanceRepository]. Der Stand wird erst im
      * Lock gelesen: kommen zwei Aufträge in vertauschter Reihenfolge an, schreiben beide den neuesten Stand.
-     * Einträge der Diagnose (Fehlerscan) kommen mit der nächsten Änderung hier oder "Jetzt in Drive speichern" nach Drive.
+     * Aufgerufen bei jeder Änderung des gemeinsamen Stands (auch durch die Diagnose) und von Hand.
      */
     private fun persist() {
         if (!repo.state.value.writable) return

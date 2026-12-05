@@ -36,6 +36,13 @@ object FaultScanReport {
         listOfNotNull(f.stored, f.pending, f.permanent).flatMap { r -> r.dtcs.map { it.code } }.distinct()
 
     /**
+     * Hat der Scan den Fehlerspeicher wirklich gelesen? Maßstab ist Mode 03 (gespeicherte Fehler): nicht lesbar oder
+     * ohne Antwort (z. B. Zündung aus, Adapter weg) heißt "nicht gelesen" – dann darf der Titel nicht "keine Fehler"
+     * sagen. Mode 0A ohne Antwort ist dagegen normal (der SX4 unterstützt es nicht).
+     */
+    fun wasRead(f: FaultInfo): Boolean = f.stored?.answered == true
+
+    /**
      * Der Wartungsbuch-Eintrag zu einer Aufnahme (Art Befund). [end] = null: Endscan nicht möglich, Grund in [endNote].
      * @param file Dateiname der Aufnahme, damit Eintrag und CSV zusammenfinden
      */
@@ -49,8 +56,15 @@ object FaultScanReport {
         zone: ZoneId = ZoneId.systemDefault(),
     ): Entry {
         val all = (codes(start.faults) + (end?.let { codes(it.faults) } ?: emptyList())).distinct()
-        val title = "Fehlerscan Aufnahme: " + (if (all.isEmpty()) "keine Fehler" else all.joinToString(", ")) +
-            if (end == null) " (Ende nicht gelesen)" else ""
+        val startRead = wasRead(start.faults)
+        val endRead = end != null && wasRead(end.faults)
+        val head = when {
+            all.isNotEmpty() -> all.joinToString(", ")
+            startRead || endRead -> "keine Fehler"
+            else -> "keine Fehler gelesen"
+        }
+        val missing = listOfNotNull("Start nicht gelesen".takeIf { !startRead }, "Ende nicht gelesen".takeIf { !endRead })
+        val title = "Fehlerscan Aufnahme: $head" + if (missing.isEmpty()) "" else " (${missing.joinToString(", ")})"
         val text = buildString {
             appendLine("Fehlerscan zur Aufnahme $file (nur gelesen, nichts gelöscht).")
             appendLine()
@@ -77,6 +91,7 @@ object FaultScanReport {
             appendLine("  Freeze Frame zu ${ff.dtc!!.code}: " + values.joinToString(", ").ifEmpty { "keine Werte" })
         }
         f.errors.forEach { appendLine("  nicht lesbar: $it") }
+        if (!wasRead(f)) appendLine("  Hinweis: Fehlerspeicher nicht gelesen (kein Steuergerät hat geantwortet – Zündung aus?)")
     }
 
     private fun mil(f: FaultInfo): String = f.readiness?.let {
