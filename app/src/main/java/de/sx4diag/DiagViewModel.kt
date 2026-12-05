@@ -15,6 +15,7 @@ import de.sx4diag.elm.ClearDtcConfirmation
 import de.sx4diag.elm.ElmTransport
 import de.sx4diag.live.LiveControl
 import de.sx4diag.live.LiveService
+import de.sx4diag.live.LiveServiceController
 import de.sx4diag.live.LiveServiceRules
 import de.sx4diag.rec.CsvRecording
 import de.sx4diag.rec.Fuel
@@ -69,6 +70,8 @@ data class UiState(
     val fuel: FuelRate? = null,
     /** Fahrtwerte, solange das Dashboard offen ist. */
     val trip: TripStatus? = null,
+    /** Zählt hoch, wenn "Beenden" in der Benachrichtigung das Dashboard schließen soll. */
+    val dashboardCloseRequests: Int = 0,
 )
 
 /** Gespeicherte Aufzeichnung mit Größe (die Größe mit im Wert, damit die Liste nach dem Ende neu zeichnet). */
@@ -111,6 +114,17 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile
     private var liveSelection: Set<Int> = emptySet()
 
+    /** Startet/stoppt den Vordergrunddienst passend zu live (nur Main-Thread). */
+    private val serviceController = LiveServiceController(
+        start = ::startLiveService,
+        stop = { LiveService.stop(getApplication()) },
+        nowMs = System::currentTimeMillis,
+        schedule = { d, block -> viewModelScope.launch { delay(d); block() } },
+    )
+
+    /** "Beenden" in der Benachrichtigung: das Dashboard startet die Abfrage nicht von selbst wieder. */
+    private var stoppedByNotification = false
+
     /** Laufnummer der Live-Abfrage (nur Main-Thread), siehe [startLive]. */
     private var liveRun = 0
 
@@ -142,20 +156,27 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         trace.sink = traceFiles::append
         // Vordergrunddienst genau so lange wie die Live-Abfrage: sonst drosselt und friert Android die App bei
         // ausgeschaltetem Bildschirm ein (echte Fahrt 04.12.2026, Aufnahme brach ab)
-        LiveControl.onStop = { stopLive() }
+        LiveControl.onStop = {
+            // "Beenden" in der Benachrichtigung: Abfrage aus, Dashboard zu, und kein automatischer Neustart durch
+            // das Dashboard, bis der Nutzer selbst wieder startet
+            stoppedByNotification = true
+            serviceController.onServiceStopped()
+            stopLive()
+            _state.update { it.copy(dashboardCloseRequests = it.dashboardCloseRequests + 1) }
+        }
+        LiveControl.onStartFailed = { msg ->
+            serviceController.onServiceStopped()
+            trace.log("Hintergrund-Dienst nicht gestartet: $msg")
+            _state.update { it.copy(error = "Abfrage läuft nur bei eingeschaltetem Bildschirm (Hintergrund-Dienst verweigert)") }
+        }
         viewModelScope.launch {
-            var running = false
             _state.collect { s ->
                 val st = LiveServiceRules.Status(
                     live = s.live, recordingRows = s.recording?.rows, recordingStartedAtMs = s.recording?.startedAtMs,
                     rateHz = s.liveRateHz, demo = s.demoMode,
                 )
                 LiveControl.update(st)
-                val want = LiveServiceRules.shouldRun(st)
-                if (want != running) {
-                    running = want
-                    if (want) startLiveService() else LiveService.stop(getApplication())
-                }
+                serviceController.onStatus(st)
             }
         }
         refreshSessions()
@@ -379,8 +400,13 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------------------------------------------------------- Live-Werte
 
-    /** Liest die gewählten (sonst alle unterstützten) PIDs reihum, bis [stopLive]. */
+    /** Liest die gewählten (sonst alle unterstützten) PIDs reihum, bis [stopLive]. Vom Nutzer ausgelöst. */
     fun startLive(pids: Set<Int>? = null) {
+        stoppedByNotification = false
+        startLiveLoop(pids)
+    }
+
+    private fun startLiveLoop(pids: Set<Int>?) {
         val s = _state.value
         val selection = pids ?: s.vehicle?.livePids.orEmpty()
         if (!BusRules.canStartLive(s.connection, s.busy, s.live, selection)) return
@@ -502,11 +528,17 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun changeLiveSelection(pids: Set<Int>) {
         if (pids.isEmpty()) return
-        if (_state.value.live) liveSelection = pids else startLive(pids)
+        when {
+            _state.value.live -> liveSelection = pids
+            // nach "Beenden" in der Benachrichtigung nicht von selbst wieder anlaufen
+            !stoppedByNotification -> startLiveLoop(pids)
+        }
     }
 
     /** Dashboard geöffnet: Fahrtwerte ab jetzt. Beim Drehen des Handys läuft die Fahrt weiter. */
     fun startTrip() {
+        // Dashboard bewusst geöffnet: Abfrage darf (wieder) laufen
+        stoppedByNotification = false
         if (trip != null) return
         trip = de.sx4diag.dash.Trip(System.currentTimeMillis())
         _state.update { it.copy(trip = null) }
@@ -533,17 +565,18 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Dienst starten; geht das nicht (Android verweigert), läuft die Abfrage weiter, aber nur mit Bildschirm an. */
-    private fun startLiveService() {
-        try {
-            LiveService.start(getApplication())
-        } catch (e: Exception) {
-            trace.log("Hintergrund-Dienst nicht gestartet: ${e.message ?: e}")
-            _state.update { it.copy(error = "Abfrage läuft nur bei eingeschaltetem Bildschirm (Hintergrund-Dienst verweigert)") }
-        }
+    private fun startLiveService(): Boolean = try {
+        LiveService.start(getApplication())
+        true
+    } catch (e: Exception) {
+        trace.log("Hintergrund-Dienst nicht gestartet: ${e.message ?: e}")
+        _state.update { it.copy(error = "Abfrage läuft nur bei eingeschaltetem Bildschirm (Hintergrund-Dienst verweigert)") }
+        false
     }
 
     override fun onCleared() {
         LiveControl.onStop = null
+        LiveControl.onStartFailed = null
         LiveService.stop(getApplication())
         liveJob?.cancel()
         // Socket schließen, auch wenn der ViewModel-Scope schon beendet ist

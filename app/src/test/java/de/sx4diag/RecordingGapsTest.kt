@@ -40,9 +40,9 @@ class RecordingGapsTest {
         assertEquals(133, r.rows)
         assertTrue("über 5 min, davon ~5:34 Bildschirm aus: ${r.endS}", r.endS > 330.0)
         assertTrue("keine Lücke über 3 s: ${r.gaps}", r.gaps.isEmpty())
-        // gleichmäßig wie mit Bildschirm an: 26 Werte im Demo ≈ 2,6 s je Runde, längster Abstand 2,73 s
+        // gleichmäßig wie mit Bildschirm an: 26 Werte im Demo ≈ 2,6 s je Runde, längster Abstand 2,731 s
         assertEquals(2.59, r.medianIntervalS, 0.05)
-        assertTrue(r.maxIntervalS < 2.8)
+        assertEquals(2.731, r.maxIntervalS, 0.0005)
     }
 
     @Test
@@ -53,6 +53,7 @@ class RecordingGapsTest {
         assertEquals(101, r.rows)
         assertEquals(150.0, r.endS, 1e-9)
         assertEquals(1.5, r.medianIntervalS, 1e-9)
+        assertEquals(1.5, r.maxIntervalS, 1e-9)
         assertTrue(r.gaps.isEmpty())
     }
 
@@ -64,6 +65,7 @@ class RecordingGapsTest {
         // genau 3,0 s ist noch keine Lücke, 3,001 s schon
         assertEquals(1, r.gaps.size)
         assertEquals(4.0, r.gaps.single().fromS, 1e-9)
+        assertEquals(3.001, r.maxIntervalS, 1e-9)
         assertEquals(0, RecordingGaps.analyze("Zeit [s];Uhrzeit\n").rows)
     }
 }

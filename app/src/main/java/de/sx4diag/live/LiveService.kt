@@ -37,6 +37,9 @@ object LiveControl {
     /** Vom ViewModel gesetzt: Live-Abfrage (und damit Aufnahme) beenden. */
     var onStop: (() -> Unit)? = null
 
+    /** Vom ViewModel gesetzt: Android hat den Vordergrund verweigert (Text der Ausnahme). */
+    var onStartFailed: ((String) -> Unit)? = null
+
     fun update(s: LiveServiceRules.Status) {
         _status.value = s
     }
@@ -63,7 +66,15 @@ class LiveService : Service() {
         }
         createChannel()
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(LiveControl.status.value), type)
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(LiveControl.status.value), type)
+        } catch (e: Exception) {
+            // z. B. ForegroundServiceStartNotAllowedException (API 31+) oder SecurityException (API 34+):
+            // nicht abstürzen, sondern melden; die Abfrage läuft dann nur mit Bildschirm an
+            LiveControl.onStartFailed?.invoke(e.message ?: e.toString())
+            stopSelf()
+            return START_NOT_STICKY
+        }
         acquireWakeLock()
         if (updater?.isActive != true) {
             // Benachrichtigung jede Sekunde mit Zeilenzahl und Dauer auffrischen
@@ -125,6 +136,9 @@ class LiveService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        // Benachrichtigung sicher entfernen, auch wenn die Auffrisch-Schleife eben noch notify() gerufen hat
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         super.onDestroy()

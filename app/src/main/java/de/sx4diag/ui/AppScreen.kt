@@ -72,6 +72,17 @@ fun AppScreen(vm: DiagViewModel) {
         view.keepScreenOn = screenOn
         onDispose { view.keepScreenOn = false }
     }
+    // "Beenden" in der Benachrichtigung schließt auch das Dashboard (sonst bliebe es mit eingefrorenen Werten offen)
+    var seenCloseRequests by rememberSaveable { mutableIntStateOf(state.dashboardCloseRequests) }
+    androidx.compose.runtime.LaunchedEffect(state.dashboardCloseRequests) {
+        if (state.dashboardCloseRequests != seenCloseRequests) {
+            seenCloseRequests = state.dashboardCloseRequests
+            if (dashboard) {
+                vm.closeDashboard()
+                dashboard = false
+            }
+        }
+    }
     if (dashboard) {
         DashboardScreen(state, vm, onClose = { dashboard = false })
         return

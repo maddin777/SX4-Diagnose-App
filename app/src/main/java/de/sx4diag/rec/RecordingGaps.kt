@@ -12,11 +12,11 @@ data class GapReport(
     val endS: Double,
     /** Median der Abstände zwischen zwei Zeilen. */
     val medianIntervalS: Double,
+    /** Größter Abstand zwischen zwei Zeilen (0 bei weniger als zwei Zeilen). */
+    val maxIntervalS: Double,
     /** Abstände über der Schwelle. */
     val gaps: List<Gap>,
-) {
-    val maxIntervalS: Double get() = gaps.maxOfOrNull { it.lengthS } ?: medianIntervalS
-}
+)
 
 /**
  * Wertet die Spalte "Zeit [s]" einer CSV-Aufnahme aus. Zweck: belegen, ob eine Aufnahme durchläuft oder ob Android
@@ -34,10 +34,10 @@ object RecordingGaps {
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .mapNotNull { line -> line.substringBefore(CsvFormat.SEP).replace(',', '.').toDoubleOrNull() }
             .toList()
-        if (times.isEmpty()) return GapReport(0, 0.0, 0.0, emptyList())
+        if (times.isEmpty()) return GapReport(0, 0.0, 0.0, 0.0, emptyList())
         val intervals = times.zipWithNext { a, b -> b - a }
         val median = intervals.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] }
         val gaps = times.zipWithNext().filter { (a, b) -> b - a > thresholdS }.map { (a, b) -> Gap(a, b) }
-        return GapReport(times.size, times.last(), median, gaps)
+        return GapReport(times.size, times.last(), median, intervals.maxOrNull() ?: 0.0, gaps)
     }
 }

@@ -37,6 +37,16 @@
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 1 DURCHGEFALLEN. Behoben: (1) "Beenden" bei offenem Dashboard
+  startete die Abfrage sofort neu -> stoppedByNotification (Dashboard startet nicht mehr von selbst, erst Nutzer-Start
+  oder Dashboard oeffnen), Dashboard wird geschlossen (UiState.dashboardCloseRequests). (2) maxIntervalS gab ohne Luecken
+  den Median zurueck -> echter groesster Abstand, Pixel-Test jetzt 2,731 s. (3)/(5)/(6)/(7) Steuerung des Dienstes in
+  LiveServiceController (rein JVM, LiveServiceControllerTest 5: Start/Stopp mit live = Anhalten/Trennen/Fehler, Stopp
+  < 1,5 s nach Start aufgeschoben (startForeground-Absturz), schnell wieder live bleibt laufen, "Beenden", verweigerter
+  Start nicht staendig wiederholt); startForeground im Dienst abgesichert (Fehler -> Hinweis statt Absturz).
+  (8) onDestroy entfernt die Benachrichtigung sicher. (4) README: "Zurueck" vs. Wegwischen, Energiesparmodus, Android 17.
+  (10) Entscheidung connectedDevice/CHANGE_NETWORK_STATE notiert. (9) Gegenprobe ohne Dienst = echte Fahrt 04.12.
+  (andere Bedingungen) - bewusst so gelassen. Beleg: Check Exit 0, 152 Tests.
 - 2026-12-04 Vertrag 6, Einheit 4: README (Stand bis Vertrag 6; CSV-Zeile "am SX4 aufgenommen", neue Zeile
   "Laeuft bei ausgeschaltetem Bildschirm weiter" mit Grenzen und Beleg; Abschnitt "Warum die Aufnahme am 04.12.2026
   abbrach"; Pakete rec/live) und Funktionsbaum (2.4.4 mit Fahrt, 2.4.4a Bildschirm aus). Beleg: Check Exit 0.
@@ -333,6 +343,11 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 6, 2026-12-04/05: Diensttyp connectedDevice (passt: Abfrage eines Bluetooth-Adapters). Android 14+ verlangt
+  dafuer eine von mehreren Berechtigungen; BLUETOOTH_CONNECT fehlt im Demo ohne Bluetooth-Erlaubnis, deshalb zusaetzlich
+  CHANGE_NETWORK_STATE (normale Berechtigung, automatisch erteilt; die App aendert damit nichts). Nur unter Android 17
+  am Pixel gesehen. "Beenden" in der Benachrichtigung schliesst auch das Dashboard und verhindert dessen automatischen
+  Neustart, bis der Nutzer selbst startet (Pruefer-Befund 1).
 - Vertrag 5, Einheit 3: jede Dashboard-Seite liest Luftmasse (10) und Lambda (34) mit, damit der Fahrtschnitt beim
   Blaettern weiterlaeuft (~0,2 s mehr je Durchlauf). Faellt unter "plus was die Rechnung braucht" im Vertrag.
 - Vertrag 5, 2026-12-02: eingelegter Gang bleibt weg (Frage nach Uebersetzungen/Reifengroesse unbeantwortet,
