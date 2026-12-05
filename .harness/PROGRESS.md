@@ -37,6 +37,10 @@
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 3 DURCHGEFALLEN (Doku-Widerspruch README "am SX4 noch nicht" vs.
+  Funktionsbaum "laut Fahrt 05.12. ohne Luecke"; Entscheidung (c) falsch begruendet). Behoben: beide Dokumente nennen
+  jetzt gleich "laut Auswertung der Fahrt 05.12. (Planungssitzung), Datei nicht im Projekt, im Test nicht belegt" (kein
+  Auto-Zeichen); LiveService.stop schiebt den Stopp bis 1,5 s nach dem letzten Start auf (deckt onCleared ab).
 - 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 2 DURCHGEFALLEN -> behoben (0e1dae4): Funktionsbaum 2.4.4a mit
   Grenzen; LiveServiceController.onStartFailed (verweigerter Vordergrund nicht in jeder Runde neu versucht) und
   Generationszaehler (alter aufgeschobener Stopp trifft neuen Dienst nicht), 2 neue Tests (7 im Controller); README
@@ -362,8 +366,9 @@
 - Vertrag 6, 2026-12-05 (Pruefer-Durchgang 2, dem Nutzer im Bericht genannt): bewusst gelassen - (a) keine Gegenprobe
   ohne Dienst am Pixel; als Gegenprobe dient die echte Fahrt 04.12. (andere Bedingungen). (b) Scheitert startForeground
   im Dienst, kann Android die App trotzdem beenden (nicht abfangbar); praktisch ausgeschlossen, weil nur aus der
-  Bedienung im Vordergrund gestartet wird und CHANGE_NETWORK_STATE die Voraussetzung erfuellt. (c) onCleared stoppt den
-  Dienst ohne die 1,5-s-Mindestzeit (Prozess endet ohnehin). (d) "Beenden" im Hintergrund + Neuaufbau der Activity vor
+  Bedienung im Vordergrund gestartet wird und CHANGE_NETWORK_STATE die Voraussetzung erfuellt. (c) [ueberholt durch Pruefer-Durchgang 3:
+  onCleared laeuft unter Android 8-11 auch bei "Zurueck", Prozess lebt weiter] -> behoben: LiveService.stop schiebt
+  jeden Stopp bis 1,5 s nach dem letzten Start auf, auch ausserhalb des Controllers. (d) "Beenden" im Hintergrund + Neuaufbau der Activity vor
   der Rueckkehr kann das Dashboard kurz neu starten lassen - sehr selten, nur Komfort.
 - Vertrag 6, 2026-12-04/05: Diensttyp connectedDevice (passt: Abfrage eines Bluetooth-Adapters). Android 14+ verlangt
   dafuer eine von mehreren Berechtigungen; BLUETOOTH_CONNECT fehlt im Demo ohne Bluetooth-Erlaubnis, deshalb zusaetzlich

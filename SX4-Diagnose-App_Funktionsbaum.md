@@ -54,7 +54,7 @@ Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft ·
 - 2.4.3 ✅ 🧪 📱 Weitere vom SX4 gemeldete PIDs: 03 Regelkreis (als Satz mit Deutung), 2E Tankentlüftung, 43 absolute Last,
   45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
 - 2.4.4 ✅ 🧪 📱 🚗 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 eine Fahrt aufgenommen (04.12.2026)
-- 2.4.4a ✅ 🧪 📱 Abfrage und Aufnahme laufen bei ausgeschaltetem Bildschirm weiter (Vordergrunddienst, Benachrichtigung mit „Beenden“) – am Pixel 5:34 min ohne Lücke belegt, laut Fahrt vom 05.12. auch am SX4 ohne Lücke (Datei nicht im Projekt). Grenzen: Wegwischen aus der Übersicht beendet alles; Energiesparmodus und Hersteller-Akkubegrenzung können eingreifen; Wach-Halter höchstens 6 h; nur unter Android 17 geprüft
+- 2.4.4a ✅ 🧪 📱 Abfrage und Aufnahme laufen bei ausgeschaltetem Bildschirm weiter (Vordergrunddienst, Benachrichtigung mit „Beenden“) – am Pixel 5:34 min ohne Lücke belegt, am SX4 laut Auswertung der Fahrt vom 05.12. (Planungssitzung) ohne Lücke – Datei nicht im Projekt, im Test nicht belegt, daher ohne 🚗. Grenzen: Wegwischen aus der Übersicht beendet alles; Energiesparmodus und Hersteller-Akkubegrenzung können eingreifen; Wach-Halter höchstens 6 h; nur unter Android 17 geprüft
 - 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
 - 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, Hoch/Quer, Aufnahme) mit 6 Seiten, je Seite nur deren Werte – am SX4 noch nicht:
   Motor · Verbrauch · Gemisch und Abgas · Last und Zündung · Elektrik und Umgebung · AU-Bereitschaft

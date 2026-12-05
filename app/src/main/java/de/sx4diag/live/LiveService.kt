@@ -154,12 +154,34 @@ class LiveService : Service() {
         const val ACTION_STOP = "de.sx4diag.STOP_LIVE"
         const val WAKE_LOCK_MAX_MS = 6L * 60 * 60 * 1000
 
+        /** Zeitpunkt und Nummer des letzten Starts (Main-Thread): ein Stopp kurz danach wird aufgeschoben, siehe [stop]. */
+        private var lastStartMs = 0L
+        private var startCount = 0
+
         fun start(context: Context) {
+            lastStartMs = android.os.SystemClock.elapsedRealtime()
+            startCount++
             ContextCompat.startForegroundService(context, Intent(context, LiveService::class.java))
         }
 
+        /**
+         * Stoppt den Dienst – frühestens [LiveServiceController.MIN_RUN_MS] nach dem Start, auch wenn der Aufruf
+         * nicht über den Controller kommt (z. B. onCleared bei "Zurück" unter Android 8–11, Prozess läuft weiter):
+         * Android beendet eine App, deren Dienst gestoppt wird, bevor er startForeground aufrufen konnte.
+         */
         fun stop(context: Context) {
-            context.stopService(Intent(context, LiveService::class.java))
+            val app = context.applicationContext
+            val wait = LiveServiceController.MIN_RUN_MS - (android.os.SystemClock.elapsedRealtime() - lastStartMs)
+            if (wait <= 0) {
+                app.stopService(Intent(app, LiveService::class.java))
+            } else {
+                val count = startCount
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    // inzwischen neu gestartet? dann nicht den neuen Dienst stoppen (live-Zustand taugt hier nicht:
+                    // nach onCleared steht er noch auf "läuft")
+                    if (count == startCount) app.stopService(Intent(app, LiveService::class.java))
+                }, wait)
+            }
         }
     }
 }
