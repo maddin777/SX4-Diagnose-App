@@ -410,6 +410,10 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- 2026-12-05: Mehrere Sitzungen (SX4, T4, Kamiq) teilen sich das Pixel ueber adb. Die T4-Sitzung tippte um 12:52 in
+  die SX4-App (Demo-Schalter, Reiter Wartung, Intervall-Dialog Motoroel) - Dialog mit "Abbrechen" geschlossen,
+  Wartungsbuch unveraendert (intervalle/eintraege leer). Vor Pixel-Tests immer pruefen, welche App vorne ist
+  (dumpsys window mCurrentFocus), und Pixel-Nutzung mit den anderen Sitzungen absprechen.
 - 2026-12-04 erneut: `export MSYS_NO_PATHCONV=1` (fuer adb) im SELBEN Bash-Aufruf wie `cmd //c check.bat` -> cmd
   startet interaktiv und haengt (diesmal 10 min bis zum Abbruch). adb-Befehle und Check immer in getrennten Aufrufen.
 - Pruefer und Stop-Gate bauen gleichzeitig mit Gradle -> "Could not delete app/build/tmp/kotlin-classes" (Exit 1),
