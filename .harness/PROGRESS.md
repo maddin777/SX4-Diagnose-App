@@ -390,6 +390,14 @@
 ## Blockiert
 
 ## Material fuer spaetere Vertraege
+- AUFTRAG VERTRAG 7 (Nutzer ueber Planungssitzung, 05.12.2026; erst nach Abschluss Vertrag 6 entwerfen, Freigabe noetig):
+  1. Aufnahme ALLER Werte (26 PIDs + Verbrauch), nicht nur die Dashboard-Seite; Abfragestrategie vorschlagen (z. B.
+     sichtbare Seite schnell, Rest reihum langsamer) mit erwarteter Abtastrate je Wert (Mini-Adapter am Auto 70-130 ms
+     je Anfrage). Anlass: Fahrt 05.12. ohne 06/07/15.
+  2. Fehlerscan bei Start und Ende der Aufnahme, nur lesend: Mode 03, 07, 0A an alle OBD-Steuergeraete + PID 01;
+     Ergebnis ins Protokoll und ins Wartungsbuch. Mit Nutzer klaeren: immer ein Eintrag (auch "keine Fehler")?
+     einer oder zwei? Demo: keine Eintraege ins echte Wartungsbuch. Kein Mode 04.
+  T4 und Kamiq bekommen dasselbe in eigenen Sitzungen; Loesung moeglichst gleich halten (Kamiq ist Kopie dieser App).
 - ZUSTAND SX4 aus Fahrt 05.12.2026 (Protokoll SX4-Diagnose_2026-12-05_10-18-52-084_bt.txt beim Nutzer in C:\Downloads,
   nicht im Repo; ausgewertet in der Planungssitzung, ohne Code-Aenderung): 27 min, ~19 km, Kaltstart, Dashboard-Seite Motor
   (nur 03/05/0C/0D/0F/10/1F/34). Keine Luecke > 3 s (Bildschirm-aus-Aufnahme am Auto belegt). MIL aus, 0 Fehler, 0 anstehend,
