@@ -53,7 +53,7 @@
   Eintrag (Doku korrigiert); M3 Drive-Sync ueber Revision; M4 Titel nie "keine Fehler", wenn Mode 03 nicht gelesen
   (wasRead) + Test; N1 shown() + Test; N2 fail beendet die Aufnahme vor dem Protokollende; N5 Aenderungen seriell,
   Anzeige sofort. Hinweistext im Werte-Tab ("alle Werte", Fehlerscan). Bewusst gelassen: N3 (UI bleibt nach
-  Endscan-Fehler verbunden bis zur naechsten Aktion), N4 (flush bis 1 s im Bus-Thread beim Dateinamen). 181 Tests.
+  Endscan-Fehler verbunden bis zur naechsten Aktion), N4 (flush bis 1 s im Bus-Thread beim Dateinamen). 180 Tests.
 - 2026-12-05 Vertrag 7, Einheit 6: README (Stand Vertraege 1-7, neue Zeile "Aufnahme mit allen Werten und
   Fehlerscan" mit gerechneten Raten, Scan, Eintrag, Grenzen; Aufbau rec/wartung) und Funktionsbaum (2.3.6, 2.4.4b,
   2.6.7, Ausbaustufe 2). Checks Exit 0.
