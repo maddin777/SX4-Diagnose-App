@@ -38,7 +38,7 @@
 
 ### Vertrag 7: Alle Werte aufnehmen, Fehlerscan bei Start und Ende
 - [x] 1. Aufnahme-Spalten = alle livePids + Verbrauch; RecordingSchedule (schneller Satz jede Runde, Rest reihum k=4); in der Live-Schleife verdrahtet, Live-Liste/Dashboard zeigen nur die Auswahl | Beleg: RecordingScheduleTest, CsvRecording-/Simulator-Test alle Spalten (vorher rot) ⏸
-- [ ] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
+- [x] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
 - [ ] 3. Prozessweiter Wartungsbuch-Speicher (ein Stand, Schreibsperre) fuer WartungViewModel und DiagViewModel; Demo-Regel | Beleg: Test zwei Schreiber, Test Demo kein Eintrag
 - [ ] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
 - [ ] 5. Pixel Demo: Aufnahme ueber Dashboard-Seite, CSV alle Spalten mit Werten, Trace mit Scans, Wartungsbuch unveraendert | Beleg: gezogene CSV als Testresource + Test, Screenshot ⏸
@@ -46,6 +46,10 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 2: FaultScanReport (rec/FaultScanReport.kt) - logLines (eine Zeile je Scan + je
+  Teilfehler), entry (Art BEFUND, Titel mit allen Codes aus beiden Scans bzw. "keine Fehler", "(Ende nicht gelesen)"
+  mit Grund, Dateiname der Aufnahme im Text, Datum aus dem Startscan, km uebergeben). Freeze Frame nur mit ausloesendem
+  Code. FaultScanReportTest (4). Checks Exit 0, 164 Tests.
 - 2026-12-05 Vertrag 7, Einheit 1: RecordingSchedule (rec/RecordingSchedule.kt) - ohne Aufnahme genau die Auswahl,
   mit Aufnahme Auswahl + 05/0C/0D/10/34 jede Runde, Rest reihum 4 je Runde (weiterzaehlen nach PID, damit Seitenwechsel
   die Reihe nicht neu startet). startRecording nimmt alle vehicle.livePids als Spalten. Live-Liste/Dashboard bekommen
