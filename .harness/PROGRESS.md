@@ -41,7 +41,7 @@
 - [x] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
 - [x] 3. Prozessweiter Wartungsbuch-Speicher (ein Stand, Schreibsperre) fuer WartungViewModel und DiagViewModel; Demo-Regel | Beleg: Test zwei Schreiber, Test Demo kein Eintrag
 - [x] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
-- [ ] 5. Pixel Demo: Aufnahme ueber Dashboard-Seite, CSV alle Spalten mit Werten, Trace mit Scans, Wartungsbuch unveraendert | Beleg: gezogene CSV als Testresource + Test, Screenshot ⏸
+- [x] 5. Pixel Demo: Aufnahme ueber Dashboard-Seite, CSV alle Spalten mit Werten, Trace mit Scans, Wartungsbuch unveraendert | Beleg: gezogene CSV als Testresource + Test, Screenshot ⏸
 - [ ] 6. README, Funktionsbaum (Abfrageplan, Raten, Scan, Eintrag, Grenzen) | Beleg: Checks
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
