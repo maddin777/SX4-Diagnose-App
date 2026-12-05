@@ -37,6 +37,14 @@
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 6, Einheit 5: Pixel-Nachweis mit Build 9d2eb7b (Demo, Android 17, adb-Ausgaben in dieser Sitzung):
+  (a) Dashboard offen, Dienst laeuft (isForeground 1); Benachrichtigung "Abfrage laeuft (Demo)" mit "Beenden"
+  (72_benachrichtigung_dashboard.png, nur SX4-Karte); "Beenden" angetippt -> Dashboard geschlossen, Reiter Werte zeigt
+  "Live starten", nach 9 s Dienst 0, keine SX4-Benachrichtigung, Wake-Lock REL 12:40:07 (kein Neustart mehr).
+  (b) Live gestartet (Dienst 1), Reiter Verbindung "Trennen" -> Dienst 0, Wake-Lock 0, Benachrichtigung 0.
+  (c) Live gestartet (Dienst 1), App aus der Uebersicht weggewischt -> Dienst 0, Wake-Lock REL 12:41:53,
+  Benachrichtigung 0, Prozess beendet (pidof leer). "Fehler" nur ueber LiveServiceControllerTest (live = false wie
+  Trennen) und Code; im Demo nicht ausloesbar.
 - 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 1 DURCHGEFALLEN. Behoben: (1) "Beenden" bei offenem Dashboard
   startete die Abfrage sofort neu -> stoppedByNotification (Dashboard startet nicht mehr von selbst, erst Nutzer-Start
   oder Dashboard oeffnen), Dashboard wird geschlossen (UiState.dashboardCloseRequests). (2) maxIntervalS gab ohne Luecken
