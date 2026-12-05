@@ -10,8 +10,8 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: erledigt
-ziel: Live-Abfrage, CSV-Aufnahme und Dashboard-Fahrtwerte laufen weiter, wenn der Bildschirm ausgeht oder die App im Hintergrund ist - ueber einen Vordergrunddienst mit Benachrichtigung ("SX4 Diagnose: Aufnahme laeuft, 123 Zeilen", Knopf Beenden) und Wake-Lock, solange abgefragt wird
+status: entwurf
+ziel: Jede CSV-Aufnahme enthaelt alle vom SX4 gemeldeten Live-PIDs plus Verbrauch (sichtbare Seite und Kontext schnell, der Rest reihum), und zu Beginn und Ende jeder Aufnahme liest die App lesend die Fehler (Mode 03, 07, 0A, Freeze Frame, PID 01 Bereitschaft) - Ergebnis im Trace-Log und als ein BEFUND-Eintrag je Aufnahme im Wartungsbuch (nicht im Demo-Modus), nie Mode 04
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
   - app/**
@@ -23,14 +23,16 @@ nie:
   - ../T4-Diagnose-App/**
   - ../Kamiq-Diagnose-App/**
 fertig_wenn:
-  - Der echte Fahrt-Mitschnitt vom 04.12.2026 (SX4-Aufzeichnung_2026-12-04_13-56-38-680_bt.csv, 490 Zeilen) liegt als Testresource; RecordingGaps (rein JVM) findet darin die Luecken ab 667 s und das Ende bei 772,6 s; Test gegen diese Werte (jetzt rot - es gibt keine Lueckenauswertung)
-  - Vordergrunddienst (foregroundServiceType connectedDevice) laeuft genau solange Live laeuft, haelt einen Partial-Wake-Lock und zeigt eine Benachrichtigung mit Stand (Abfrage / Aufnahme mit Zeilenzahl) und Knopf "Beenden"; Start und Stopp hangen an einer reinen Entscheidungsfunktion mit Test (jetzt rot - es gibt keinen Dienst); Manifest-Berechtigungen FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, WAKE_LOCK, POST_NOTIFICATIONS (Abfrage ab Android 13 beim ersten Start)
-  - Am Pixel im Demo-Modus: Aufnahme starten, Bildschirm aus (Power-Taste), mindestens 5 Minuten warten, wieder an - die CSV hat keine Luecke ueber 3 s; die gezogene Datei liegt als Testresource und RecordingGaps belegt das im Test; Screenshot der Benachrichtigung
-  - Trennen, Fehler, "Beenden" in der Benachrichtigung und Schliessen der App beenden Dienst, Wake-Lock und Aufnahme
-  - README und Funktionsbaum beschreiben das Verhalten, die Benachrichtigung und was weiter nicht geht (App wischen beendet alles; Stromsparmodus/Hersteller-Akkubegrenzung)
+  - Aufnahme-Spalten = alle livePids des Fahrzeugs plus Verbrauch, unabhaengig von Dashboard-Seite oder Werte-Auswahl; Test (jetzt rot - recordingPids ist heute die Auswahl, der Fahrt 05.12. fehlten 06/07/15)
+  - Reine Abfrage-Planung (RecordingSchedule) mit Test - schneller Satz (Auswahl/Seite + 05/0C/0D + 10/34) jede Runde, Rest reihum k=4 je Runde, jeder Rest-PID spaetestens alle ceil(Rest/4) Runden, nie doppelt in einer Runde; ohne Aufnahme genau die Auswahl wie heute (jetzt rot - gibt es nicht). Live-Liste und Dashboard zeigen weiter nur die Auswahl (kein Flackern durch Rest-PIDs)
+  - Reiner Bericht-Baustein (FaultScanReport) mit Test - Trace-Zeilen und Wartungsbuch-Text fuer: keine Fehler, Fehler (gespeichert/anstehend/permanent je Steuergeraet), Teilfehler, Endscan fehlt mit Hinweis; Eintrag Art BEFUND, km = currentKm oder leer (jetzt rot - gibt es nicht)
+  - Fehlerscan Start im selben Bus-Block wie das Oeffnen der CSV (vor der ersten Zeile); Endscan bei Stopp/Anhalten/Beenden, solange die Sitzung lebt; bei Trennen, Adapter weg oder Fehler kein Endscan, nur Hinweis. Test gegen den Simulator mit mitgeschnittenen Befehlen: Start und Ende einer Aufnahme senden 03, 07, 0A, 02xx und 0101 - und keinen Befehl 04
+  - Wartungsbuch-Eintrag geht ueber einen prozessweiten Speicher, den Wartungs- und Diagnose-ViewModel gemeinsam nutzen (kein Ueberschreiben durch den jeweils anderen Stand); Test mit zwei Schreibern auf eine Datei. Demo-Modus schreibt keinen Eintrag (Test der Entscheidungsfunktion)
+  - Am Pixel im Demo-Modus: Aufnahme ueber eine Dashboard-Seite, die gezogene CSV hat alle Spalten und jede Spalte mindestens einen Wert; Trace zeigt Start- und Endscan; Wartungsbuch unveraendert (Eintragszahl vor/nach gleich); Screenshot
+  - README und Funktionsbaum beschreiben Abfrageplan mit erwarteten Raten, Fehlerscan, Wartungsbuch-Eintrag und Grenzen (am SX4 nicht belegt)
 checks:
   - set "JAVA_HOME=D:\Tools\jdk-17.0.21+9" && set "ANDROID_HOME=D:\Android\Sdk" && .\gradlew.bat testDebugUnitTest assembleDebug --console=plain
-haltepunkte: 2
+haltepunkte: 1, 5
 ```
 
 `haltepunkte`: `keine` | `jede_einheit` | Einheitsnummern (`2, 4`). Nach einer
@@ -58,6 +60,10 @@ haltepunkte: jede_einheit
 
 ## Notizen
 
+- Vertrag 7 (Entwurf 2026-12-05): Auftrag ueber die Planungssitzung "Suzuki SX4 2013 Daten-App" (Nutzerwunsch): alle
+  Werte aufnehmen, Fehlerscan bei Start/Ende der Aufnahme. Nutzerentscheidungen (PROGRESS, 715b805): Wartungsbuch-Eintrag
+  immer, auch "keine Fehler"; einer je Aufnahme mit Start- und Endscan; Endscan unmoeglich -> nur Start + Hinweis.
+  T4 und Kamiq bekommen dasselbe in eigenen Sitzungen - Loesung moeglichst gleich halten, hier NICHT aendern.
 - Vertrag 6 (Entwurf 2026-12-04): Echtfahrt-Aufnahme brach nach Bildschirm aus ab (Zeilenabstand ab 14:08:02 von
   1,5 s auf 3-7 s, Ende 14:09:31 bei 86 km/h). Ursache: Abfrage laeuft nur im ViewModel ohne Vordergrunddienst ->
   Android drosselt und friert die App ein. T4- und Kamiq-App haben dasselbe Muster (kein Service, kein Wake-Lock);
