@@ -4,13 +4,15 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Vertrag 7 (alle Werte aufnehmen, Fehlerscan bei Start/Ende der Aufnahme) am 2026-12-05 vom Nutzer freigegeben
-  ("Passt, freigeben"), aktiv. Haltepunkte nach 1 und 5. Offene Frage (Eintrag schon beim Start anlegen) unbeantwortet:
-  bleibt bei "ein Eintrag am Ende".
+- Kein aktiver Vertrag. Vertrag 7 (alle Werte aufnehmen, Fehlerscan bei Start/Ende der Aufnahme, Befund ins
+  Wartungsbuch) am 2026-12-05 abgeschlossen, Pruefer Durchgang 3 BESTANDEN (1 und 2 DURCHGEFALLEN, Befunde behoben),
+  184 Tests. Am Pixel im Demo belegt; am SX4 noch nie gelaufen (Raten nur gerechnet, kein echter Befund-Eintrag).
+  Offen: Eintrag schon beim Start anlegen (sonst fehlt er bei Wegwischen/Absturz) - Nutzer nicht entschieden.
+  Harness-Fehler: Freigabe am Haltepunkt wird nicht erkannt, wenn die App einen Hinweis (verknuepfte Sitzungen) vor
+  die Nachricht setzt (GO_WORDS mit ^\W*) - mit /harness-fehler beheben.
 - Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
   Pruefer Durchgang 4 BESTANDEN (1-3 DURCHGEFALLEN, Befunde behoben), 154 Tests. Am Pixel belegt (Demo, Android 17);
-  am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo). Naechster Schritt: Vertrag 7
-  (alle Werte aufnehmen, Fehlerscan bei Start/Ende) entwerfen und vorlegen - Auftrag unter "Material".
+  am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo).
 - Vertrag 4 (CSV-Aufzeichnung + PIDs 03/2E/43/45/47/49/4A/4C + Verbrauch) am 2026-12-02
   abgeschlossen, Pruefer BESTANDEN. Am SX4 noch nie aufgenommen, neue PIDs am Auto nie gelesen.
 - Vertrag 5 (Dashboard mit Deutung jedes Werts) am 2026-12-02 abgeschlossen, Pruefer
@@ -36,16 +38,12 @@
      Wird mit dem Vertrag entworfen und vom Nutzer freigegeben. Abhaken mit [x] (+ Commit).
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 
-### Vertrag 7: Alle Werte aufnehmen, Fehlerscan bei Start und Ende
-- [x] 1. Aufnahme-Spalten = alle livePids + Verbrauch; RecordingSchedule (schneller Satz jede Runde, Rest reihum k=4); in der Live-Schleife verdrahtet, Live-Liste/Dashboard zeigen nur die Auswahl | Beleg: RecordingScheduleTest, CsvRecording-/Simulator-Test alle Spalten (vorher rot) ⏸
-- [x] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
-- [x] 3. Prozessweiter Wartungsbuch-Speicher (ein Stand, Schreibsperre) fuer WartungViewModel und DiagViewModel; Demo-Regel | Beleg: Test zwei Schreiber, Test Demo kein Eintrag
-- [x] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
-- [x] 5. Pixel Demo: Aufnahme ueber Dashboard-Seite, CSV alle Spalten mit Werten, Trace mit Scans, Wartungsbuch unveraendert | Beleg: gezogene CSV als Testresource + Test, Screenshot ⏸
-- [x] 6. README, Funktionsbaum (Abfrageplan, Raten, Scan, Eintrag, Grenzen) | Beleg: Checks
-- [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
-
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 7 (Abschluss): Pruefer Durchgang 3 BESTANDEN (Checks --rerun-tasks, 183 Tests).
+  Danach niedrig behoben: N-1 Drive-Merker erst nach erfolgreichem Speichern und nur mit vorhandener Buchdatei (Test);
+  N-3 README nennt das geordnete App-Ende ("App geschlossen", nur aus dem Code). Bewusst gelassen: N-2 (ViewModel-
+  Verdrahtung von Scope-Ende und Drive-beim-Oeffnen ohne eigenen Test, nur die Bausteine getestet). 184 Tests.
+  Commits Vertrag 7: 39fb224..(Abschluss-Commit).
 - 2026-12-05 Vertrag 7, Einheit 7, Pruefer-Durchgang 2 DURCHGEFALLEN -> behoben: M-A Befund kam nach Neustart nie nach
   Drive (Revision je Prozess 0) - jetzt Merker-Datei wartungsbuch.json.drive-offen (gesetzt bei update/replace,
   geloescht nach erfolgreichem Drive-Schreiben des neuesten Stands), WartungViewModel schreibt beim Oeffnen, wenn
@@ -486,6 +484,8 @@
 ## Sackgassen
 - 2026-12-05 Ein --rerun-tasks-Lauf brach einmal mit "Daemon compilation failed: null" und mergeProjectDexDebug ab
   (Tests gruen); der naechste identische Lauf war sauber. Kein Codefehler - bei Wiederholung Gradle-Daemon stoppen.
+  Ebenso einmal beim Pruefer: dexBuilderDebug NoSuchFileException in build/intermediates/project_dex_archive (zweiter
+  Lauf sauber).
 - 2026-12-05 Test "Adapter weg" mit readByte = -1 und FakeClock hing den Gradle-Lauf auf (Elm327 wartet bis zur
   Frist nach Uhr, die FakeClock lief nicht weiter). Loesung: der tote Transport rueckt die FakeClock um die Wartezeit vor.
 - 2026-12-05: Mehrere Sitzungen (SX4, T4, Kamiq) teilen sich das Pixel ueber adb. Die T4-Sitzung tippte um 12:52 in
@@ -580,6 +580,14 @@
 ## Archiv (Plaene abgeschlossener Vertraege)
 <!-- Ausserhalb von "## Plan", damit die Harness alte abgehakte Einheiten nicht als Haltepunkt des
      laufenden Vertrags liest. Beim Abschluss eines Vertrags seinen Plan hierher verschieben. -->
+### Vertrag 7: Alle Werte aufnehmen, Fehlerscan bei Start und Ende (abgeschlossen 2026-12-05, Pruefer BESTANDEN im 3. Durchgang; Commits 39fb224..)
+- 1. Aufnahme-Spalten alle livePids + Verbrauch, RecordingSchedule | RecordingScheduleTest
+- 2. FaultScanReport | FaultScanReportTest
+- 3. MaintenanceRepository (gemeinsamer Stand), Demo-Regel | MaintenanceRepositoryTest
+- 4. ScannedRecording im ViewModel, Endscan-Regeln | ScannedRecordingTest (Befehlsmitschnitt, nie 04)
+- 5. Pixel Demo: CSV 32 Spalten, Protokoll mit Scans, Wartungsbuch unveraendert | PixelAllValuesRecordingTest
+- 6. README, Funktionsbaum | Checks
+- 7. Abschluss, Pruefer-Befunde (3 Durchgaenge), Drive-Merker, App-Ende | Pruefer BESTANDEN
 ### Vertrag 6: Aufnahme bei Bildschirm aus (abgeschlossen 2026-12-05, Pruefer BESTANDEN im 4. Durchgang; Commits e92affe..)
 - 1. Echtfahrt 04.12. als Testresource, RecordingGaps | RecordingGapsTest
 - 2. Vordergrunddienst, Wake-Lock, Benachrichtigung | LiveServiceRulesTest, LiveServiceControllerTest

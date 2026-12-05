@@ -125,6 +125,19 @@ class MaintenanceRepositoryTest {
         assertFalse("leeres Buch überschreibt Drive nie von selbst", fresh.drivePending())
     }
 
+    /** Prüfer Vertrag 7 (N-1): Merker ohne Buchdatei (Absturz vor dem ersten Speichern) löst kein Drive-Schreiben aus. */
+    @Test
+    fun merkerOhneBuchdateiZaehltNicht() {
+        val file = tmp.root.resolve("w/wartungsbuch.json")
+        val repo = MaintenanceRepository(MaintenanceStore(file))
+        repo.update { it.upsert(entry("a")) }
+        assertTrue(repo.drivePending())
+        file.delete() // Buch weg, Merker noch da
+        val fresh = MaintenanceRepository(MaintenanceStore(file))
+        assertTrue(fresh.ensureLoaded().book.entries.isEmpty())
+        assertFalse(fresh.drivePending())
+    }
+
     @Test
     fun demoModusSchreibtKeinenEintrag() {
         assertFalse(FaultScanReport.writesEntry(demoMode = true))
