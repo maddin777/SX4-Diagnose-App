@@ -10,8 +10,9 @@
   Offen: Eintrag schon beim Start anlegen (sonst fehlt er bei Wegwischen/Absturz) - Nutzer nicht entschieden.
   Harness-Fehler Haltepunkt-Freigabe (Hinweis der App vor der Nachricht) am 2026-12-05 behoben (FEHLERLOG), Test:
   python -B .harness/hooks/test_user_prompt.py. Am echten Haltepunkt noch nicht erlebt; schlaegt es dort wieder fehl,
-  zeigt trace.jsonl ("keine_freigabe"), was der Hook bekommen hat. Der harness-init-Stamm ist nicht angepasst - ein
-  Harness-Update wuerde die Korrektur ueberschreiben.
+  zeigt trace.jsonl ("keine_freigabe"), was der Hook bekommen hat. Im harness-init-Stamm
+  (D:\Documents\Programmierung\claude-harness, ohne git) seit 2026-12-05 uebernommen (Nutzer): Hooks, README,
+  10 neue Faelle in selftest.py; erst rot (4 FAIL), dann 79 ok.
 - Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
   Pruefer Durchgang 4 BESTANDEN (1-3 DURCHGEFALLEN, Befunde behoben), 154 Tests. Am Pixel belegt (Demo, Android 17);
   am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo).
