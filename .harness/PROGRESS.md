@@ -444,6 +444,9 @@
   2. Fehlerscan bei Start und Ende der Aufnahme, nur lesend: Mode 03, 07, 0A an alle OBD-Steuergeraete + PID 01;
      Ergebnis ins Protokoll und ins Wartungsbuch. Mit Nutzer klaeren: immer ein Eintrag (auch "keine Fehler")?
      einer oder zwei? Demo: keine Eintraege ins echte Wartungsbuch. Kein Mode 04.
+  NUTZER 05.12.2026: Wartungsbuch-Eintrag IMMER (auch "keine Fehler"), EIN Eintrag je Aufnahme beim Ende mit Start-
+  und Ende-Scan (Ende nicht moeglich -> nur Start-Scan mit Hinweis). Entwurf-Idee Abfrage: sichtbare Seite/Auswahl jede
+  Runde, restliche Aufnahme-PIDs reihum (z. B. 4 je Runde); nicht gelesene Zellen leer.
   T4 und Kamiq bekommen dasselbe in eigenen Sitzungen; Loesung moeglichst gleich halten (Kamiq ist Kopie dieser App).
 - ZUSTAND SX4 aus Fahrt 05.12.2026 (Protokoll SX4-Diagnose_2026-12-05_10-18-52-084_bt.txt beim Nutzer in C:\Downloads,
   nicht im Repo; ausgewertet in der Planungssitzung, ohne Code-Aenderung): 27 min, ~19 km, Kaltstart, Dashboard-Seite Motor
