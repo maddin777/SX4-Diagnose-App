@@ -390,6 +390,13 @@
 ## Blockiert
 
 ## Material fuer spaetere Vertraege
+- ZUSTAND SX4 aus Fahrt 05.12.2026 (Protokoll SX4-Diagnose_2026-12-05_10-18-52-084_bt.txt beim Nutzer in C:\Downloads,
+  nicht im Repo; ausgewertet in der Planungssitzung, ohne Code-Aenderung): 27 min, ~19 km, Kaltstart, Dashboard-Seite Motor
+  (nur 03/05/0C/0D/0F/10/1F/34). Keine Luecke > 3 s (Bildschirm-aus-Aufnahme am Auto belegt). MIL aus, 0 Fehler, 0 anstehend,
+  alle Monitore fertig. Kuehlmittel 15 -> 80 °C in ~5 min, Fahrt 81-91 °C. Leerlauf warm 701 /min (sd 12), MAF 1,86 g/s,
+  kalt ~1380. Regelkreis ab 15 °C; warm Lambda Median 0,996, p5-p95 0,963-1,020. Verbrauch grob ~6,7 l/100 km.
+  Urteil: unauffaellig. Offen: Kraftstoffkorrekturen (06/07) und Sonde hinter Kat (15) - naechste Fahrt Seite "Gemisch und Abgas".
+  Idee: Fahrtbericht in der App (diese Auswertung automatisch aus einer Aufnahme).
 - VERTRAG 5 DASHBOARD (Skizze, Nutzerwunsch 02.12.2026: "genauso wie vorgeschlagen", formell anlegen nach Vertrag 4).
   Vorbild T4-App de.t4diag.dash (Dashboard.kt, DashboardScreen, DashGauges: Seiten, Grenzwerte, Kacheln, Tag/Nacht, Querformat).
   NUTZERVORGABE: zu JEDEM Wert eine Erklaerung bzw. Deutung im Klartext, z. B. Regelkreis "warm / Kaltstart",
