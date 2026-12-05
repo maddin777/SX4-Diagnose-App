@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: aktiv
+status: erledigt
 ziel: Live-Abfrage, CSV-Aufnahme und Dashboard-Fahrtwerte laufen weiter, wenn der Bildschirm ausgeht oder die App im Hintergrund ist - ueber einen Vordergrunddienst mit Benachrichtigung ("SX4 Diagnose: Aufnahme laeuft, 123 Zeilen", Knopf Beenden) und Wake-Lock, solange abgefragt wird
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
