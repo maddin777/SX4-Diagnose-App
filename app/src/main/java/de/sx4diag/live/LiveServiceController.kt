@@ -24,12 +24,17 @@ class LiveServiceController(
     private var startFailed = false
     private var latest = LiveServiceRules.Status(live = false)
 
+    /** Jeder Start und jedes Selbst-Ende macht aufgeschobene Stopps ungültig (sonst stoppte ein alter Plan den neuen Dienst). */
+    private var generation = 0
+
     fun onStatus(s: LiveServiceRules.Status) {
         latest = s
         val want = LiveServiceRules.shouldRun(s)
         if (!want) startFailed = false
         when {
             want && !running && !startFailed -> {
+                generation++
+                stopPending = false
                 running = start()
                 if (running) startedAtMs = nowMs() else startFailed = true
             }
@@ -39,7 +44,9 @@ class LiveServiceController(
                     doStop()
                 } else {
                     stopPending = true
+                    val gen = generation
                     schedule(wait) {
+                        if (gen != generation) return@schedule
                         stopPending = false
                         // inzwischen wieder live (z. B. Dashboard sofort wieder offen): Dienst weiterlaufen lassen
                         if (running && !LiveServiceRules.shouldRun(latest)) doStop()
@@ -49,9 +56,20 @@ class LiveServiceController(
         }
     }
 
-    /** Der Dienst hat sich selbst beendet oder konnte nicht in den Vordergrund. */
+    /** Der Dienst hat sich selbst beendet ("Beenden" in der Benachrichtigung). */
     fun onServiceStopped() {
         running = false
+        stopPending = false
+        generation++
+    }
+
+    /**
+     * Der Dienst kam nicht in den Vordergrund (Android verweigert): wie ein verweigerter Start behandeln – bis zum
+     * Ende dieser Abfrage nicht erneut versuchen (sonst in jeder Runde ein neuer Versuch und eine neue Fehlermeldung).
+     */
+    fun onStartFailed() {
+        onServiceStopped()
+        startFailed = true
     }
 
     private fun doStop() {

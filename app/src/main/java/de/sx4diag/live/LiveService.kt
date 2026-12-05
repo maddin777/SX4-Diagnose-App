@@ -69,8 +69,12 @@ class LiveService : Service() {
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(LiveControl.status.value), type)
         } catch (e: Exception) {
-            // z. B. ForegroundServiceStartNotAllowedException (API 31+) oder SecurityException (API 34+):
-            // nicht abstürzen, sondern melden; die Abfrage läuft dann nur mit Bildschirm an
+            // z. B. ForegroundServiceStartNotAllowedException (API 31+) oder SecurityException (API 34+, fehlende
+            // Voraussetzung für connectedDevice): melden, die Abfrage läuft dann nur mit Bildschirm an. Achtung: Android
+            // kann einen mit startForegroundService gestarteten Dienst, der nie in den Vordergrund kam, trotzdem als
+            // Fehler werten und die App beenden – das lässt sich hier nicht verhindern. Praktisch tritt der Fall nicht
+            // auf: gestartet wird nur aus der Bedienung im Vordergrund, und CHANGE_NETWORK_STATE erfüllt die
+            // Voraussetzung immer.
             LiveControl.onStartFailed?.invoke(e.message ?: e.toString())
             stopSelf()
             return START_NOT_STICKY

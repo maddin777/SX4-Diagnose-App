@@ -351,6 +351,12 @@
 - Commits Vertrag 1: 52a44df..(Abschluss-Commit) auf main.
 
 ## Entscheidungen
+- Vertrag 6, 2026-12-05 (Pruefer-Durchgang 2, dem Nutzer im Bericht genannt): bewusst gelassen - (a) keine Gegenprobe
+  ohne Dienst am Pixel; als Gegenprobe dient die echte Fahrt 04.12. (andere Bedingungen). (b) Scheitert startForeground
+  im Dienst, kann Android die App trotzdem beenden (nicht abfangbar); praktisch ausgeschlossen, weil nur aus der
+  Bedienung im Vordergrund gestartet wird und CHANGE_NETWORK_STATE die Voraussetzung erfuellt. (c) onCleared stoppt den
+  Dienst ohne die 1,5-s-Mindestzeit (Prozess endet ohnehin). (d) "Beenden" im Hintergrund + Neuaufbau der Activity vor
+  der Rueckkehr kann das Dashboard kurz neu starten lassen - sehr selten, nur Komfort.
 - Vertrag 6, 2026-12-04/05: Diensttyp connectedDevice (passt: Abfrage eines Bluetooth-Adapters). Android 14+ verlangt
   dafuer eine von mehreren Berechtigungen; BLUETOOTH_CONNECT fehlt im Demo ohne Bluetooth-Erlaubnis, deshalb zusaetzlich
   CHANGE_NETWORK_STATE (normale Berechtigung, automatisch erteilt; die App aendert damit nichts). Nur unter Android 17

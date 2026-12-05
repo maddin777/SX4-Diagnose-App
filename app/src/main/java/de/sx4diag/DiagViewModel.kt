@@ -165,7 +165,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(dashboardCloseRequests = it.dashboardCloseRequests + 1) }
         }
         LiveControl.onStartFailed = { msg ->
-            serviceController.onServiceStopped()
+            serviceController.onStartFailed()
             trace.log("Hintergrund-Dienst nicht gestartet: $msg")
             _state.update { it.copy(error = "Abfrage läuft nur bei eingeschaltetem Bildschirm (Hintergrund-Dienst verweigert)") }
         }

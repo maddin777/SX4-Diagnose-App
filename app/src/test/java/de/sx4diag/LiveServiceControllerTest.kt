@@ -95,6 +95,36 @@ class LiveServiceControllerTest {
     }
 
     @Test
+    fun dienstKommtNichtInDenVordergrund() {
+        // start() selbst klappt, aber der Dienst meldet danach, dass Android den Vordergrund verweigert
+        c.onStatus(live)
+        c.onStartFailed()
+        c.onStatus(live.copy(rateHz = 1.0)) // jede Runde ein neuer Zustand
+        c.onStatus(live.copy(rateHz = 1.1))
+        assertEquals("kein neuer Versuch in jeder Runde", 1, starts)
+        assertFalse(c.running)
+        c.onStatus(off)
+        c.onStatus(live)
+        assertEquals("neue Abfrage versucht es wieder", 2, starts)
+    }
+
+    @Test
+    fun alterAufgeschobenerStoppTrifftNeuenDienstNicht() {
+        c.onStatus(live)
+        advance(200)
+        c.onStatus(off) // Stopp aufgeschoben (bis 1,5 s nach Start)
+        c.onServiceStopped() // "Beenden" kam dazwischen
+        advance(100)
+        c.onStatus(live) // neuer Dienst
+        advance(1_250) // hier wäre der alte Plan fällig
+        assertEquals(0, stops)
+        assertTrue(c.running)
+        c.onStatus(off)
+        advance(1_500)
+        assertEquals("neuer Plan stoppt nach 1,5 s ab dem neuen Start", 1, stops)
+    }
+
+    @Test
     fun verweigerterStartWirdNichtStaendigWiederholt() {
         startOk = false
         c.onStatus(live)
