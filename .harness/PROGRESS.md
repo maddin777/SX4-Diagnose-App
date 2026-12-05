@@ -37,7 +37,7 @@
      Schritte aendern/ergaenzen/streichen: unter "Entscheidungen" begruenden und dem Nutzer berichten. -->
 
 ### Vertrag 7: Alle Werte aufnehmen, Fehlerscan bei Start und Ende
-- [ ] 1. Aufnahme-Spalten = alle livePids + Verbrauch; RecordingSchedule (schneller Satz jede Runde, Rest reihum k=4); in der Live-Schleife verdrahtet, Live-Liste/Dashboard zeigen nur die Auswahl | Beleg: RecordingScheduleTest, CsvRecording-/Simulator-Test alle Spalten (vorher rot) ⏸
+- [x] 1. Aufnahme-Spalten = alle livePids + Verbrauch; RecordingSchedule (schneller Satz jede Runde, Rest reihum k=4); in der Live-Schleife verdrahtet, Live-Liste/Dashboard zeigen nur die Auswahl | Beleg: RecordingScheduleTest, CsvRecording-/Simulator-Test alle Spalten (vorher rot) ⏸
 - [ ] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
 - [ ] 3. Prozessweiter Wartungsbuch-Speicher (ein Stand, Schreibsperre) fuer WartungViewModel und DiagViewModel; Demo-Regel | Beleg: Test zwei Schreiber, Test Demo kein Eintrag
 - [ ] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
