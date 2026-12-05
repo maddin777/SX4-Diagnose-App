@@ -8,7 +8,7 @@ Motorsteuergerät an 7E8 – am 02.12.2026 mit dieser App am Auto bestätigt.
 (meldet „ELM327 v1.5“, hält sich an E0/L0/S0, ATPPS abgelehnt, ATIGN/ATCS nur „OK“; am SX4 bewährt). Bei Problemen: vLinker MC+ oder OBDLink.
 **Vorbild:** T4-Diagnose-App (Protokolldateien, Demo-Modus, Bus-Thread, Haltepunkte).
 
-Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
+Legende: ✅ fertig (Verträge 1 bis 7) · 🧪 nur gegen Simulation geprüft · 📱 am Pixel im Demo gesehen ·
 🚗 am echten SX4 bestätigt · ⏳ späterer Vertrag · ⛔ bewusst nicht geplant
 
 ---
@@ -46,6 +46,7 @@ Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft ·
 - 2.3.3 ✅ 🧪 📱 Freeze Frame (Mode 02, Rahmen 0) mit auslösendem Fehler – am SX4 nur die Abfrage (kein Freeze Frame gespeichert)
 - 2.3.4 ✅ 🧪 📱 Löschen (Mode 04) nur nach Lesen, mit AU-Warnung und Pflicht-Haken – am Auto nie gesendet
 - 2.3.5 ⏳ Fehlerklartexte und Hilfe (eigener Vertrag)
+- 2.3.6 ✅ 🧪 📱 Fehlerscan bei Start und Ende jeder Aufnahme (03, 07, 0A, Freeze Frame, PID 01; nur lesen, nie 04), Zusammenfassung im Protokoll – am SX4 noch nicht
 
 ### 2.4 Live-Werte
 - 2.4.1 ✅ 🧪 📱 🚗 Nur gemeldete PIDs, Auswahl, Durchläufe/s (am SX4: 18 Werte, ≈ 1,8–2 s je Durchlauf, im Mittel ~100 ms je Wert)
@@ -54,6 +55,7 @@ Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft ·
 - 2.4.3 ✅ 🧪 📱 Weitere vom SX4 gemeldete PIDs: 03 Regelkreis (als Satz mit Deutung), 2E Tankentlüftung, 43 absolute Last,
   45/47 Drosselklappe, 49/4A Gaspedal, 4C Drosselklappe soll – am Auto noch nie gelesen; 13 und 1C (fest) bewusst nicht
 - 2.4.4 ✅ 🧪 📱 🚗 CSV-Aufzeichnung (`SX4-Aufzeichnung_…csv`, Zeile je Durchlauf, deutsches Excel), Liste, Teilen, Löschen – am SX4 eine Fahrt aufgenommen (04.12.2026)
+- 2.4.4b ✅ 🧪 📱 Aufnahme immer mit allen gemeldeten Werten plus Verbrauch: sichtbare Seite und Kontext/Verbrauch jede Runde, die übrigen reihum (4 je Runde) – am Pixel 32 Spalten, Zeile ≈ 1 s, übrige jede 5. Zeile; am SX4 gerechnet 1,0–1,9 s je Zeile, übrige alle 4–7,5 s (README), noch nicht gefahren
 - 2.4.4a ✅ 🧪 📱 Abfrage und Aufnahme laufen bei ausgeschaltetem Bildschirm weiter (Vordergrunddienst, Benachrichtigung mit „Beenden“) – am Pixel 5:34 min ohne Lücke belegt, am SX4 laut Auswertung der Fahrt vom 05.12. (Planungssitzung) ohne Lücke – Datei nicht im Projekt, im Test nicht belegt, daher ohne 🚗. Grenzen: Wegwischen aus der Übersicht beendet alles; Energiesparmodus und Hersteller-Akkubegrenzung können eingreifen; Wach-Halter höchstens 6 h; nur unter Android 17 geprüft
 - 2.4.5 ✅ 🧪 📱 Verbrauch berechnet aus Luftmasse und Lambda (Super E5, Schubabschaltung, l/h und l/100 km), Schätzung ±10 %
 - 2.4.6 ✅ 🧪 📱 Dashboard (Vollbild, Hoch/Quer, Aufnahme) mit 6 Seiten, je Seite nur deren Werte – am SX4 noch nicht:
@@ -74,6 +76,7 @@ Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft ·
 - 2.6.4 ✅ 🧪 📱 Historie, km-Stand von Hand, lokal gespeichert
 - 2.6.5 ✅ 🧪 Sicherung in Google Drive (`SX4-Wartungsbuch.md`, 📱 gespeichert und wiederhergestellt), Export per Mail mit CSV (Versand am Gerät nicht ausgeführt)
 - 2.6.6 ⏳ Befund aus der Fehlerkarte ins Wartungsbuch (mit der Fehlerhilfe)
+- 2.6.7 ✅ 🧪 📱 Je Aufnahme ein Befund „Fehlerscan Aufnahme: …“ mit Start- und Endscan (ohne Endscan: Grund); nicht im Demo-Modus (📱: Wartungsbuch blieb unverändert); ein gemeinsamer Speicher für Wartungs-Tab und Diagnose; Drive erst mit der nächsten Änderung im Wartungs-Tab – am SX4 noch kein Eintrag
 
 ### 2.7 Nicht geplant
 - ⛔ Komfortfunktionen, Codierung, schreibende Zugriffe auf Suzuki-Steuergeräte
@@ -83,7 +86,7 @@ Legende: ✅ fertig (Verträge 1 bis 6) · 🧪 nur gegen Simulation geprüft ·
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | OBD-II-Grundversion (Verträge 1 und 2) | fertig; am SX4 lesend gelaufen (02.12.2026), Löschen am Auto nie |
-| 2 | CSV-Aufzeichnung (Vertrag 4), Dashboard (Vertrag 5) | fertig; am SX4 noch nicht gelaufen |
+| 2 | CSV-Aufzeichnung (Vertrag 4), Dashboard (Vertrag 5), Bildschirm aus (Vertrag 6), alle Werte und Fehlerscan (Vertrag 7) | fertig; am SX4 eine Fahrt aufgenommen (04.12., vor Vertrag 6/7), Dashboard und Vertrag 7 am SX4 noch nicht |
 | 3 | Wartungsbuch (Suzuki-Intervalle aus dem Bordbuch) | fertig (Vertrag 3) |
 | 4 | Fehlerhilfe mit Klartexten | geplant |
 | 5 | Suzuki-eigene Steuergeräte nur lesend erkunden | Idee |

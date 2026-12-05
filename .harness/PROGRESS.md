@@ -46,6 +46,9 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 6: README (Stand Vertraege 1-7, neue Zeile "Aufnahme mit allen Werten und
+  Fehlerscan" mit gerechneten Raten, Scan, Eintrag, Grenzen; Aufbau rec/wartung) und Funktionsbaum (2.3.6, 2.4.4b,
+  2.6.7, Ausbaustufe 2). Checks Exit 0.
 - 2026-12-05 Vertrag 7, Einheit 5: Pixel 7 Pro (Android 17), Demo, Dashboard Seite "Motor", Aufnahme gestartet, nach
   ~25 s auf "Verbrauch" gewischt, nach ~1:10 min gestoppt. CSV SX4-Aufzeichnung_2026-12-05_17-54-17-383_demo.csv
   (Testresource): 32 Spalten, 70 Zeilen, nur Sonde-2-Kurzzeit-Korrektur und l/100 km leer (wie im Simulator-Test),
