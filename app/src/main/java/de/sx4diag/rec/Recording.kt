@@ -42,6 +42,12 @@ class CsvRecording(
 
     val rows: Int get() = recorder.rows
 
+    /** Dateiname der laufenden Aufnahme (wartet kurz, bis der Schreib-Thread die Datei angelegt hat). */
+    fun fileName(): String? {
+        store.flush(1000)
+        return store.currentFile?.name
+    }
+
     fun add(values: List<LiveValue>, atMs: Long) = recorder.add(values, atMs)
 
     fun stop() {

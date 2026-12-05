@@ -40,12 +40,20 @@
 - [x] 1. Aufnahme-Spalten = alle livePids + Verbrauch; RecordingSchedule (schneller Satz jede Runde, Rest reihum k=4); in der Live-Schleife verdrahtet, Live-Liste/Dashboard zeigen nur die Auswahl | Beleg: RecordingScheduleTest, CsvRecording-/Simulator-Test alle Spalten (vorher rot) ⏸
 - [x] 2. FaultScanReport: Trace-Zeilen und Wartungsbuch-Text (keine Fehler / Fehler je Steuergeraet / Teilfehler / Endscan fehlt) | Beleg: FaultScanReportTest
 - [x] 3. Prozessweiter Wartungsbuch-Speicher (ein Stand, Schreibsperre) fuer WartungViewModel und DiagViewModel; Demo-Regel | Beleg: Test zwei Schreiber, Test Demo kein Eintrag
-- [ ] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
+- [x] 4. Scan in der Aufnahme verdrahtet: Start vor erster Zeile, Ende bei Stopp/Anhalten/Beenden, Hinweis bei Trennen/Fehler; Eintrag am Ende | Beleg: Simulator-Test mit Befehlsmitschnitt (03/07/0A/02/0101, kein 04), Test Endscan fehlt
 - [ ] 5. Pixel Demo: Aufnahme ueber Dashboard-Seite, CSV alle Spalten mit Werten, Trace mit Scans, Wartungsbuch unveraendert | Beleg: gezogene CSV als Testresource + Test, Screenshot ⏸
 - [ ] 6. README, Funktionsbaum (Abfrageplan, Raten, Scan, Eintrag, Grenzen) | Beleg: Checks
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 4: ScannedRecording (rec/) - Startscan (DiagSession.scanFaults: readFaults + Trace-
+  Zeilen) vor dem Oeffnen der CSV; stop(session, scanEnd, note) liest den Endscan nur, wenn gewuenscht und verbunden,
+  sonst Grund; Adapter weg beim Endscan -> "Endscan fehlgeschlagen"; liefert den Befund (null bei Demo oder 0 Zeilen).
+  DiagViewModel: stopRecording/stopLive (Anhalten, "Beenden", Dashboard zu) mit Endscan; Trennen (Flag disconnecting),
+  Fehler der Abfrage, App geschlossen ohne Endscan mit Grund; Eintrag ueber MaintenanceRepository im Bus-Thread,
+  Trace-Zeile "Wartungsbuch: <Titel>" bzw. "nicht ins Wartungsbuch (Demo-Modus)". ScannedRecordingTest (4) gegen den
+  Simulator mit Befehlsmitschnitt: Start und Ende senden 03/07/0A/02xx/0101, nie 04; Trennen sendet nichts.
+  Checks Exit 0, 172 Tests.
 - 2026-12-05 Vertrag 7, Einheit 3: MaintenanceRepository (wartung/) - ein Stand je Datei und Prozess (shared/ofApp),
   update(f) unter Sperre auf den neuesten Stand + sofort lokal speichern, Sperre nach Ladefehler bis replace.
   WartungViewModel spiegelt repo.state, change/replaceBook laufen ueber das Repository, persist schreibt nur noch Drive.
@@ -446,6 +454,8 @@
 - Simulierter sauberer Adapter meldet "ELM327 v1.4b" (echte Versionen); "v1.5" gab es nur bei Nachbauten -> Hinweis im Selbsttest.
 
 ## Sackgassen
+- 2026-12-05 Test "Adapter weg" mit readByte = -1 und FakeClock hing den Gradle-Lauf auf (Elm327 wartet bis zur
+  Frist nach Uhr, die FakeClock lief nicht weiter). Loesung: der tote Transport rueckt die FakeClock um die Wartezeit vor.
 - 2026-12-05: Mehrere Sitzungen (SX4, T4, Kamiq) teilen sich das Pixel ueber adb. Die T4-Sitzung tippte um 12:52 in
   die SX4-App (Demo-Schalter, Reiter Wartung, Intervall-Dialog Motoroel) - Dialog mit "Abbrechen" geschlossen,
   Wartungsbuch unveraendert (intervalle/eintraege leer). Vor Pixel-Tests immer pruefen, welche App vorne ist

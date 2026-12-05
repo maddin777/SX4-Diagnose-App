@@ -134,6 +134,10 @@ class DiagSession(val transport: ElmTransport, clock: Clock, private val log: Tr
         return FaultInfo(stored, pending, permanent, ff, rd, errors)
     }
 
+    /** [readFaults] mit Zusammenfassung im Trace-Log (Fehlerscan bei Start/Ende einer Aufnahme). Liest nur. */
+    fun scanFaults(phase: String): FaultInfo =
+        readFaults().also { f -> de.sx4diag.rec.FaultScanReport.logLines(phase, f).forEach(log::log) }
+
     /**
      * Mode 04 mit Bestätigung des Nutzers (Rückfrage-Dialog mit AU-Warnung), danach neu lesen.
      * @return Fehlermeldung oder `null` bei Erfolg, dazu der neue Stand.

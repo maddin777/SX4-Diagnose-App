@@ -18,7 +18,8 @@ import de.sx4diag.live.LiveService
 import de.sx4diag.live.LiveServiceController
 import de.sx4diag.live.LiveServiceRules
 import de.sx4diag.rec.RecordingSchedule
-import de.sx4diag.rec.CsvRecording
+import de.sx4diag.rec.ScannedRecording
+import de.sx4diag.wartung.MaintenanceRepository
 import de.sx4diag.rec.Fuel
 import de.sx4diag.rec.FuelRate
 import de.sx4diag.rec.Recordings
@@ -41,6 +42,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 import java.io.IOException
 
 data class UiState(
@@ -109,7 +111,15 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     val recordings: StateFlow<List<RecordingFile>> = _recordings.asStateFlow()
 
     /** Nur im Bus-Thread anfassen: so gerät kein Durchlauf nach dem Ende noch in die Datei. */
-    private var recording: CsvRecording? = null
+    /** Laufende Aufnahme mit Fehlerscan bei Start und Ende. Nur im Bus-Thread. */
+    private var recording: ScannedRecording? = null
+
+    /** Wartungsbuch der App (gemeinsam mit dem Wartungs-Tab): Fehlerscan-Befund je Aufnahme. */
+    private val maintenance = MaintenanceRepository.ofApp(app.filesDir)
+
+    /** Trennen läuft: die Aufnahme endet ohne Endscan (Vertrag 7: bei Trennen nur Hinweis). */
+    @Volatile
+    private var disconnecting = false
 
     /** PIDs der laufenden Live-Abfrage (für die Spalten einer Aufnahme). */
     @Volatile
@@ -318,7 +328,14 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     fun disconnect() {
         viewModelScope.launch {
-            liveJob?.cancelAndJoin()
+            disconnecting = true
+            try {
+                liveJob?.cancelAndJoin()
+                // Aufnahme ohne Endscan beenden, falls die Schleife sie nicht schon beendet hat
+                withContext(NonCancellable) { bus.run { endRecording(scanEnd = false, note = "Verbindung getrennt") } }
+            } finally {
+                disconnecting = false
+            }
             bus.run { closeSession() }
             trace.log("Getrennt")
             endTraceSession()
@@ -424,6 +441,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         val previous = liveJob
         liveJob = viewModelScope.launch {
             var lastRound = 0L
+            var loopError: Exception? = null
             try {
                 // im try: wird diese Schleife beim Warten abgebrochen, räumt ihr finally trotzdem auf
                 previous?.cancelAndJoin()
@@ -459,15 +477,24 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                loopError = e
                 fail(e)
             } finally {
                 // Ohne Live keine Aufnahme: Anhalten, Trennen und Fehler beenden auch die Datei.
+                // Endscan nur, wenn die Abfrage regulär endete (Anhalten/Beenden beenden die Aufnahme meist schon in stopLive).
                 // live = false VOR dem Bus-Block: ein danach laufender startRecording-Block öffnet dann keine Datei mehr.
                 // Eine überholte Schleife (neuere Laufnummer) fasst den Zustand der neuen Abfrage nicht an.
                 if (run == liveRun) {
                     _state.update { it.copy(live = false) }
+                    val err = loopError
                     withContext(NonCancellable) {
-                        bus.run { endRecording() }
+                        bus.run {
+                            when {
+                                disconnecting -> endRecording(scanEnd = false, note = "Verbindung getrennt")
+                                err != null -> endRecording(scanEnd = false, note = "Abfrage mit Fehler beendet (${err.message ?: err})")
+                                else -> endRecording(scanEnd = true)
+                            }
+                        }
                         _state.update { it.copy(recording = null) }
                         refreshRecordings()
                     }
@@ -491,7 +518,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
             // Live kann inzwischen beendet sein: dann keine Datei mehr öffnen
             bus.run {
                 if (recording == null && _state.value.live) {
-                    recording = CsvRecording(recordFiles, pids, label, now)
+                    // erst Fehlerscan (nur lesen), dann die Datei: die erste Zeile kommt nach dem Scan
+                    recording = ScannedRecording.start(session, recordFiles, pids, label, System::currentTimeMillis)
                     recordingPids = pids
                 }
             }
@@ -501,18 +529,31 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stopRecording() {
         viewModelScope.launch {
-            bus.run { endRecording() }
+            bus.run { endRecording(scanEnd = true) }
             // Erst wenn die Datei zu ist: sonst wären Teilen/Löschen der noch offenen Datei kurz freigegeben
             _state.update { it.copy(recording = null) }
             refreshRecordings()
         }
     }
 
-    /** Nur im Bus-Thread. */
-    private fun endRecording() {
+    /**
+     * Beendet die Aufnahme; nur im Bus-Thread. [scanEnd]: Endscan lesen (Stopp, Anhalten, "Beenden"), sonst steht
+     * [note] als Grund im Eintrag. Außer im Demo-Modus kommt ein Befund mit beiden Scans ins Wartungsbuch.
+     */
+    private fun endRecording(scanEnd: Boolean, note: String? = null) {
         recordingPids = emptySet()
-        recording?.stop()
+        val rec = recording ?: return
         recording = null
+        val entry = rec.stop(
+            session = session, scanEnd = scanEnd, note = note, nowMs = System::currentTimeMillis,
+            km = { maintenance.ensureLoaded().book.currentKm }, newId = { UUID.randomUUID().toString() },
+        )
+        when {
+            entry != null -> maintenance.update { it.upsert(entry) }
+                .onSuccess { trace.log("Wartungsbuch: ${entry.title}") }
+                .onFailure { trace.log("Wartungsbuch-Eintrag nicht gespeichert: ${it.message}") }
+            rec.rows > 0 -> trace.log("Fehlerscan nicht ins Wartungsbuch (Demo-Modus)")
+        }
     }
 
     /** Löscht eine Aufzeichnung; nicht während einer Aufnahme (die neueste Datei wäre die laufende). */
@@ -566,7 +607,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         // Aufnahme gleich hier beenden: wird sofort neu gestartet, überspringt das finally der alten Schleife sie
         viewModelScope.launch {
             withContext(NonCancellable) {
-                bus.run { endRecording() }
+                bus.run { endRecording(scanEnd = true) }
                 // Wurde inzwischen neu gestartet (Dashboard sofort wieder offen, neue Aufnahme), deren Anzeige behalten
                 if (!_state.value.live) _state.update { it.copy(recording = null) }
                 refreshRecordings()
@@ -598,7 +639,7 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         traceFiles.shutdown()
         // Laufende Aufnahme im Bus-Thread beenden, bevor der Speicher schließt (leere Datei wird so noch verworfen).
         // viewModelScope ist hier schon abgebrochen, das finally der Live-Abfrage käme womöglich zu spät.
-        runBlocking { withTimeoutOrNull(2000) { bus.run { endRecording() } } }
+        runBlocking { withTimeoutOrNull(2000) { bus.run { endRecording(scanEnd = false, note = "App geschlossen") } } }
         recordFiles.shutdown()
         bus.close()
         super.onCleared()
