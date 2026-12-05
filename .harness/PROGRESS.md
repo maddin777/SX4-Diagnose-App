@@ -4,7 +4,10 @@
 > Nach jeder fertigen Einheit aktualisieren. Eine frische Sitzung muss allein hieraus weitermachen koennen.
 
 ## Aktuell
-- Kein aktiver Vertrag. Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
+- Vertrag 7 (alle Werte aufnehmen, Fehlerscan bei Start/Ende der Aufnahme) am 2026-12-05 vom Nutzer freigegeben
+  ("Passt, freigeben"), aktiv. Haltepunkte nach 1 und 5. Offene Frage (Eintrag schon beim Start anlegen) unbeantwortet:
+  bleibt bei "ein Eintrag am Ende".
+- Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
   Pruefer Durchgang 4 BESTANDEN (1-3 DURCHGEFALLEN, Befunde behoben), 154 Tests. Am Pixel belegt (Demo, Android 17);
   am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo). Naechster Schritt: Vertrag 7
   (alle Werte aufnehmen, Fehlerscan bei Start/Ende) entwerfen und vorlegen - Auftrag unter "Material".
@@ -43,6 +46,12 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 1: RecordingSchedule (rec/RecordingSchedule.kt) - ohne Aufnahme genau die Auswahl,
+  mit Aufnahme Auswahl + 05/0C/0D/10/34 jede Runde, Rest reihum 4 je Runde (weiterzaehlen nach PID, damit Seitenwechsel
+  die Reihe nicht neu startet). startRecording nimmt alle vehicle.livePids als Spalten. Live-Liste/Dashboard bekommen
+  nur die Auswahl (liveValues gefiltert), Verbrauch und Fahrt rechnen mit der ganzen Runde. RecordingScheduleTest (6),
+  davon Simulator-Ablauf: Seite "Motor", 12 Runden, jede Spalte mit Wert ausser Kurzzeit-Korrektur Sonde 2 und
+  l/100 km (Simulator steht). Checks Exit 0, 160 Tests.
 - 2026-12-05 Vertrag 6, Einheit 5 (Abschluss): Pruefer Durchgang 4 BESTANDEN (Checks --rerun-tasks, 154 Tests).
   Danach niedrig behoben: Controller-Uhr monoton (SystemClock.elapsedRealtime statt Wanduhr). Bewusst gelassen:
   zweite Zeitlogik in LiveService.stop ohne eigenen Test; Startzaehler vor startForegroundService gesetzt (theoretisch).

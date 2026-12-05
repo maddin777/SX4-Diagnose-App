@@ -17,6 +17,7 @@ import de.sx4diag.live.LiveControl
 import de.sx4diag.live.LiveService
 import de.sx4diag.live.LiveServiceController
 import de.sx4diag.live.LiveServiceRules
+import de.sx4diag.rec.RecordingSchedule
 import de.sx4diag.rec.CsvRecording
 import de.sx4diag.rec.Fuel
 import de.sx4diag.rec.FuelRate
@@ -135,6 +136,9 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
     /** Spalten der laufenden Aufnahme: werden weiter gelesen, auch wenn das Dashboard die Seite wechselt. */
     @Volatile
     private var recordingPids: Set<Int> = emptySet()
+
+    /** Welche PIDs eine Runde liest (mit Aufnahme: Auswahl schnell, Rest reihum). Nur im Bus-Thread. */
+    private val schedule = RecordingSchedule()
 
     private val _sessionFiles = MutableStateFlow<List<File>>(emptyList())
     val sessionFiles: StateFlow<List<File>> = _sessionFiles.asStateFlow()
@@ -428,20 +432,24 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
                     // Rate über die ganze Runde von Start zu Start (Bus-Zeit + Pause), so wie die CSV-Zeilen kommen
                     val sec = if (lastRound > 0) (t0 - lastRound) / 1e9 else 0.0
                     lastRound = t0
-                    val (values, rows) = bus.run {
+                    // Auswahl kann sich während der Abfrage ändern (Dashboard-Seite); Aufnahme-Spalten bleiben
+                    val selection = liveSelection
+                    val (round, rows) = bus.run {
                         val sess = session ?: throw IOException("Nicht verbunden")
-                        // Auswahl kann sich während der Abfrage ändern (Dashboard-Seite); Aufnahme-Spalten bleiben
-                        val v = sess.readLive(liveSelection + recordingPids)
+                        val v = sess.readLive(schedule.next(selection, recordingPids))
                         recording?.add(v, System.currentTimeMillis())
                         v to recording?.rows
                     }
+                    // Angezeigt wird nur die Auswahl: die reihum gelesenen Aufnahme-Werte würden in der Liste flackern.
+                    // Verbrauch und Fahrt rechnen mit der ganzen Runde (0D/10/34 liest der schnelle Satz jede Runde).
+                    val values = round.filter { it.pid in selection }
                     val tripStatus = trip?.let { t ->
-                        t.add(values, System.currentTimeMillis())
+                        t.add(round, System.currentTimeMillis())
                         TripStatus(t.durationMs, t.distanceKm, t.liters, t.averageL100, t.ranges())
                     }
                     _state.update {
                         it.copy(
-                            liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else it.liveRateHz, fuel = Fuel.fromRound(values),
+                            liveValues = values, liveRateHz = if (sec > 0) 1.0 / sec else it.liveRateHz, fuel = Fuel.fromRound(round),
                             trip = tripStatus,
                             recording = it.recording?.let { r -> if (rows != null) r.copy(rows = rows) else r },
                         )
@@ -475,7 +483,8 @@ class DiagViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         if (!s.live || s.recording != null) return
         val label = if (s.demoMode) "demo" else "bt"
-        val pids = liveSelection
+        // alle Werte des Fahrzeugs, nicht nur die sichtbare Seite (Fahrt 05.12.2026: 06/07/15 fehlten)
+        val pids = RecordingSchedule.recordingPids(s.vehicle?.livePids.orEmpty(), liveSelection)
         val now = System.currentTimeMillis()
         _state.update { it.copy(recording = RecordingStatus(now, 0)) }
         viewModelScope.launch {

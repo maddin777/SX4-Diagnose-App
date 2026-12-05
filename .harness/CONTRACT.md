@@ -10,7 +10,7 @@ Den Block unten liest die Harness maschinell: `schluessel: wert` oder `schluesse
 `- eintrag`-Zeilen darunter.
 
 ```harness
-status: entwurf
+status: aktiv
 ziel: Jede CSV-Aufnahme enthaelt alle vom SX4 gemeldeten Live-PIDs plus Verbrauch (sichtbare Seite und Kontext schnell, der Rest reihum), und zu Beginn und Ende jeder Aufnahme liest die App lesend die Fehler (Mode 03, 07, 0A, Freeze Frame, PID 01 Bereitschaft) - Ergebnis im Trace-Log und als ein BEFUND-Eintrag je Aufnahme im Wartungsbuch (nicht im Demo-Modus), nie Mode 04
 ergebnis: ein Commit pro Einheit auf main, installierbare app-debug.apk, README/Funktionsbaum mit Stand
 scope:
