@@ -37,6 +37,14 @@
 - [ ] 5. Gesamt-Checks, /harness-abschluss | Beleg: Checks Exit 0, Pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 6, Einheit 5, Pruefer-Durchgang 2 DURCHGEFALLEN -> behoben (0e1dae4): Funktionsbaum 2.4.4a mit
+  Grenzen; LiveServiceController.onStartFailed (verweigerter Vordergrund nicht in jeder Runde neu versucht) und
+  Generationszaehler (alter aufgeschobener Stopp trifft neuen Dienst nicht), 2 neue Tests (7 im Controller); README
+  "Zurueck" je Android-Version und im Dashboard; Entscheidungen (a)-(d) unter "Entscheidungen". Pixel mit Build 0e1dae4,
+  jeweils MIT laufender Aufnahme: (d) Trennen -> Datei bleibt bei 12 Zeilen, Dienst 0, Wake-Lock 0. (e) Wegwischen
+  -> Datei bleibt bei 6 Zeilen, Dienst 0, Wake-Lock 0, Prozess beendet. Demo-Dateien danach geloescht; echte bt-
+  Aufnahmen und Wartungsbuch des Nutzers unveraendert (ein versehentlich geoeffneter Intervall-Dialog wurde mit
+  "Abbrechen" geschlossen, "intervalle" weiter leer). Beleg: Check Exit 0, 154 Tests.
 - 2026-12-05 Vertrag 6, Einheit 5: Pixel-Nachweis mit Build 9d2eb7b (Demo, Android 17, adb-Ausgaben in dieser Sitzung):
   (a) Dashboard offen, Dienst laeuft (isForeground 1); Benachrichtigung "Abfrage laeuft (Demo)" mit "Beenden"
   (72_benachrichtigung_dashboard.png, nur SX4-Karte); "Beenden" angetippt -> Dashboard geschlossen, Reiter Werte zeigt
