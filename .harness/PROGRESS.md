@@ -46,6 +46,15 @@
 - [ ] 7. Abschluss: Checks, Pruefer | Beleg: harness-pruefer BESTANDEN
 
 ## Erledigt
+- 2026-12-05 Vertrag 7, Einheit 5: Pixel 7 Pro (Android 17), Demo, Dashboard Seite "Motor", Aufnahme gestartet, nach
+  ~25 s auf "Verbrauch" gewischt, nach ~1:10 min gestoppt. CSV SX4-Aufzeichnung_2026-12-05_17-54-17-383_demo.csv
+  (Testresource): 32 Spalten, 70 Zeilen, nur Sonde-2-Kurzzeit-Korrektur und l/100 km leer (wie im Simulator-Test),
+  Kontext/Verbrauch in jeder Zeile, uebrige Werte in 14 von 70 Zeilen (alle ~5 Runden), Abstand Median 0,99 s, max
+  1,31 s, erste Zeile 1,2 s nach Ende des Startscans. Trace: "Fehlerscan Start"/"Ende" (P0420, P0301 des Simulators),
+  "nicht ins Wartungsbuch (Demo-Modus)", kein TX 04. Wartungsbuch am Pixel vor/nach byte-gleich (SHA1 b8d4a4e3e4fa,
+  0 Eintraege). Ohne Aufnahme danach 1,9 Runden/s. Startscan dauert ~2 s (Freeze Frame liest jede FF-PID einzeln).
+  Screenshot (Aufnahme laeuft, 5 Zeilen, 0,8/s) im Notizordner der Planungssitzung. PixelAllValuesRecordingTest (3).
+  Checks Exit 0, 175 Tests.
 - 2026-12-05 Vertrag 7, Einheit 4: ScannedRecording (rec/) - Startscan (DiagSession.scanFaults: readFaults + Trace-
   Zeilen) vor dem Oeffnen der CSV; stop(session, scanEnd, note) liest den Endscan nur, wenn gewuenscht und verbunden,
   sonst Grund; Adapter weg beim Endscan -> "Endscan fehlgeschlagen"; liefert den Befund (null bei Demo oder 0 Zeilen).
