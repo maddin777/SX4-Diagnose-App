@@ -8,6 +8,7 @@ captures/
 .kotlin/
 
 # claude-harness
+__pycache__/
 .harness/state.json
 .harness/state.tmp*
 .harness/trace.jsonl

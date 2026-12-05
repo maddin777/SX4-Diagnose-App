@@ -195,6 +195,30 @@ HALT_MSG = ("Harness-Haltepunkt: Einheit %d ist abgehakt - jetzt nicht weiterarb
 GO_WORDS = re.compile(r"^\W*(ja|jo|jep|ok|okay|passt|weiter\w*|mach\s+weiter|los|go|gut|top|"
                       r"freigabe|freigegeben|einverstanden|yes)\b", re.I)
 
+# Nachrichten, die nicht vom Nutzer stammen, geben nie frei - egal was darin steht
+NOT_USER = ("<cross-session-message", "<agent-message", "<task-notification", "<side-sessions-event",
+            "<ci-monitor-event", "[SYSTEM NOTIFICATION")
+# Hinweisbloecke, die die App VOR die Nutzernachricht setzt (z. B. "Linked sessions now ...")
+LEADING_REMINDERS = re.compile(r"\A(?:\s*<system-reminder>.*?</system-reminder>)+", re.S)
+
+
+def user_text(prompt):
+    """Der vom Nutzer getippte Teil: fuehrende <system-reminder>-Bloecke der App entfernt."""
+    return LEADING_REMINDERS.sub("", str(prompt)).strip()
+
+
+def is_release(prompt):
+    """Gibt diese Nachricht einen Haltepunkt frei? Nur, wenn der Nutzertext mit einem Freigabewort beginnt."""
+    p = str(prompt)
+    if any(marker in p for marker in NOT_USER):
+        return False
+    rest = user_text(p)
+    # Bleibt eine Hinweis-Markierung uebrig (z. B. ein Sitzungsname, der den Block vorzeitig schliesst),
+    # ist unklar, was der Nutzer getippt hat: nicht freigeben
+    if "system-reminder>" in rest:
+        return False
+    return bool(GO_WORDS.match(rest))
+
 
 def plan_units():
     """[(nummer, erledigt)] aus '## Plan' in PROGRESS.md (Nummer aus '1.' oder Position)."""

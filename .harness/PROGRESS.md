@@ -8,8 +8,10 @@
   Wartungsbuch) am 2026-12-05 abgeschlossen, Pruefer Durchgang 3 BESTANDEN (1 und 2 DURCHGEFALLEN, Befunde behoben),
   184 Tests. Am Pixel im Demo belegt; am SX4 noch nie gelaufen (Raten nur gerechnet, kein echter Befund-Eintrag).
   Offen: Eintrag schon beim Start anlegen (sonst fehlt er bei Wegwischen/Absturz) - Nutzer nicht entschieden.
-  Harness-Fehler: Freigabe am Haltepunkt wird nicht erkannt, wenn die App einen Hinweis (verknuepfte Sitzungen) vor
-  die Nachricht setzt (GO_WORDS mit ^\W*) - mit /harness-fehler beheben.
+  Harness-Fehler Haltepunkt-Freigabe (Hinweis der App vor der Nachricht) am 2026-12-05 behoben (FEHLERLOG), Test:
+  python -B .harness/hooks/test_user_prompt.py. Am echten Haltepunkt noch nicht erlebt; schlaegt es dort wieder fehl,
+  zeigt trace.jsonl ("keine_freigabe"), was der Hook bekommen hat. Der harness-init-Stamm ist nicht angepasst - ein
+  Harness-Update wuerde die Korrektur ueberschreiben.
 - Vertrag 6 (Aufnahme bei Bildschirm aus, Vordergrunddienst) am 2026-12-05 abgeschlossen,
   Pruefer Durchgang 4 BESTANDEN (1-3 DURCHGEFALLEN, Befunde behoben), 154 Tests. Am Pixel belegt (Demo, Android 17);
   am SX4 nur laut Auswertung der Fahrt 05.12. ohne Luecke (Datei nicht im Repo).
