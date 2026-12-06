@@ -1,3 +1,55 @@
+# SX4 Diagnose – OBD-II-Diagnose-App für Android
+
+Eine private Hobby-App, mit der sich ein **Suzuki SX4** (1. Generation, 1.6 VVT) über einen günstigen
+**ELM327-Bluetooth-Adapter** auslesen lässt: Fehlerspeicher, Live-Werte, Verbrauch, Wartungsbuch. Sie ist aus dem Wunsch
+entstanden, Car-Scanner-ähnliche Funktionen auf Deutsch und mit verständlichen Erklärungen zu bekommen.
+
+> **Hinweis:** Das ist ein privates Projekt, keine Werkstatt-Software. Es besteht keine Verbindung zu Suzuki, und es gibt
+> keine Gewähr. Die App liest nur. Die Funktion „Fehler löschen“ (OBD-Mode 04) ist eingebaut, hinter einer Rückfrage und
+> einer Warnung, setzt aber den Bereitschaftsstatus für die Abgasuntersuchung zurück. Nutzung auf eigene Verantwortung.
+
+## Was die App kann
+
+- **Verbinden** mit einem gekoppelten ELM327-Adapter (Bluetooth Classic) in drei Anläufen, auch mit billigen Nachbauten.
+- **Adapter-Selbsttest**: zeigt, ob der Adapter echt, ein brauchbarer Nachbau oder ungeeignet ist.
+- **Fahrzeug und Fehler**: Protokoll, unterstützte Messwerte, Fehlercodes (gespeichert, anstehend, permanent) mit Einordnung,
+  Freeze Frame, Bereitschaft der Prüfprogramme.
+- **Live-Werte** mit Umrechnung (Drehzahl, Temperaturen, Luftmasse, Lambda, Zündzeitpunkt …) und Aufzeichnung als **CSV**
+  (Semikolon und Dezimalkomma, direkt in deutschem Excel lesbar).
+- **Berechneter Verbrauch** aus Luftmasse und Lambda (Schätzung).
+- **Dashboard** im Vollbild mit Klartext-Deutung der Werte, läuft auch bei ausgeschaltetem Bildschirm weiter.
+- **Wartungsbuch** nach Intervallen aus dem Bordbuch, mit Historie, Export per Mail und Sicherung als Datei in Google Drive.
+- **Demo-Modus** mit simuliertem Fahrzeug – zum Ausprobieren ganz ohne Auto und Adapter.
+
+## Was du brauchst
+
+- Android-Handy (die App ist unter dem Paketnamen `de.sx4diag` gebaut).
+- Einen ELM327-Bluetooth-Adapter. Ein „OBD II Mini“ hat funktioniert; empfohlen sind vLinker MC+ oder OBDLink.
+- Zum Bauen: JDK 17, Android SDK. Ein Android-Studio-Projekt ist nicht nötig, der Gradle-Wrapper liegt bei.
+
+## Schnellstart
+
+```powershell
+# Pfade an deinen Rechner anpassen
+$env:JAVA_HOME  = 'C:\Pfad\zu\jdk-17'
+$env:ANDROID_HOME = 'C:\Pfad\zu\Android\Sdk'
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
+
+Die APK liegt danach unter `app\build\outputs\apk\debug\app-debug.apk`. Installieren per USB mit `adb install -r` oder die
+Datei aufs Handy kopieren. Beim ersten Start den Demo-Modus ausprobieren; am Auto Adapter einstecken, Zündung an, in den
+Android-Einstellungen koppeln und in der App „Verbinden“ wählen.
+
+## Projektstand und Grenzen
+
+Der Code ist durch Tests abgesichert, die gegen simulierte Steuergeräte und gegen einen echten Mitschnitt vom SX4
+laufen. Viele Funktionen wurden **noch nicht am echten Auto** erprobt; das steht im Detail in der Tabelle weiter unten.
+Die Grenzwerte im Dashboard sind allgemeines OBD-Wissen für Benziner, keine Herstellerangaben.
+
+Der Rest dieser Datei ist die ausführliche technische Dokumentation des Projekts (auf Deutsch): Funktionsstand, Quellen
+der Wartungsintervalle, Deutungsgrenzen, Aufbau der Pakete.
+
+---
 # SX4 Diagnose (Android)
 
 Diagnose-App für den **Suzuki SX4** (1. Generation, Typ EY, 1.6 VVT Benziner M16A, 88 kW, Euro 5, EZ 12/2013)
