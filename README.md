@@ -49,6 +49,10 @@ Die Grenzwerte im Dashboard sind allgemeines OBD-Wissen für Benziner, keine Her
 Der Rest dieser Datei ist die ausführliche technische Dokumentation des Projekts (auf Deutsch): Funktionsstand, Quellen
 der Wartungsintervalle, Deutungsgrenzen, Aufbau der Pakete.
 
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE).
+
 ---
 # SX4 Diagnose (Android)
 
