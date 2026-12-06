@@ -21,6 +21,14 @@ entstanden, Car-Scanner-ähnliche Funktionen auf Deutsch und mit verständlichen
 - **Wartungsbuch** nach Intervallen aus dem Bordbuch, mit Historie, Export per Mail und Sicherung als Datei in Google Drive.
 - **Demo-Modus** mit simuliertem Fahrzeug – zum Ausprobieren ganz ohne Auto und Adapter.
 
+## Screenshots
+
+Alle Bilder stammen aus dem Demo-Modus (simulierter SX4, erfundene Werte und Fehler).
+
+<img src="docs/screenshots/01-verbindung.png" alt="Verbindung" width="220"> <img src="docs/screenshots/02-fahrzeug.png" alt="Fahrzeug" width="220"> <img src="docs/screenshots/03-fehler.png" alt="Fehler" width="220">
+
+<img src="docs/screenshots/04-werte.png" alt="Live-Werte" width="220"> <img src="docs/screenshots/05-dashboard-motor.png" alt="Dashboard Motor" width="220"> <img src="docs/screenshots/06-dashboard-verbrauch.png" alt="Dashboard Verbrauch" width="220">
+
 ## Was du brauchst
 
 - Android-Handy (die App ist unter dem Paketnamen `de.sx4diag` gebaut).
