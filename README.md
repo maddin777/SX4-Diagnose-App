@@ -15,6 +15,7 @@ entstanden, Car-Scanner-ähnliche Funktionen auf Deutsch und mit verständlichen
 - **Fahrzeug und Fehler**: Protokoll, unterstützte Messwerte, Fehlercodes (gespeichert, anstehend, permanent) mit Einordnung,
   Freeze Frame, Bereitschaft der Prüfprogramme.
 - **Live-Werte** mit Umrechnung (Drehzahl, Temperaturen, Luftmasse, Lambda, Zündzeitpunkt …) und Aufzeichnung als **CSV**
+- **Fahrt aufzeichnen und später auswerten:** Während der Fahrt schreibt die App jede Messrunde als Zeile in eine **CSV-Datei** (alle Werte des Wagens plus berechneter Verbrauch, Zeit und Uhrzeit, Semikolon und Dezimalkomma, direkt in deutschem Excel lesbar). Die Aufnahme läuft auch bei ausgeschaltetem Bildschirm weiter. Zu Beginn und am Ende liest die App den Fehlerspeicher (nur lesend) und legt das Ergebnis im Wartungsbuch ab. Die Dateien lassen sich in der App teilen, am Rechner auswerten (Diagramme, Verbrauch, Vergleich von Fahrten) und als Protokoll weitergeben. Zusätzlich speichert die App von jeder Verbindung ein Rohprotokoll.
   (Semikolon und Dezimalkomma, direkt in deutschem Excel lesbar).
 - **Berechneter Verbrauch** aus Luftmasse und Lambda (Schätzung).
 - **Dashboard** im Vollbild mit Klartext-Deutung der Werte, läuft auch bei ausgeschaltetem Bildschirm weiter.
